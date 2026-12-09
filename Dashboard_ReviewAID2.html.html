@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SLR-MATCH | Systematic Literature Review Portal</title>
+  <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-dark: #1557b0;
+      --secondary: #34a853;
+      --warning: #fbbc04;
+      --danger: #ea4335;
+      --bg-light: #f8f9fa;
+      --surface: #ffffff;
+      --text-main: #202124;
+      --text-muted: #5f6368;
+      --border: #dadce0;
+      --radius: 8px;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    /* Navigation */
+    header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 0 2rem;
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    .logo {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .logo span {
+      background: var(--primary);
+      color: white;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.9rem;
+    }
+
+    nav {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0.5rem 0;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .nav-btn.admin-tab {
+      color: var(--danger);
+    }
+
+    /* Google Sheet Connection Banner */
+    .sync-bar {
+      background: #e8f0fe;
+      border-bottom: 1px solid #d2e3fc;
+      padding: 0.75rem 2rem;
+    }
+
+    .sync-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .sync-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .sync-input {
+      padding: 0.45rem 0.75rem;
+      border: 1px solid #aecbfa;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      min-width: 250px;
+      background: white;
+    }
+
+    .sync-status {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #174ea6;
+    }
+
+    /* Main Container */
+    main {
+      max-width: 1200px;
+      margin: 1.75rem auto;
+      padding: 0 2rem;
+    }
+
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.25s ease-in-out;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero Banner */
+    .hero {
+      background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+      color: white;
+      padding: 2.25rem;
+      border-radius: var(--radius);
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 {
+      font-size: 1.9rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero p {
+      opacity: 0.92;
+      max-width: 720px;
+      margin-bottom: 1.5rem;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.55rem 1.1rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      border: none;
+      transition: background 0.2s, opacity 0.2s;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      padding: 0.42rem 0.85rem;
+      font-size: 0.82rem;
+    }
+
+    .btn-white { background: white; color: var(--primary); }
+    .btn-white:hover { background: #f1f3f4; }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+    }
+    .btn-outline:hover { background: rgba(255, 255, 255, 0.25); }
+
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-secondary { background: var(--secondary); color: white; }
+    .btn-secondary:hover { background: #2d8e47; }
+
+    .btn-danger-outline {
+      background: transparent;
+      color: var(--danger);
+      border: 1px solid var(--danger);
+    }
+    .btn-danger-outline:hover { background: #fce8e6; }
+
+    /* Grid Cards */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card h3 {
+      margin-bottom: 0.5rem;
+      font-size: 1.1rem;
+    }
+
+    .card p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border-radius: 12px;
+      margin-bottom: 0.75rem;
+    }
+
+    .badge-blue { background: #e8f0fe; color: var(--primary); }
+    .badge-green { background: #e6f4ea; color: var(--secondary); }
+    .badge-amber { background: #fef7e0; color: #b06000; }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.5rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    /* Dashboard Embed Container */
+    .dashboard-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .iframe-container {
+      position: relative;
+      width: 100%;
+      height: 700px;
+      background: #f1f3f4;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    /* Table */
+    .table-container {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    th {
+      background: #f8f9fa;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    /* SLR DRAFTING STYLES */
+    .progress-sticky-bar {
+      position: sticky;
+      top: 64px;
+      z-index: 90;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .progress-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.65rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .progress-stats {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .progress-percentage {
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background-color: #e8eaed;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .draft-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .draft-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .status-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      background: #f1f3f4;
+      color: var(--text-muted);
+    }
+
+    .status-pill.completed {
+      background: #e6f4ea;
+      color: var(--secondary);
+    }
+
+    .section-hint {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 0.9rem;
+    }
+
+    .draft-textarea {
+      width: 100%;
+      min-height: 135px;
+      padding: 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      resize: vertical;
+    }
+
+    .draft-textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.12);
+    }
+
+    /* Rich Paste Area for Summary Table */
+    .rich-table-editor {
+      width: 100%;
+      min-height: 180px;
+      max-height: 500px;
+      overflow: auto;
+      padding: 1rem;
+      border: 2px dashed var(--border);
+      border-radius: 6px;
+      background: #fcfdfd;
+      font-size: 0.92rem;
+    }
+
+    .rich-table-editor:focus {
+      outline: none;
+      border-color: var(--primary);
+      border-style: solid;
+      background: #ffffff;
+    }
+
+    .rich-table-editor:empty:before {
+      content: attr(data-placeholder);
+      color: #80868b;
+      pointer-events: none;
+      display: block;
+    }
+
+    .rich-table-editor table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 0.5rem 0;
+    }
+
+    .rich-table-editor th,
+    .rich-table-editor td {
+      border: 1px solid #9aa0a6;
+      padding: 8px 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    .rich-table-editor th {
+      background-color: #f1f3f4;
+      font-weight: 600;
+    }
+
+    .author-input {
+      width: 100%;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      font-size: 0.88rem;
+    }
+
+    .tool-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #e8f0fe;
+      border: 1px solid #d2e3fc;
+      padding: 0.85rem 1rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      margin-top: 3rem;
+    }
+
+    @media (max-width: 768px) {
+      .nav-container { flex-direction: column; height: auto; padding: 0.75rem 0; gap: 0.5rem; }
+      .progress-sticky-bar { top: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOP NAVIGATION -->
+  <header>
+    <div class="nav-container">
+      <div class="logo">
+        <span>SLR</span> SLR-MATCH Portal
+      </div>
+      <nav>
+        <button class="nav-btn active" onclick="switchTab('overview', this)">1. Overview &amp; Forms</button>
+        <button class="nav-btn" onclick="switchTab('topics', this)">2. Topic Directory</button>
+        <button class="nav-btn" onclick="switchTab('participant-dash', this)">3. My Team Dashboard</button>
+        <button class="nav-btn" onclick="switchTab('slr-drafting', this)">4. SLR Drafting</button>
+        <button class="nav-btn admin-tab" onclick="switchTab('admin-dash', this)">Admin Console</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- LIVE GOOGLE SHEET EXTRACT / SYNC BAR -->
+  <div class="sync-bar">
+    <div class="sync-container">
+      <div class="sync-controls">
+        <strong style="font-size: 0.88rem; color: #174ea6;">Workspace Sync:</strong>
+        <input type="email" id="user-email-input" class="sync-input" placeholder="Enter your registered email...">
+        <button type="button" id="btn-load-sheet" class="btn btn-primary btn-sm" onclick="extractFromGoogleSheet()">
+          Extract / Load from Sheet
+        </button>
+        <a href="https://docs.google.com/spreadsheets/d/1_G9Q2O9PX7QUd9iz7wW9OnUmAgJEWcE53Vuvcg2udSY/edit?usp=sharing" target="_blank" class="btn btn-white btn-sm" style="border: 1px solid #aecbfa;">
+          Open Master Sheet ↗
+        </a>
+      </div>
+      <div class="sync-status" id="sync-status-msg">
+        Not connected — Enter email to extract team record
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <!-- TAB 1: OVERVIEW & SUBMISSION FORMS -->
+    <section id="overview" class="tab-content active">
+      <div class="hero">
+        <h1>Systematic Literature Review Workshop</h1>
+        <p>Connected live to the SLR-MATCH Master Google Sheet. Extract your team's progress, update screening counts, and draft your manuscript directly into the central database.</p>
+        <div class="btn-group">
+          <button class="btn btn-white" onclick="switchTab('participant-dash', document.querySelectorAll('.nav-btn')[2])">Update Team Progress</button>
+          <button class="btn btn-outline" onclick="switchTab('slr-drafting', document.querySelectorAll('.nav-btn')[3])">Open Manuscript Drafting</button>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <span class="badge badge-blue">Step 1 • Required</span>
+          <h3>Form A: Participant Registration</h3>
+          <p>Register your profile, academic affiliation, systematic review background, and statistical or screening skills.</p>
+          <a href="#" target="_blank" class="btn btn-primary">Complete Registration</a>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-green">Step 2 • Team Leads</span>
+          <h3>Form B: Propose a Review Topic</h3>
+          <p>Submit a structured PICO/PECO research question, background rationale, and specify required team expertise.</p>
+          <a href="#" target="_blank" class="btn btn-primary">Submit Topic Proposal</a>
+        </div>
+
+        <div class="card">
+          <span class="badge badge-amber">Step 3 • Collaborators</span>
+          <h3>Form C: Join a Research Team</h3>
+          <p>Browse approved topics in the directory and apply to join an active systematic review team.</p>
+          <a href="#" target="_blank" class="btn btn-primary">Apply to Join Team</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: APPROVED TOPIC DIRECTORY -->
+    <section id="topics" class="tab-content">
+      <div class="dashboard-header">
+        <div>
+          <h2>Approved Research Topic Directory</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem;">Live topics extracted from the <code>TOPICS</code> tab in your Master Google Sheet.</p>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="extractFromGoogleSheet()">Refresh Topics from Sheet</button>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Topic ID</th>
+              <th>Proposed Review Title</th>
+              <th>Research Area</th>
+              <th>Expertise Needed</th>
+              <th>Open Slots</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="topics-tbody">
+            <tr>
+              <td><strong>TOP-01</strong></td>
+              <td>Machine Learning Algorithms in Early Breast Cancer Diagnosis</td>
+              <td>Oncology / AI</td>
+              <td>Biostatistics, Title/Abstract Screening</td>
+              <td>2</td>
+              <td><span class="badge badge-green">Recruiting</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: PARTICIPANT DASHBOARD & QUICK SHEET UPDATER -->
+    <section id="participant-dash" class="tab-content">
+      <!-- Quick Update Card for Team Pipeline -->
+      <div class="card" style="margin-bottom: 1.5rem;">
+        <div class="dashboard-header" style="margin-bottom: 1rem;">
+          <div>
+            <h3>Update Team Metrics in Google Sheet (<code>TEAMS_PIPELINE</code>)</h3>
+            <p style="margin: 0; font-size: 0.85rem;">Extract your team record above first, then update your screening count or milestone status below.</p>
+          </div>
+          <button type="button" id="btn-update-metrics" class="btn btn-secondary btn-sm" onclick="pushDraftToGoogleSheet()">
+            Save Metrics to Google Sheet
+          </button>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Assigned Team ID</label>
+            <input type="text" id="meta-team-id" class="form-control" placeholder="e.g., TM-01">
+          </div>
+          <div class="form-group">
+            <label>Confirmed Review Topic Title</label>
+            <input type="text" id="meta-topic-title" class="form-control" placeholder="Enter confirmed SLR title">
+          </div>
+          <div class="form-group">
+            <label>Articles Screened Count</label>
+            <input type="number" id="meta-screened-count" class="form-control" placeholder="0">
+          </div>
+          <div class="form-group">
+            <label>Current Stage Status</label>
+            <select id="meta-stage-status" class="form-control">
+              <option value="Initialized">Initialized</option>
+              <option value="PICO & Protocol">PICO &amp; Protocol</option>
+              <option value="Literature Search">Literature Search</option>
+              <option value="Title/Abstract Screening">Title/Abstract Screening</option>
+              <option value="Full-Text Screening">Full-Text Screening</option>
+              <option value="Data Extraction">Data Extraction</option>
+              <option value="Manuscript Drafting">Manuscript Drafting</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="dashboard-wrapper">
+        <div class="dashboard-header">
+          <div>
+            <h2>My Team Live Looker Studio Tracker</h2>
+            <p style="color: var(--text-muted); font-size: 0.88rem;">Filtered automatically by your signed-in Google account.</p>
+          </div>
+        </div>
+        <div class="iframe-container">
+          <iframe src="https://lookerstudio.google.com/embed/reporting/YOUR_PARTICIPANT_REPORT_ID/page/1M" allowfullscreen></iframe>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SLR DRAFTING WORKSPACE -->
+    <section id="slr-drafting" class="tab-content">
+      
+      <!-- STICKY PROGRESS BAR -->
+      <div class="progress-sticky-bar">
+        <div class="progress-top-row">
+          <div>
+            <h2 style="font-size: 1.2rem;">SLR Manuscript Drafting Workspace</h2>
+            <p style="font-size: 0.84rem; color: var(--text-muted);">
+              Fill or paste each section below (<span id="completed-count">0</span>/8 completed). Save directly to Google Sheet anytime.
+            </p>
+          </div>
+          <div class="progress-stats">
+            <div>
+              <span style="font-size: 0.78rem; color: var(--text-muted); display: block; text-align: right;">Work Done</span>
+              <span class="progress-percentage" id="progress-percent">0%</span>
+            </div>
+            <button type="button" id="btn-save-sheet" class="btn btn-primary btn-sm" onclick="pushDraftToGoogleSheet()">
+              Save &amp; Update Google Sheet
+            </button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="exportManuscriptDoc()">Export (.doc)</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" onclick="clearAllDrafts()">Clear</button>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <!-- SECTION 1: MANUSCRIPT AUTHORSHIP -->
+      <div class="draft-section">
+        <div class="draft-section-header">
+          <h3>1. Manuscript Authorship</h3>
+          <span class="status-pill" id="status-authorship">Pending</span>
+        </div>
+        <p class="section-hint">Insert author names, institutional affiliations, and emails.</p>
+        
+        <div class="table-container" style="margin-bottom: 0.75rem; box-shadow: none;">
+          <table id="authors-table">
+            <thead>
+              <tr>
+                <th style="width: 6%;">#</th>
+                <th style="width: 28%;">Author Full Name</th>
+                <th style="width: 34%;">Institution / Affiliation</th>
+                <th style="width: 20%;">Email</th>
+                <th style="width: 12%;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="authors-tbody">
+              <tr>
+                <td>1</td>
+                <td><input type="text" class="author-input" placeholder="e.g., Dr. Aina Binti Ahmad" oninput="updateDraftProgress()"></td>
+                <td><input type="text" class="author-input" placeholder="e.g., Universiti Sains Malaysia" oninput="updateDraftProgress()"></td>
+                <td><input type="email" class="author-input" placeholder="aina@example.edu" oninput="updateDraftProgress()"></td>
+                <td><button type="button" class="btn btn-danger-outline btn-sm" onclick="removeAuthorRow(this)">Remove</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <button type="button" class="btn btn-primary btn-sm" onclick="addAuthorRow()">+ Add Co-Author</button>
+      </div>
+
+      <!-- SECTION 2: INTRODUCTION -->
+      <div class="draft-section">
+        <div class="draft-section-header">
+          <h3>2. Introduction</h3>
+          <span class="status-pill" id="status-intro">Pending</span>
+        </div>
+        <p class="section-hint">Describe the rationale, scientific background, knowledge gap, and PICO/PECO objectives.</p>
+        <textarea id="draft-intro" class="draft-textarea" placeholder="Paste or type your Introduction here..." oninput="updateDraftProgress()"></textarea>
+      </div>
+
+      <!-- SECTION 3: MATERIALS & METHODS -->
+      <div class="draft-section">
+        <div class="draft-section-header">
+          <h3>3. Materials &amp; Methods</h3>
+          <span class="status-pill" id="status-methods">Pending</span>
+        </div>
+        <p class="section-hint">Detail PRISMA compliance, databases searched, search string, eligibility criteria, and Risk of Bias assessment.</p>
+        <textarea id="draft-methods" class="draft-textarea" placeholder="Paste or type your Materials & Methods here..." oninput="updateDraftProgress()"></textarea>
+      </div>
+
+      <!-- SECTION 4: RESULTS (SUMMARY TABLE) -->
+      <div class="draft-section">
+        <div class="draft-section-header">
+          <h3>4. Results (Summary Table)</h3>
+          <span class="status-pill" id="status-table">Pending</span>
+        </div>
+        
+        <div class="tool-banner">
+          <span style="font-size: 0.9rem; color: #174ea6; font-weight: 500;">Extract study characteristics &amp; generate summary tables with ReviewAID:</span>
+          <a href="https://naqib-stack.github.io/AI_Workshop/ReviewAID.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+            Open ReviewAID Tool ↗
+          </a>
+        </div>
+
+        <p class="section-hint">
+          Paste your summary table directly from Excel, Google Sheets, Word, or ReviewAID below. <strong>Table borders and cell formatting are preserved.</strong>
+        </p>
+        <div 
+          id="draft-summary-table" 
+          class="rich-table-editor" 
+          contenteditable="true" 
+          data-placeholder="Click here and press Ctrl+V (or Cmd+V) to paste your formatted summary table..."
+          oninput="updateDraftProgress()"></div>
+      </div>
+
+      <!-- SECTION 5: RESULTS -->
+      <div class="draft-section">
+        <div class="draft-section-header">
+          <h3>5. Results</h3>
+          <span class="status-pill" id="status-results">Pending</span>
+        </div>
+        <p class="section-hint">Summarize PRISMA screening flow numbers, study characteristics, risk of bias findings, and primary outcomes.</p>
+        <textarea id="draft-results" class="draft-textarea" placeholder="Paste or type your narrative Results section here..." oninput="updateDraftProgress()"></textarea>
+      </div>
+
+      <!-- SECTION 6: DISCUSSION -->
+      <div class="draft-section">
+        <div class="draft-section-header">
+          <h3>6. Discussion</h3>
+          <span class="status-pill" id="status-discussion">Pending</span>
+        </div>
+        <p class="section-hint">Interpret main findings, compare with existing literature, and discuss strengths and limitations.</p>
+        <textarea id="draft-discussion" class="draft-textarea" placeholder="Paste or type your Discussion here..." oninput="updateDraftProgress()"></textarea>
+      </div>
+
+      <!-- SECTION 7: CONCLUSION -->
+      <div class="draft-section">
+        <div class="draft-section-header">
+          <h3>7. Conclusion</h3>
+          <span class="status-pill" id="status-conclusion">Pending</span>
+        </div>
+        <p class="section-hint">Provide concise take-home conclusions and recommendations for future research.</p>
+        <textarea id="draft-conclusion" class="draft-textarea" placeholder="Paste or type your Conclusion here..." oninput="updateDraftProgress()"></textarea>
+      </div>
+
+      <!-- SECTION 8: LIST OF REFERENCES -->
+      <div class="draft-section">
+        <div class="draft-section-header">
+          <h3>8. List of References</h3>
+          <span class="status-pill" id="status-references">Pending</span>
+        </div>
+        <p class="section-hint">Paste formatted citations (Vancouver, APA, or AMA style).</p>
+        <textarea id="draft-references" class="draft-textarea" placeholder="Paste your List of References here..." oninput="updateDraftProgress()"></textarea>
+      </div>
+
+    </section>
+
+    <!-- TAB 5: ADMIN DASHBOARD -->
+    <section id="admin-dash" class="tab-content">
+      <div class="dashboard-header">
+        <div>
+          <h2>Workshop Organiser &amp; Mentor Console</h2>
+          <p style="color: var(--text-muted); font-size: 0.9rem;">Restricted view for workshop organisers and mentors.</p>
+        </div>
+      </div>
+
+      <div class="dashboard-wrapper">
+        <div class="iframe-container">
+          <iframe src="https://lookerstudio.google.com/embed/reporting/YOUR_ADMIN_REPORT_ID/page/1M" allowfullscreen></iframe>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    SLR-MATCH Research Management System • Connected to Google Sheets
+  </footer>
+
+  <!-- JAVASCRIPT: TWO-WAY GOOGLE SHEET SYNC, PROGRESS CALCULATION & EXPORT -->
+  <script>
+    // OPTIONAL: If hosting this HTML outside Google Apps Script (e.g. GitHub Pages),
+    // paste your deployed Apps Script Web App URL here:
+    const APPS_SCRIPT_WEBAPP_URL = ""; 
+
+    const STORAGE_KEY = 'slr_match_draft_v2';
+
+    function switchTab(tabId, clickedButton) {
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      if (clickedButton) clickedButton.classList.add('active');
+    }
+
+    // ==========================================
+    // 1. EXTRACT DATA FROM GOOGLE SHEET
+    // ==========================================
+    function extractFromGoogleSheet() {
+      const email = document.getElementById('user-email-input').value.trim();
+      if (!email) {
+        alert("Please enter your registered workshop email address first.");
+        return;
+      }
+
+      const statusEl = document.getElementById('sync-status-msg');
+      const loadBtn = document.getElementById('btn-load-sheet');
+      statusEl.textContent = "⏳ Extracting data from Google Sheet...";
+      loadBtn.disabled = true;
+
+      const handleSuccess = (res) => {
+        loadBtn.disabled = false;
+        if (res.status !== "success") {
+          statusEl.textContent = "❌ " + res.message;
+          alert(res.message);
+          return;
+        }
+
+        // Populate Team Metadata
+        const teamId = res.participant.teamId;
+        document.getElementById('meta-team-id').value = teamId;
+
+        if (res.teamMetrics) {
+          document.getElementById('meta-topic-title').value = res.teamMetrics.topicTitle || "";
+          document.getElementById('meta-screened-count').value = res.teamMetrics.screenedCount || 0;
+          if (res.teamMetrics.stageStatus) {
+            document.getElementById('meta-stage-status').value = res.teamMetrics.stageStatus;
+          }
+        }
+
+        // Populate Saved Manuscript Draft if it exists in Sheet
+        if (res.draft) {
+          if (res.draft.authorsJson) {
+            try {
+              const authors = JSON.parse(res.draft.authorsJson);
+              if (authors.length > 0) {
+                const tbody = document.getElementById('authors-tbody');
+                tbody.innerHTML = '';
+                authors.forEach(a => addAuthorRow(a.name, a.aff, a.email));
+              }
+            } catch (e) {}
+          }
+          document.getElementById('draft-intro').value = res.draft.intro || "";
+          document.getElementById('draft-methods').value = res.draft.methods || "";
+          document.getElementById('draft-summary-table').innerHTML = res.draft.summaryTableHtml || "";
+          document.getElementById('draft-results').value = res.draft.results || "";
+          document.getElementById('draft-discussion').value = res.draft.discussion || "";
+          document.getElementById('draft-conclusion').value = res.draft.conclusion || "";
+          document.getElementById('draft-references').value = res.draft.references || "";
+        }
+
+        // Populate Live Topics Directory
+        if (res.topics && res.topics.length > 0) {
+          const topicsTbody = document.getElementById('topics-tbody');
+          topicsTbody.innerHTML = res.topics.map(t => `
+            <tr>
+              <td><strong>${escapeHtml(t.id)}</strong></td>
+              <td>${escapeHtml(t.title)}</td>
+              <td>${escapeHtml(t.area)}</td>
+              <td>${escapeHtml(t.expertise)}</td>
+              <td>${escapeHtml(t.slots)}</td>
+              <td><span class="badge ${String(t.status).toLowerCase().includes('full') ? 'badge-amber' : 'badge-green'}">${escapeHtml(t.status)}</span></td>
+            </tr>
+          `).join('');
+        }
+
+        updateDraftProgress();
+        statusEl.textContent = `✅ Connected: ${res.participant.name} (Team ${teamId})`;
+      };
+
+      const handleError = (err) => {
+        loadBtn.disabled = false;
+        statusEl.textContent = "❌ Connection error.";
+        alert("Error connecting to Google Sheet: " + err);
+      };
+
+      // Check if running inside Google Apps Script environment
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(handleSuccess)
+          .withFailureHandler(handleError)
+          .loadTeamWorkspace(email);
+      } else if (APPS_SCRIPT_WEBAPP_URL) {
+        fetch(APPS_SCRIPT_WEBAPP_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'load', email: email })
+        })
+        .then(r => r.json())
+        .then(handleSuccess)
+        .catch(handleError);
+      } else {
+        loadBtn.disabled = false;
+        statusEl.textContent = "⚠️ Host via Apps Script Web App to enable live Sheet sync.";
+        alert("To connect live to Google Sheets, deploy this HTML file inside your Google Sheet's Apps Script Web App.");
+      }
+    }
+
+    // ==========================================
+    // 2. PUSH / UPDATE DATA TO GOOGLE SHEET
+    // ==========================================
+    function pushDraftToGoogleSheet() {
+      const email = document.getElementById('user-email-input').value.trim();
+      const teamId = document.getElementById('meta-team-id').value.trim();
+
+      if (!teamId) {
+        alert("Please enter your Email at the top and click 'Extract / Load from Sheet' (or enter your Team ID) before saving.");
+        return;
+      }
+
+      const statusEl = document.getElementById('sync-status-msg');
+      const saveBtn = document.getElementById('btn-save-sheet');
+      const updateMetricsBtn = document.getElementById('btn-update-metrics');
+      
+      statusEl.textContent = "⏳ Saving updates to Google Sheet...";
+      saveBtn.disabled = true;
+      updateMetricsBtn.disabled = true;
+
+      // Collect Authors
+      const authorRows = document.getElementById('authors-tbody').rows;
+      const authors = [];
+      for (let i = 0; i < authorRows.length; i++) {
+        const inputs = authorRows[i].querySelectorAll('input');
+        authors.push({
+          name: inputs[0].value.trim(),
+          aff: inputs[1].value.trim(),
+          email: inputs[2].value.trim()
+        });
+      }
+
+      const percentNum = parseInt(document.getElementById('progress-percent').textContent) || 0;
+
+      const payload = {
+        teamId: teamId,
+        email: email,
+        topicTitle: document.getElementById('meta-topic-title').value.trim(),
+        screenedCount: document.getElementById('meta-screened-count').value,
+        stageStatus: document.getElementById('meta-stage-status').value,
+        progressPercent: percentNum,
+        authors: authors,
+        intro: document.getElementById('draft-intro').value,
+        methods: document.getElementById('draft-methods').value,
+        summaryTableHtml: document.getElementById('draft-summary-table').innerHTML,
+        results: document.getElementById('draft-results').value,
+        discussion: document.getElementById('draft-discussion').value,
+        conclusion: document.getElementById('draft-conclusion').value,
+        references: document.getElementById('draft-references').value
+      };
+
+      const handleSaveSuccess = (res) => {
+        saveBtn.disabled = false;
+        updateMetricsBtn.disabled = false;
+        if (res.status === "success") {
+          statusEl.textContent = `✅ ${res.message} (Team ${teamId})`;
+        } else {
+          statusEl.textContent = "❌ " + res.message;
+          alert(res.message);
+        }
+      };
+
+      const handleSaveError = (err) => {
+        saveBtn.disabled = false;
+        updateMetricsBtn.disabled = false;
+        statusEl.textContent = "❌ Save failed.";
+        alert("Failed to save to Google Sheet: " + err);
+      };
+
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(handleSaveSuccess)
+          .withFailureHandler(handleSaveError)
+          .saveManuscriptDraft(payload);
+      } else if (APPS_SCRIPT_WEBAPP_URL) {
+        fetch(APPS_SCRIPT_WEBAPP_URL, {
+          method: 'POST',
+          body: JSON.stringify({ action: 'save', data: payload })
+        })
+        .then(r => r.json())
+        .then(handleSaveSuccess)
+        .catch(handleSaveError);
+      } else {
+        saveBtn.disabled = false;
+        updateMetricsBtn.disabled = false;
+        alert("Deploy this HTML inside your Google Sheet's Apps Script Web App to save directly to Google Sheets.");
+      }
+    }
+
+    // ==========================================
+    // 3. DRAFTING PROGRESS & LOCAL STORAGE
+    // ==========================================
+    function addAuthorRow(name = '', affiliation = '', email = '') {
+      const tbody = document.getElementById('authors-tbody');
+      const rowCount = tbody.rows.length + 1;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${rowCount}</td>
+        <td><input type="text" class="author-input" value="${escapeHtml(name)}" placeholder="Author Full Name" oninput="updateDraftProgress()"></td>
+        <td><input type="text" class="author-input" value="${escapeHtml(affiliation)}" placeholder="Institution / Affiliation" oninput="updateDraftProgress()"></td>
+        <td><input type="email" class="author-input" value="${escapeHtml(email)}" placeholder="Email" oninput="updateDraftProgress()"></td>
+        <td><button type="button" class="btn btn-danger-outline btn-sm" onclick="removeAuthorRow(this)">Remove</button></td>
+      `;
+      tbody.appendChild(tr);
+      renumberAuthors();
+      updateDraftProgress();
+    }
+
+    function removeAuthorRow(btn) {
+      const tbody = document.getElementById('authors-tbody');
+      if (tbody.rows.length > 1) {
+        btn.closest('tr').remove();
+        renumberAuthors();
+      } else {
+        tbody.rows[0].querySelectorAll('input').forEach(inp => inp.value = '');
+      }
+      updateDraftProgress();
+    }
+
+    function renumberAuthors() {
+      const rows = document.getElementById('authors-tbody').rows;
+      for (let i = 0; i < rows.length; i++) {
+        rows[i].cells[0].innerText = i + 1;
+      }
+    }
+
+    function setSectionStatus(pillId, isDone) {
+      const pill = document.getElementById(pillId);
+      if (isDone) {
+        pill.textContent = 'Completed ✓';
+        pill.classList.add('completed');
+      } else {
+        pill.textContent = 'Pending';
+        pill.classList.remove('completed');
+      }
+    }
+
+    function updateDraftProgress() {
+      let completedSections = 0;
+      const totalSections = 8;
+
+      // 1. Authorship
+      const authorRows = document.getElementById('authors-tbody').rows;
+      let hasAuthor = false;
+      const authorsData = [];
+      for (let i = 0; i < authorRows.length; i++) {
+        const inputs = authorRows[i].querySelectorAll('input');
+        const name = inputs[0].value.trim();
+        const aff = inputs[1].value.trim();
+        const email = inputs[2].value.trim();
+        authorsData.push({ name, aff, email });
+        if (name.length > 0 && aff.length > 0) hasAuthor = true;
+      }
+      if (hasAuthor) completedSections++;
+      setSectionStatus('status-authorship', hasAuthor);
+
+      // 2. Textareas
+      const textSections = [
+        { id: 'draft-intro', pill: 'status-intro' },
+        { id: 'draft-methods', pill: 'status-methods' },
+        { id: 'draft-results', pill: 'status-results' },
+        { id: 'draft-discussion', pill: 'status-discussion' },
+        { id: 'draft-conclusion', pill: 'status-conclusion' },
+        { id: 'draft-references', pill: 'status-references' }
+      ];
+
+      const textValues = {};
+      textSections.forEach(sec => {
+        const val = document.getElementById(sec.id).value;
+        textValues[sec.id] = val;
+        const isDone = val.trim().length > 0;
+        if (isDone) completedSections++;
+        setSectionStatus(sec.pill, isDone);
+      });
+
+      // 3. Summary Table
+      const tableEditor = document.getElementById('draft-summary-table');
+      const hasTableContent = tableEditor.innerText.trim().length > 0 || tableEditor.querySelector('table') !== null;
+      if (hasTableContent) completedSections++;
+      setSectionStatus('status-table', hasTableContent);
+
+      const percentage = Math.round((completedSections / totalSections) * 100);
+      document.getElementById('progress-percent').textContent = percentage + '%';
+      document.getElementById('completed-count').textContent = completedSections;
+      document.getElementById('progress-fill').style.width = percentage + '%';
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        userEmail: document.getElementById('user-email-input').value,
+        authors: authorsData,
+        texts: textValues,
+        summaryTableHtml: tableEditor.innerHTML
+      }));
+    }
+
+    function loadSavedDraft() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (!saved) return;
+      try {
+        const data = JSON.parse(saved);
+        if (data.userEmail) document.getElementById('user-email-input').value = data.userEmail;
+        if (data.authors && data.authors.length > 0) {
+          const tbody = document.getElementById('authors-tbody');
+          tbody.innerHTML = '';
+          data.authors.forEach(a => addAuthorRow(a.name, a.aff, a.email));
+        }
+        if (data.texts) {
+          Object.keys(data.texts).forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = data.texts[id];
+          });
+        }
+        if (data.summaryTableHtml) {
+          document.getElementById('draft-summary-table').innerHTML = data.summaryTableHtml;
+        }
+        updateDraftProgress();
+      } catch (e) {}
+    }
+
+    function clearAllDrafts() {
+      if (!confirm('Clear all drafted sections locally? (Saved records in Google Sheets remain untouched until you click Save).')) return;
+      localStorage.removeItem(STORAGE_KEY);
+      const tbody = document.getElementById('authors-tbody');
+      tbody.innerHTML = '';
+      addAuthorRow();
+      ['draft-intro', 'draft-methods', 'draft-results', 'draft-discussion', 'draft-conclusion', 'draft-references'].forEach(id => {
+        document.getElementById(id).value = '';
+      });
+      document.getElementById('draft-summary-table').innerHTML = '';
+      updateDraftProgress();
+    }
+
+    function exportManuscriptDoc() {
+      const authorRows = document.getElementById('authors-tbody').rows;
+      let authorsHtml = '<ul>';
+      for (let i = 0; i < authorRows.length; i++) {
+        const inputs = authorRows[i].querySelectorAll('input');
+        if (inputs[0].value.trim()) {
+          authorsHtml += `<li><strong>${escapeHtml(inputs[0].value)}</strong> — ${escapeHtml(inputs[1].value)} (${escapeHtml(inputs[2].value)})</li>`;
+        }
+      }
+      authorsHtml += '</ul>';
+      const formatParagraphs = (text) => escapeHtml(text).replace(/\n/g, '<br>');
+
+      const docContent = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>SLR Manuscript Draft</title>
+        <style>
+          body { font-family: Calibri, Arial, sans-serif; line-height: 1.5; }
+          h2 { border-bottom: 1px solid #ccc; padding-bottom: 4px; margin-top: 20px; }
+          table { border-collapse: collapse; width: 100%; margin: 12px 0; }
+          th, td { border: 1px solid #000; padding: 6px 8px; text-align: left; }
+          th { background-color: #f0f0f0; }
+        </style>
+        </head>
+        <body>
+          <h1>Systematic Literature Review — Manuscript Draft</h1>
+          <h2>1. Manuscript Authorship</h2>${authorsHtml}
+          <h2>2. Introduction</h2><p>${formatParagraphs(document.getElementById('draft-intro').value)}</p>
+          <h2>3. Materials &amp; Methods</h2><p>${formatParagraphs(document.getElementById('draft-methods').value)}</p>
+          <h2>4. Results (Summary Table)</h2>${document.getElementById('draft-summary-table').innerHTML}
+          <h2>5. Results</h2><p>${formatParagraphs(document.getElementById('draft-results').value)}</p>
+          <h2>6. Discussion</h2><p>${formatParagraphs(document.getElementById('draft-discussion').value)}</p>
+          <h2>7. Conclusion</h2><p>${formatParagraphs(document.getElementById('draft-conclusion').value)}</p>
+          <h2>8. List of References</h2><p>${formatParagraphs(document.getElementById('draft-references').value)}</p>
+        </body></html>
+      `;
+      const blob = new Blob(['\ufeff', docContent], { type: 'application/msword' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'SLR_Manuscript_Draft.doc';
+      link.click();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('DOMContentLoaded', loadSavedDraft);
+  </script>
+</body>
+</html>
