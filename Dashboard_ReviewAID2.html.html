@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SLR-MATCH | Systematic Literature Review Portal</title>
+  <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-dark: #1557b0;
+      --secondary: #34a853;
+      --warning: #fbbc04;
+      --danger: #ea4335;
+      --purple: #7627bb;
+      --bg-light: #f8f9fa;
+      --surface: #ffffff;
+      --text-main: #202124;
+      --text-muted: #5f6368;
+      --border: #dadce0;
+      --radius: 8px;
+      --shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-light);
+      color: var(--text-main);
+      line-height: 1.6;
+    }
+
+    /* =======================================================
+       FULL-PAGE LOGIN / REGISTRATION GATE (COVERS ENTIRE PAGE)
+       ======================================================= */
+    #auth-gate {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: linear-gradient(135deg, #0d47a1 0%, #1a73e8 50%, #1557b0 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      overflow-y: auto;
+    }
+
+    .auth-gate-card {
+      background: var(--surface);
+      width: 100%;
+      max-width: 480px;
+      border-radius: 12px;
+      padding: 2.25rem;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+      animation: fadeIn 0.3s ease-out;
+    }
+
+    .auth-brand {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .auth-brand-badge {
+      display: inline-block;
+      background: var(--primary);
+      color: white;
+      font-weight: 800;
+      padding: 4px 12px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      letter-spacing: 0.5px;
+      margin-bottom: 0.5rem;
+    }
+
+    .auth-brand h1 { font-size: 1.55rem; color: var(--text-main); }
+    .auth-brand p { font-size: 0.88rem; color: var(--text-muted); margin-top: 0.25rem; }
+
+    .auth-toggle {
+      display: flex;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .auth-toggle-btn {
+      flex: 1;
+      padding: 0.75rem;
+      background: none;
+      border: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s;
+    }
+
+    .auth-toggle-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* =======================================================
+       PROTECTED PORTAL SHELL (HIDDEN UNTIL AUTHENTICATED)
+       ======================================================= */
+    #protected-app {
+      display: none;
+    }
+
+    header {
+      background-color: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      padding: 0 1.5rem;
+    }
+
+    .nav-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+
+    .logo {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .logo span {
+      background: var(--primary);
+      color: white;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+    }
+
+    nav { display: flex; gap: 1.15rem; flex-wrap: wrap; }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 0.5rem 0;
+      border-bottom: 2px solid transparent;
+      transition: all 0.2s;
+    }
+
+    .nav-btn:hover, .nav-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .nav-btn.admin-tab { color: var(--danger); font-weight: 700; }
+
+    .sync-bar {
+      background: #e8f0fe;
+      border-bottom: 1px solid #d2e3fc;
+      padding: 0.65rem 1.5rem;
+    }
+
+    .sync-container {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .user-profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .role-tag {
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--primary);
+      color: white;
+    }
+    .role-tag.admin { background: var(--danger); }
+    .role-tag.corr { background: var(--secondary); }
+
+    main {
+      max-width: 1280px;
+      margin: 1.75rem auto;
+      padding: 0 1.5rem;
+    }
+
+    .tab-content { display: none; animation: fadeIn 0.25s ease-in-out; }
+    .tab-content.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+      color: white;
+      padding: 2.25rem;
+      border-radius: var(--radius);
+      margin-bottom: 2rem;
+      box-shadow: var(--shadow);
+    }
+
+    .hero h1 { font-size: 1.85rem; margin-bottom: 0.5rem; }
+    .hero p { opacity: 0.92; max-width: 780px; margin-bottom: 1.5rem; }
+
+    .btn-group { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.58rem 1.15rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      border: none;
+      transition: background 0.2s, opacity 0.2s;
+    }
+
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .btn-sm { padding: 0.38rem 0.78rem; font-size: 0.8rem; }
+    .btn-white { background: white; color: var(--primary); }
+    .btn-white:hover { background: #f1f3f4; }
+    .btn-outline { background: rgba(255,255,255,0.15); color: white; border: 1px solid rgba(255,255,255,0.4); }
+    .btn-outline:hover { background: rgba(255,255,255,0.25); }
+    .btn-primary { background: var(--primary); color: white; }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-secondary { background: var(--secondary); color: white; }
+    .btn-secondary:hover { background: #2d8e47; }
+    .btn-warning { background: #f9ab00; color: #202124; }
+    .btn-warning:hover { background: #e37400; color: white; }
+    .btn-danger { background: var(--danger); color: white; }
+    .btn-danger:hover { background: #c5221f; }
+    .btn-danger-outline { background: transparent; color: var(--danger); border: 1px solid var(--danger); }
+    .btn-danger-outline:hover { background: #fce8e6; }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card h3 { margin-bottom: 0.5rem; font-size: 1.08rem; }
+    .card p { color: var(--text-muted); font-size: 0.88rem; margin-bottom: 1.25rem; }
+
+    .badge {
+      display: inline-block;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border-radius: 12px;
+      margin-bottom: 0.75rem;
+      width: fit-content;
+    }
+
+    .badge-blue { background: #e8f0fe; color: var(--primary); }
+    .badge-green { background: #e6f4ea; color: var(--secondary); }
+    .badge-amber { background: #fef7e0; color: #b06000; }
+    .badge-purple { background: #f3e8fd; color: #7627bb; }
+    .badge-red { background: #fce8e6; color: var(--danger); }
+
+    .alert-box {
+      padding: 0.9rem 1.2rem;
+      border-radius: 6px;
+      margin-bottom: 1.25rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: none;
+    }
+    .alert-success { background: #e6f4ea; border: 1px solid #ceead6; color: #137333; display: block; }
+    .alert-error { background: #fce8e6; border: 1px solid #fad2cf; color: #c5221f; display: block; }
+    .alert-info { background: #e8f0fe; border: 1px solid #d2e3fc; color: #174ea6; display: block; }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .form-group { margin-bottom: 1rem; }
+    .form-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 0.35rem;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.92rem;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.12);
+    }
+
+    .table-container {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow-x: auto;
+      box-shadow: var(--shadow);
+    }
+
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th, td { padding: 0.85rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    th { background: #f8f9fa; font-weight: 600; color: var(--text-muted); }
+
+    .dashboard-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem;
+      box-shadow: var(--shadow);
+    }
+
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .iframe-container {
+      position: relative;
+      width: 100%;
+      height: 650px;
+      background: #f1f3f4;
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    iframe { width: 100%; height: 100%; border: none; }
+
+    /* SLR DRAFTING STYLES */
+    .progress-sticky-bar {
+      position: sticky;
+      top: 64px;
+      z-index: 90;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
+
+    .progress-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.65rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .progress-stats { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+    .progress-percentage { font-size: 1.35rem; font-weight: 700; color: var(--primary); }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background-color: #e8eaed;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .draft-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .draft-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .status-pill {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 0.2rem 0.65rem;
+      border-radius: 999px;
+      background: #f1f3f4;
+      color: var(--text-muted);
+    }
+    .status-pill.completed { background: #e6f4ea; color: var(--secondary); }
+
+    .section-hint { font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.9rem; }
+
+    .draft-textarea {
+      width: 100%;
+      min-height: 135px;
+      padding: 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      resize: vertical;
+    }
+
+    .draft-textarea:disabled, .draft-textarea[readonly] {
+      background-color: #f8f9fa;
+      color: #3c4043;
+      cursor: default;
+    }
+
+    .rich-table-editor {
+      width: 100%;
+      min-height: 170px;
+      max-height: 500px;
+      overflow: auto;
+      padding: 1rem;
+      border: 2px dashed var(--border);
+      border-radius: 6px;
+      background: #fcfdfd;
+      font-size: 0.92rem;
+    }
+
+    .rich-table-editor:focus { outline: none; border-color: var(--primary); border-style: solid; background: #fff; }
+    .rich-table-editor:empty:before { content: attr(data-placeholder); color: #80868b; display: block; }
+    .rich-table-editor table { border-collapse: collapse; width: 100%; margin: 0.5rem 0; }
+    .rich-table-editor th, .rich-table-editor td { border: 1px solid #9aa0a6; padding: 8px 10px; text-align: left; }
+    .rich-table-editor th { background-color: #f1f3f4; font-weight: 600; }
+
+    .suggestion-box {
+      margin-top: 1rem;
+      padding: 1rem;
+      background: #fef7e0;
+      border: 1px solid #fde293;
+      border-radius: 6px;
+    }
+
+    .suggestion-box h4 { font-size: 0.88rem; color: #b06000; margin-bottom: 0.5rem; }
+    .author-input { width: 100%; padding: 0.45rem 0.6rem; border: 1px solid var(--border); border-radius: 4px; font-size: 0.88rem; }
+
+    .tool-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #e8f0fe;
+      border: 1px solid #d2e3fc;
+      padding: 0.85rem 1rem;
+      border-radius: 6px;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: white;
+      border-radius: var(--radius);
+      max-width: 580px;
+      width: 100%;
+      padding: 1.75rem;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      border-top: 1px solid var(--border);
+      margin-top: 3rem;
+    }
+
+    @media (max-width: 768px) {
+      .nav-container { flex-direction: column; height: auto; padding: 0.75rem 0; gap: 0.5rem; }
+      .progress-sticky-bar { top: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =================================================================
+       1. FULL-PAGE LOGIN / REGISTRATION GATE (ALWAYS STARTS HERE)
+       ================================================================= -->
+  <div id="auth-gate">
+    <div class="auth-gate-card">
+      <div class="auth-brand">
+        <div class="auth-brand-badge">SLR-MATCH</div>
+        <h1>Systematic Review Workshop</h1>
+        <p>Register an account first, then log in with your credentials to access the workshop dashboard.</p>
+      </div>
+
+      <div class="auth-toggle">
+        <button type="button" class="auth-toggle-btn active" id="toggle-login-btn" onclick="switchAuthForm('login')">User Login</button>
+        <button type="button" class="auth-toggle-btn" id="toggle-register-btn" onclick="switchAuthForm('register')">Register New Account</button>
+      </div>
+
+      <div id="auth-alert-banner" class="alert-box"></div>
+
+      <!-- LOGIN FORM -->
+      <form id="login-form" onsubmit="handleUserLogin(event)">
+        <div class="form-group">
+          <label>Registered Email Address *</label>
+          <input type="email" id="login-email" class="form-control" required placeholder="abcd@gmail.com">
+        </div>
+        <div class="form-group">
+          <label>Password *</label>
+          <input type="password" id="login-password" class="form-control" required placeholder="Enter your password">
+        </div>
+        <button type="submit" id="btn-login-submit" class="btn btn-primary" style="width: 100%; justify-content: center; padding: 0.75rem; font-size: 0.95rem;">
+          Login to Dashboard
+        </button>
+      </form>
+
+      <!-- REGISTER FORM -->
+      <form id="register-form" style="display: none;" onsubmit="handleUserRegister(event)">
+        <div class="form-group">
+          <label>Full Name (with Academic Title) *</label>
+          <input type="text" id="reg-name" class="form-control" required placeholder="e.g., Dr. Aina Binti Ahmad">
+        </div>
+        <div class="form-group">
+          <label>Email Address *</label>
+          <input type="email" id="reg-email" class="form-control" required placeholder="abcd@gmail.com">
+        </div>
+        <div class="form-group">
+          <label>Create Password *</label>
+          <input type="password" id="reg-password" class="form-control" required minlength="4" placeholder="Create a password (min 4 characters)">
+        </div>
+        <div class="form-group">
+          <label>Institution / Affiliation *</label>
+          <input type="text" id="reg-affiliation" class="form-control" required placeholder="e.g., Universiti Sains Malaysia">
+        </div>
+        <div class="form-group">
+          <label>Research Expertise &amp; SLR Skills</label>
+          <input type="text" id="reg-expertise" class="form-control" placeholder="e.g., Literature Search, Screening, Meta-Analysis">
+        </div>
+        <button type="submit" id="btn-register-submit" class="btn btn-secondary" style="width: 100%; justify-content: center; padding: 0.75rem; font-size: 0.95rem;">
+          Register Account
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- =================================================================
+       2. PROTECTED FULL DASHBOARD (ONLY UNLOCKS AFTER LOGIN)
+       ================================================================= -->
+  <div id="protected-app">
+
+    <!-- TOP NAVIGATION -->
+    <header>
+      <div class="nav-container">
+        <div class="logo">
+          <span>SLR</span> SLR-MATCH Portal
+        </div>
+        <nav>
+          <button class="nav-btn active" onclick="switchTab('overview', this)">1. Overview &amp; Steps</button>
+          <button class="nav-btn" onclick="switchTab('topics', this)">2. Topic Directory</button>
+          <button class="nav-btn" onclick="switchTab('propose-topic', this)">3. Propose Topic</button>
+          <button class="nav-btn" onclick="switchTab('participant-dash', this)">4. My Team Dashboard</button>
+          <button class="nav-btn" onclick="switchTab('slr-drafting', this)">5. SLR Drafting</button>
+          <button class="nav-btn admin-tab" onclick="switchTab('admin-dash', this)" id="nav-admin-btn" style="display:none;">Admin Console</button>
+        </nav>
+      </div>
+    </header>
+
+    <!-- USER PROFILE & SYNC BAR -->
+    <div class="sync-bar">
+      <div class="sync-container">
+        <div class="user-profile-pill" id="session-user-display"></div>
+        <div class="btn-group">
+          <button type="button" class="btn btn-white btn-sm" style="border: 1px solid #aecbfa;" onclick="syncUserWorkspace(false)">
+            ↻ Sync with Google Sheet
+          </button>
+          <a href="https://docs.google.com/spreadsheets/d/1_G9Q2O9PX7QUd9iz7wW9OnUmAgJEWcE53Vuvcg2udSY/edit?usp=sharing" target="_blank" id="master-sheet-link" class="btn btn-white btn-sm" style="border: 1px solid #aecbfa; display:none;">
+            Open Master Sheet ↗
+          </a>
+          <button type="button" class="btn btn-danger-outline btn-sm" onclick="logoutUser()">
+            Logout
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <!-- TAB 1: OVERVIEW & 4 WORKFLOW STEPS -->
+      <section id="overview" class="tab-content active">
+        <div class="hero">
+          <h1>Systematic Literature Review Workshop</h1>
+          <p>Propose your systematic review topic as a Corresponding Author, select from the Topic Directory to join a research team, extract studies with ReviewAID, and draft your manuscript securely.</p>
+          <div class="btn-group">
+            <button class="btn btn-white" onclick="switchTab('propose-topic', document.querySelectorAll('.nav-btn')[2])">Propose a Topic (Become Lead)</button>
+            <button class="btn btn-outline" onclick="switchTab('topics', document.querySelectorAll('.nav-btn')[1])">Select from Topic Directory</button>
+            <button class="btn btn-outline" onclick="switchTab('slr-drafting', document.querySelectorAll('.nav-btn')[4])">Open 5. SLR Drafting</button>
+          </div>
+        </div>
+
+        <div class="grid-4">
+          <!-- Step 1 -->
+          <div class="card">
+            <div>
+              <span class="badge badge-blue">Step 1 • Profile Verified</span>
+              <h3>Researcher Account Active</h3>
+              <p>You are logged in. Your proposed topics and team workspace are isolated and protected under your account.</p>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="switchTab('participant-dash', document.querySelectorAll('.nav-btn')[3])">View My Team Dashboard</button>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="card">
+            <div>
+              <span class="badge badge-green">Step 2 • Lead Author</span>
+              <h3>Propose a Review Topic</h3>
+              <p>Submit your systematic review topic to become the <strong>Corresponding Author</strong> (with edit/delete control over your topic) and unlock <strong>5. SLR Drafting</strong>.</p>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="switchTab('propose-topic', document.querySelectorAll('.nav-btn')[2])">Submit Topic Proposal</button>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="card">
+            <div>
+              <span class="badge badge-amber">Step 3 • Collaborators</span>
+              <h3>Join a Research Team</h3>
+              <p>Select from the list of proposed topics and request to join as Co-Author. Once accepted, you can suggest edits to that topic.</p>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="switchTab('topics', document.querySelectorAll('.nav-btn')[1])">Browse Topic List</button>
+          </div>
+
+          <!-- Step 4 -->
+          <div class="card">
+            <div>
+              <span class="badge badge-purple">Step 4 • AI Extraction</span>
+              <h3>Systematic Literature Review Drafting</h3>
+              <p>Use ReviewAID to extract study parameters, generate evidence tables, and prepare structured SLR summaries.</p>
+            </div>
+            <a href="https://naqib-stack.github.io/AI_Workshop/ReviewAID.html" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+              Open ReviewAID ↗
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: TOPIC DIRECTORY (SELECT TOPICS, EDIT/DELETE OWN TOPICS) -->
+      <section id="topics" class="tab-content">
+        <div class="dashboard-header">
+          <div>
+            <h2>Available Research Topics Directory</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">
+              Select a topic to apply as Co-Author, or <strong>Edit / Delete</strong> your own submitted topics.
+            </p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="syncUserWorkspace(false)">↻ Refresh Topics</button>
+        </div>
+
+        <div id="join-notification-banner" class="alert-box"></div>
+
+        <div class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Topic ID</th>
+                <th>Proposed Review Title</th>
+                <th>Research Area</th>
+                <th>Corresponding Author</th>
+                <th>Expertise Needed</th>
+                <th>Slots</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="topics-tbody">
+              <tr>
+                <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">
+                  Loading live topics from Google Sheets...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 3: SUBMIT NEW TOPIC PROPOSAL -->
+      <section id="propose-topic" class="tab-content">
+        <div class="card" style="max-width: 820px; margin: 0 auto;">
+          <span class="badge badge-green">Corresponding Author Registration</span>
+          <h2 style="margin-bottom: 0.35rem;">Submit New Systematic Review Topic Proposal</h2>
+          <p style="margin-bottom: 1.25rem;">
+            Submitting this proposal adds your topic to the Google Sheet, sets you as the <strong>Corresponding Author</strong>, and unlocks <strong>5. SLR Drafting</strong> for your topic.
+          </p>
+
+          <div id="proposal-notification-banner" class="alert-box"></div>
+
+          <form onsubmit="handleTopicProposalSubmit(event)">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Corresponding Author Full Name *</label>
+                <input type="text" id="prop-name" class="form-control" required placeholder="e.g., Dr. Aina Binti Ahmad">
+              </div>
+              <div class="form-group">
+                <label>Registered Account Email *</label>
+                <input type="email" id="prop-email" class="form-control" required readonly placeholder="abcd@gmail.com">
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Institution / Affiliation *</label>
+                <input type="text" id="prop-affiliation" class="form-control" required placeholder="e.g., Universiti Sains Malaysia">
+              </div>
+              <div class="form-group">
+                <label>Research Area / Specialty *</label>
+                <input type="text" id="prop-area" class="form-control" required placeholder="e.g., Oncology / Artificial Intelligence">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Proposed Systematic Review Title *</label>
+              <input type="text" id="prop-title" class="form-control" required placeholder="e.g., Machine Learning Algorithms for Early Breast Cancer Detection">
+            </div>
+
+            <div class="form-group">
+              <label>PICO / PECO Framework Summary *</label>
+              <textarea id="prop-pico" class="form-control" rows="3" required placeholder="Population, Intervention/Exposure, Comparator, Outcomes..."></textarea>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Co-Author Expertise Needed</label>
+                <input type="text" id="prop-expertise" class="form-control" placeholder="e.g., Title/Abstract Screening, Meta-Analysis">
+              </div>
+              <div class="form-group">
+                <label>Number of Co-Author Slots Open</label>
+                <input type="number" id="prop-slots" class="form-control" value="3" min="1" max="10">
+              </div>
+            </div>
+
+            <button type="submit" id="btn-submit-proposal" class="btn btn-secondary">
+              Submit Topic &amp; Become Corresponding Author
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 4: MY TEAM DASHBOARD -->
+      <section id="participant-dash" class="tab-content">
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="dashboard-header" style="margin-bottom: 1rem;">
+            <div>
+              <h3>My Team Metrics (<code>TEAMS_PIPELINE</code>)</h3>
+              <p style="margin: 0; font-size: 0.85rem;">Track your own team's screening counts and milestone status.</p>
+            </div>
+            <button type="button" id="btn-update-metrics" class="btn btn-secondary btn-sm" onclick="pushDraftToGoogleSheet()">
+              Update Metrics in Sheet
+            </button>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Assigned Team / Topic ID</label>
+              <input type="text" id="meta-team-id" class="form-control" readonly placeholder="No team assigned yet">
+            </div>
+            <div class="form-group">
+              <label>Confirmed Review Topic Title</label>
+              <input type="text" id="meta-topic-title" class="form-control" placeholder="Confirmed SLR title">
+            </div>
+            <div class="form-group">
+              <label>Articles Screened Count</label>
+              <input type="number" id="meta-screened-count" class="form-control" placeholder="0">
+            </div>
+            <div class="form-group">
+              <label>Current Stage Status</label>
+              <select id="meta-stage-status" class="form-control">
+                <option value="Topic Approved">Topic Approved</option>
+                <option value="PICO & Protocol">PICO &amp; Protocol</option>
+                <option value="Literature Search">Literature Search</option>
+                <option value="Title/Abstract Screening">Title/Abstract Screening</option>
+                <option value="Full-Text Screening">Full-Text Screening</option>
+                <option value="Data Extraction">Data Extraction</option>
+                <option value="Manuscript Drafting">Manuscript Drafting</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="dashboard-wrapper">
+          <div class="dashboard-header">
+            <div>
+              <h2>Live Looker Studio Team Tracker</h2>
+              <p style="color: var(--text-muted); font-size: 0.88rem;">Filtered automatically by your signed-in account.</p>
+            </div>
+          </div>
+          <div class="iframe-container">
+            <iframe src="https://lookerstudio.google.com/embed/reporting/YOUR_PARTICIPANT_REPORT_ID/page/1M" allowfullscreen></iframe>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: SLR DRAFTING WORKSPACE (PRIVATE TO TEAM + ADMIN) -->
+      <section id="slr-drafting" class="tab-content">
+
+        <!-- LOCKED STATE -->
+        <div id="drafting-locked-view" class="card" style="text-align: center; padding: 3rem 1.5rem;">
+          <span class="badge badge-amber" style="margin: 0 auto 0.75rem auto;">Team Assignment Required</span>
+          <h2>SLR Drafting Workspace Locked</h2>
+          <p style="max-width: 600px; margin: 0.5rem auto 1.5rem auto;">
+            For privacy, you can only access your own assigned team's SLR manuscript. To unlock <strong>5. SLR Drafting</strong>:
+            <br>1) Submit a Topic Proposal in <strong>Step 3</strong> to become a <strong>Corresponding Author</strong>, OR
+            <br>2) Select a topic in <strong>Step 2</strong> and be <strong>Accepted</strong> by its Corresponding Author.
+          </p>
+          <div id="my-requests-status-box" style="max-width: 600px; margin: 0 auto 1.5rem auto; text-align: left;"></div>
+          <div class="btn-group" style="justify-content: center;">
+            <button class="btn btn-secondary" onclick="switchTab('propose-topic', document.querySelectorAll('.nav-btn')[2])">Propose a Topic</button>
+            <button class="btn btn-primary" onclick="switchTab('topics', document.querySelectorAll('.nav-btn')[1])">Select from Topic List</button>
+          </div>
+        </div>
+
+        <!-- UNLOCKED WORKSPACE -->
+        <div id="drafting-unlocked-view" style="display: none;">
+
+          <!-- ROLE BANNER -->
+          <div id="role-mode-banner" class="alert-box alert-info"></div>
+
+          <!-- CORRESPONDING AUTHOR / ADMIN TOPIC MANAGEMENT BAR -->
+          <div id="corr-topic-manage-bar" class="draft-section" style="display:none; border-left: 4px solid var(--secondary);">
+            <div class="draft-section-header" style="margin-bottom:0;">
+              <div>
+                <h3>Manage Your Submitted Topic (<span id="manage-topic-id-label"></span>)</h3>
+                <p style="font-size:0.86rem; color:var(--text-muted);" id="manage-topic-title-label"></p>
+              </div>
+              <div class="btn-group">
+                <button type="button" class="btn btn-primary btn-sm" onclick="openEditActiveTopicModal()">Edit Your Topic</button>
+                <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteActiveTopic()">Delete Topic</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- CORRESPONDING AUTHOR / ADMIN APPROVAL QUEUES -->
+          <div id="corresponding-author-panels" style="display: none;">
+            <div class="draft-section" style="border-left: 4px solid var(--warning);">
+              <div class="draft-section-header">
+                <h3>Incoming Co-Author Join Requests</h3>
+                <span class="badge badge-amber" id="join-req-count">0 Pending</span>
+              </div>
+              <p class="section-hint">Accepting a participant grants them access to view your SLR Drafting page and submit suggested edits.</p>
+              <div id="incoming-join-requests-list"></div>
+            </div>
+
+            <div class="draft-section" style="border-left: 4px solid var(--primary);">
+              <div class="draft-section-header">
+                <h3>Co-Author Suggested Edits (Approval Queue)</h3>
+                <span class="badge badge-blue" id="suggested-edits-count">0 Pending</span>
+              </div>
+              <p class="section-hint">Review suggested edits from accepted co-authors. Clicking <strong>Accept &amp; Merge</strong> appends their text directly into your manuscript.</p>
+              <div id="incoming-suggestions-list"></div>
+            </div>
+          </div>
+
+          <!-- STICKY PROGRESS BAR -->
+          <div class="progress-sticky-bar">
+            <div class="progress-top-row">
+              <div>
+                <h2 style="font-size: 1.2rem;">SLR Manuscript Drafting Workspace (<span id="active-team-badge"></span>)</h2>
+                <p style="font-size: 0.84rem; color: var(--text-muted);">
+                  Completion tracker (<span id="completed-count">0</span>/8 sections filled). Private to your team &amp; Admin.
+                </p>
+              </div>
+              <div class="progress-stats">
+                <div>
+                  <span style="font-size: 0.78rem; color: var(--text-muted); display: block; text-align: right;">Work Done</span>
+                  <span class="progress-percentage" id="progress-percent">0%</span>
+                </div>
+                <button type="button" id="btn-save-sheet" class="btn btn-primary btn-sm" onclick="pushDraftToGoogleSheet()">
+                  Save &amp; Update Google Sheet
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="exportManuscriptDoc()">Export (.doc)</button>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="progress-fill"></div>
+            </div>
+          </div>
+
+          <!-- SECTION 1: MANUSCRIPT AUTHORSHIP -->
+          <div class="draft-section">
+            <div class="draft-section-header">
+              <h3>1. Manuscript Authorship</h3>
+              <span class="status-pill" id="status-authorship">Pending</span>
+            </div>
+            <p class="section-hint">Authors and institutional affiliations for this systematic review.</p>
+            <div class="table-container" style="margin-bottom: 0.75rem; box-shadow: none;">
+              <table id="authors-table">
+                <thead>
+                  <tr>
+                    <th style="width: 6%;">#</th>
+                    <th style="width: 28%;">Author Full Name</th>
+                    <th style="width: 34%;">Institution / Affiliation</th>
+                    <th style="width: 20%;">Email</th>
+                    <th style="width: 12%;">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="authors-tbody">
+                  <tr>
+                    <td>1</td>
+                    <td><input type="text" class="author-input" placeholder="Author Full Name" oninput="updateDraftProgress()"></td>
+                    <td><input type="text" class="author-input" placeholder="Institution / Affiliation" oninput="updateDraftProgress()"></td>
+                    <td><input type="email" class="author-input" placeholder="abcd@gmail.com" oninput="updateDraftProgress()"></td>
+                    <td><button type="button" class="btn btn-danger-outline btn-sm author-remove-btn" onclick="removeAuthorRow(this)">Remove</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <button type="button" id="btn-add-author" class="btn btn-primary btn-sm" onclick="addAuthorRow()">+ Add Co-Author</button>
+          </div>
+
+          <!-- SECTION 2: INTRODUCTION -->
+          <div class="draft-section">
+            <div class="draft-section-header">
+              <h3>2. Introduction</h3>
+              <span class="status-pill" id="status-intro">Pending</span>
+            </div>
+            <textarea id="draft-intro" class="draft-textarea" placeholder="Introduction text..." oninput="updateDraftProgress()"></textarea>
+            <div class="suggestion-box coauthor-only" style="display: none;">
+              <h4>Suggest an Edit / Addition for Introduction:</h4>
+              <textarea id="sug-intro" class="form-control" rows="2" placeholder="Write your suggested paragraph or revision here..."></textarea>
+              <button type="button" class="btn btn-warning btn-sm" style="margin-top: 0.5rem;" onclick="sendSectionSuggestion('intro', '2. Introduction', 'sug-intro')">Submit Suggested Edit</button>
+            </div>
+          </div>
+
+          <!-- SECTION 3: MATERIALS & METHODS -->
+          <div class="draft-section">
+            <div class="draft-section-header">
+              <h3>3. Materials &amp; Methods</h3>
+              <span class="status-pill" id="status-methods">Pending</span>
+            </div>
+            <textarea id="draft-methods" class="draft-textarea" placeholder="Materials & Methods text..." oninput="updateDraftProgress()"></textarea>
+            <div class="suggestion-box coauthor-only" style="display: none;">
+              <h4>Suggest an Edit / Addition for Materials &amp; Methods:</h4>
+              <textarea id="sug-methods" class="form-control" rows="2" placeholder="Write your suggested revision here..."></textarea>
+              <button type="button" class="btn btn-warning btn-sm" style="margin-top: 0.5rem;" onclick="sendSectionSuggestion('methods', '3. Materials & Methods', 'sug-methods')">Submit Suggested Edit</button>
+            </div>
+          </div>
+
+          <!-- SECTION 4: RESULTS (SUMMARY TABLE) -->
+          <div class="draft-section">
+            <div class="draft-section-header">
+              <h3>4. Results (Summary Table)</h3>
+              <span class="status-pill" id="status-table">Pending</span>
+            </div>
+            <div class="tool-banner">
+              <span style="font-size: 0.9rem; color: #174ea6; font-weight: 500;">Extract study characteristics &amp; generate summary tables with ReviewAID:</span>
+              <a href="https://naqib-stack.github.io/AI_Workshop/ReviewAID.html" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open ReviewAID Tool ↗</a>
+            </div>
+            <div id="draft-summary-table" class="rich-table-editor" contenteditable="true" data-placeholder="Paste formatted summary table here (table borders & formatting preserved)..." oninput="updateDraftProgress()"></div>
+            <div class="suggestion-box coauthor-only" style="display: none;">
+              <h4>Suggest a Table Addition / Revision (Paste Table Below):</h4>
+              <div id="sug-summaryTableHtml" class="rich-table-editor" contenteditable="true" style="min-height: 100px; background: white;" data-placeholder="Paste suggested table rows here..."></div>
+              <button type="button" class="btn btn-warning btn-sm" style="margin-top: 0.5rem;" onclick="sendRichSuggestion('summaryTableHtml', '4. Results (Summary Table)', 'sug-summaryTableHtml')">Submit Suggested Table</button>
+            </div>
+          </div>
+
+          <!-- SECTION 5: RESULTS -->
+          <div class="draft-section">
+            <div class="draft-section-header">
+              <h3>5. Results</h3>
+              <span class="status-pill" id="status-results">Pending</span>
+            </div>
+            <textarea id="draft-results" class="draft-textarea" placeholder="Narrative Results text..." oninput="updateDraftProgress()"></textarea>
+            <div class="suggestion-box coauthor-only" style="display: none;">
+              <h4>Suggest an Edit / Addition for Results:</h4>
+              <textarea id="sug-results" class="form-control" rows="2" placeholder="Write your suggested revision here..."></textarea>
+              <button type="button" class="btn btn-warning btn-sm" style="margin-top: 0.5rem;" onclick="sendSectionSuggestion('results', '5. Results', 'sug-results')">Submit Suggested Edit</button>
+            </div>
+          </div>
+
+          <!-- SECTION 6: DISCUSSION -->
+          <div class="draft-section">
+            <div class="draft-section-header">
+              <h3>6. Discussion</h3>
+              <span class="status-pill" id="status-discussion">Pending</span>
+            </div>
+            <textarea id="draft-discussion" class="draft-textarea" placeholder="Discussion text..." oninput="updateDraftProgress()"></textarea>
+            <div class="suggestion-box coauthor-only" style="display: none;">
+              <h4>Suggest an Edit / Addition for Discussion:</h4>
+              <textarea id="sug-discussion" class="form-control" rows="2" placeholder="Write your suggested revision here..."></textarea>
+              <button type="button" class="btn btn-warning btn-sm" style="margin-top: 0.5rem;" onclick="sendSectionSuggestion('discussion', '6. Discussion', 'sug-discussion')">Submit Suggested Edit</button>
+            </div>
+          </div>
+
+          <!-- SECTION 7: CONCLUSION -->
+          <div class="draft-section">
+            <div class="draft-section-header">
+              <h3>7. Conclusion</h3>
+              <span class="status-pill" id="status-conclusion">Pending</span>
+            </div>
+            <textarea id="draft-conclusion" class="draft-textarea" placeholder="Conclusion text..." oninput="updateDraftProgress()"></textarea>
+            <div class="suggestion-box coauthor-only" style="display: none;">
+              <h4>Suggest an Edit / Addition for Conclusion:</h4>
+              <textarea id="sug-conclusion" class="form-control" rows="2" placeholder="Write your suggested revision here..."></textarea>
+              <button type="button" class="btn btn-warning btn-sm" style="margin-top: 0.5rem;" onclick="sendSectionSuggestion('conclusion', '7. Conclusion', 'sug-conclusion')">Submit Suggested Edit</button>
+            </div>
+          </div>
+
+          <!-- SECTION 8: LIST OF REFERENCES -->
+          <div class="draft-section">
+            <div class="draft-section-header">
+              <h3>8. List of References</h3>
+              <span class="status-pill" id="status-references">Pending</span>
+            </div>
+            <textarea id="draft-references" class="draft-textarea" placeholder="References list..." oninput="updateDraftProgress()"></textarea>
+            <div class="suggestion-box coauthor-only" style="display: none;">
+              <h4>Suggest Additional References:</h4>
+              <textarea id="sug-references" class="form-control" rows="2" placeholder="Paste suggested citations here..."></textarea>
+              <button type="button" class="btn btn-warning btn-sm" style="margin-top: 0.5rem;" onclick="sendSectionSuggestion('references', '8. List of References', 'sug-references')">Submit References</button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- TAB 6: SUPER ADMIN CONSOLE (codemastermadani@gmail.com) -->
+      <section id="admin-dash" class="tab-content">
+        <div class="alert-box alert-error" style="display:block;">
+          <strong>Super Admin Control Center (<code>codemastermadani@gmail.com</code>):</strong> Full system authority active. View/edit/delete any user's topic, inspect/edit any team's manuscript draft, manage user accounts, and review audit logs.
+        </div>
+
+        <!-- Admin Team Draft Switcher -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <div class="dashboard-header" style="margin-bottom:0.5rem;">
+            <div>
+              <h3>Full Access: Inspect &amp; Edit Any User's SLR Manuscript Draft</h3>
+              <p style="font-size:0.85rem; margin:0;">Regular users cannot see other users' drafts, but as Admin you can select any topic below to view or edit its manuscript.</p>
+            </div>
+            <div class="btn-group">
+              <select id="admin-team-selector" class="form-control" style="width:auto; min-width:260px;"></select>
+              <button type="button" class="btn btn-primary btn-sm" onclick="adminLoadSelectedTeamDraft()">Open &amp; Edit Team Draft</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Registered Users Management -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <h3>Full User Account Control</h3>
+          <div class="table-container" style="box-shadow:none;">
+            <table>
+              <thead>
+                <tr>
+                  <th>User ID</th>
+                  <th>Name</th>
+                  <th>Email</th>
+                  <th>Affiliation</th>
+                  <th>System Role</th>
+                  <th>Last Login</th>
+                  <th>Admin Actions</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Admin Activity Audit Log -->
+        <div class="card" style="margin-bottom: 1.5rem;">
+          <h3>Live System Audit Log (Every User Action Recorded)</h3>
+          <div class="table-container" style="box-shadow:none; max-height:340px; overflow-y:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>User Email</th>
+                  <th>Role</th>
+                  <th>Action</th>
+                  <th>Target ID</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="admin-logs-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Embedded Looker Studio Admin Report -->
+        <div class="dashboard-wrapper">
+          <div class="dashboard-header">
+            <h2>Workshop Looker Studio Master Dashboard</h2>
+          </div>
+          <div class="iframe-container">
+            <iframe src="https://lookerstudio.google.com/embed/reporting/YOUR_ADMIN_REPORT_ID/page/1M" allowfullscreen></iframe>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      SLR-MATCH Research Management System • Connected to Google Sheets
+    </footer>
+  </div>
+
+  <!-- MODAL 1: APPLY TO JOIN A TOPIC AS CO-AUTHOR -->
+  <div id="join-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 style="margin-bottom: 0.35rem;">Apply to Join Research Team</h3>
+      <p id="modal-topic-label" style="font-size: 0.88rem; color: var(--primary); font-weight: 600; margin-bottom: 1rem;"></p>
+      
+      <form onsubmit="submitJoinApplication(event)">
+        <input type="hidden" id="modal-topic-id">
+        <div class="form-group">
+          <label>Your Full Name *</label>
+          <input type="text" id="modal-applicant-name" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Your Registered Email *</label>
+          <input type="email" id="modal-applicant-email" class="form-control" required readonly placeholder="abcd@gmail.com">
+        </div>
+        <div class="form-group">
+          <label>Your Expertise &amp; Contribution Role *</label>
+          <textarea id="modal-applicant-expertise" class="form-control" rows="3" required placeholder="Describe your systematic review expertise..."></textarea>
+        </div>
+        <div class="btn-group" style="justify-content: flex-end; margin-top: 1.25rem;">
+          <button type="button" class="btn btn-danger-outline" onclick="closeJoinModal()">Cancel</button>
+          <button type="submit" id="btn-confirm-join" class="btn btn-primary">Send Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: EDIT TOPIC PROPOSAL -->
+  <div id="edit-topic-modal" class="modal-backdrop">
+    <div class="modal-card">
+      <h3 style="margin-bottom: 0.35rem;">Edit Topic Submission</h3>
+      <p id="edit-modal-id-label" style="font-size: 0.88rem; color: var(--primary); font-weight: 600; margin-bottom: 1rem;"></p>
+
+      <form onsubmit="submitTopicEdit(event)">
+        <input type="hidden" id="edit-topic-id">
+        <div class="form-group">
+          <label>Proposed Review Title *</label>
+          <input type="text" id="edit-topic-title" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>Research Area *</label>
+          <input type="text" id="edit-topic-area" class="form-control" required>
+        </div>
+        <div class="form-group">
+          <label>PICO / PECO Summary *</label>
+          <textarea id="edit-topic-pico" class="form-control" rows="3" required></textarea>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Expertise Needed</label>
+            <input type="text" id="edit-topic-expertise" class="form-control">
+          </div>
+          <div class="form-group">
+            <label>Open Co-Author Slots</label>
+            <input type="number" id="edit-topic-slots" class="form-control" min="0" max="15">
+          </div>
+        </div>
+        <div class="btn-group" style="justify-content: flex-end; margin-top: 1.25rem;">
+          <button type="button" class="btn btn-danger-outline" onclick="closeEditTopicModal()">Cancel</button>
+          <button type="submit" id="btn-save-topic-edit" class="btn btn-primary">Save Topic Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT ENGINE -->
+  <script>
+    const APPS_SCRIPT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxu021zl7YNTrb07mLvFBQCfgnvF6EOZQ56fpaS3Qgx6LowPpwHR2SugUgYD8ygIIO1/exec";
+    const ADMIN_EMAIL = "codemastermadani@gmail.com";
+
+    let LOGGED_IN_USER = null; // Active session in memory (always requires fresh login on page open)
+    let WORKSPACE_DATA = null;
+
+    function switchTab(tabId, clickedButton) {
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      if (clickedButton) clickedButton.classList.add('active');
+    }
+
+    function switchAuthForm(mode) {
+      document.getElementById('login-form').style.display = mode === 'login' ? 'block' : 'none';
+      document.getElementById('register-form').style.display = mode === 'register' ? 'block' : 'none';
+      document.getElementById('toggle-login-btn').classList.toggle('active', mode === 'login');
+      document.getElementById('toggle-register-btn').classList.toggle('active', mode === 'register');
+      document.getElementById('auth-alert-banner').style.display = 'none';
+    }
+
+    // Robust Backend API Wrapper with redirect: 'follow'
+    function callBackend(fnName, payload, onSuccess, onError) {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler(onError)[fnName](payload);
+      } else {
+        const actionMap = {
+          registerUser: 'register',
+          loginUser: 'login',
+          loadTeamWorkspace: 'load',
+          submitTopicProposal: 'proposeTopic',
+          editTopicProposal: 'editTopic',
+          deleteTopicProposal: 'deleteTopic',
+          submitJoinRequest: 'requestJoin',
+          handleJoinDecision: 'handleJoin',
+          saveManuscriptDraft: 'saveDraft',
+          submitEditSuggestion: 'submitSuggestion',
+          handleSuggestionDecision: 'handleSuggestion',
+          adminUpdateUserRole: 'adminUpdateRole',
+          adminDeleteUser: 'adminDeleteUser'
+        };
+        const body = fnName === 'loadTeamWorkspace'
+          ? { action: 'load', email: payload.email, targetTeamId: payload.targetTeamId }
+          : { action: actionMap[fnName], data: payload };
+
+        fetch(APPS_SCRIPT_WEBAPP_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(body)
+        })
+          .then(async (response) => {
+            const text = await response.text();
+            try {
+              return JSON.parse(text);
+            } catch (e) {
+              throw new Error("Unexpected response from Google Apps Script. Make sure you deployed a New Version with 'Who has access: Anyone'.");
+            }
+          })
+          .then(onSuccess)
+          .catch(onError);
+      }
+    }
+
+    // ==========================================
+    // 1. REGISTRATION -> LOGIN -> DASHBOARD FLOW
+    // ==========================================
+    function handleUserRegister(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-register-submit');
+      const banner = document.getElementById('auth-alert-banner');
+      btn.disabled = true;
+      btn.textContent = "Registering Account in Google Sheet...";
+
+      const regEmail = document.getElementById('reg-email').value.trim().toLowerCase();
+      const payload = {
+        name: document.getElementById('reg-name').value.trim(),
+        email: regEmail,
+        password: document.getElementById('reg-password').value,
+        affiliation: document.getElementById('reg-affiliation').value.trim(),
+        expertise: document.getElementById('reg-expertise').value.trim()
+      };
+
+      callBackend('registerUser', payload, (res) => {
+        btn.disabled = false;
+        btn.textContent = "Register Account";
+
+        if (res.status === "success") {
+          // Switch to Login tab so user logs in with their newly registered credentials
+          switchAuthForm('login');
+          document.getElementById('login-email').value = regEmail;
+          document.getElementById('login-password').value = "";
+          banner.className = "alert-box alert-success";
+          banner.textContent = "✅ " + res.message;
+        } else {
+          banner.className = "alert-box alert-error";
+          banner.textContent = "❌ " + res.message;
+        }
+      }, (err) => {
+        btn.disabled = false;
+        btn.textContent = "Register Account";
+        banner.className = "alert-box alert-error";
+        banner.textContent = "❌ " + (err.message || err);
+      });
+    }
+
+    function handleUserLogin(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-login-submit');
+      const banner = document.getElementById('auth-alert-banner');
+      btn.disabled = true;
+      btn.textContent = "Authenticating...";
+
+      const payload = {
+        email: document.getElementById('login-email').value.trim().toLowerCase(),
+        password: document.getElementById('login-password').value
+      };
+
+      callBackend('loginUser', payload, (res) => {
+        btn.disabled = false;
+        btn.textContent = "Login to Dashboard";
+
+        if (res.status === "success") {
+          unlockPortalForUser(res.user);
+        } else {
+          banner.className = "alert-box alert-error";
+          banner.textContent = "❌ " + res.message;
+        }
+      }, (err) => {
+        btn.disabled = false;
+        btn.textContent = "Login to Dashboard";
+        banner.className = "alert-box alert-error";
+        banner.textContent = "❌ " + (err.message || err);
+      });
+    }
+
+    function unlockPortalForUser(user) {
+      LOGGED_IN_USER = user;
+
+      // Hide full-page login wall and reveal protected dashboard
+      document.getElementById('auth-gate').style.display = 'none';
+      document.getElementById('protected-app').style.display = 'block';
+
+      const isAdmin = user.email.toLowerCase() === ADMIN_EMAIL;
+      const roleClass = isAdmin ? "admin" : "";
+
+      document.getElementById('session-user-display').innerHTML = `
+        <span class="role-tag ${roleClass}">${isAdmin ? 'SUPER ADMIN' : escapeHtml(user.systemRole)}</span>
+        <strong style="font-size: 0.92rem;">${escapeHtml(user.name)}</strong>
+        <span style="font-size: 0.85rem; color: var(--text-muted);">(${escapeHtml(user.email)})</span>
+      `;
+
+      document.getElementById('nav-admin-btn').style.display = isAdmin ? 'inline-block' : 'none';
+      document.getElementById('master-sheet-link').style.display = isAdmin ? 'inline-flex' : 'none';
+
+      // Pre-fill user profile into forms
+      document.getElementById('prop-name').value = user.name || "";
+      document.getElementById('prop-email').value = user.email || "";
+      document.getElementById('prop-affiliation').value = user.affiliation || "";
+      document.getElementById('modal-applicant-name').value = user.name || "";
+      document.getElementById('modal-applicant-email').value = user.email || "";
+
+      syncUserWorkspace(false);
+    }
+
+    function logoutUser() {
+      LOGGED_IN_USER = null;
+      WORKSPACE_DATA = null;
+      document.getElementById('protected-app').style.display = 'none';
+      document.getElementById('auth-gate').style.display = 'flex';
+      document.getElementById('login-password').value = '';
+      document.getElementById('auth-alert-banner').style.display = 'none';
+    }
+
+    // ==========================================
+    // 2. SYNC WORKSPACE & APPLY PRIVACY RULES
+    // ==========================================
+    function syncUserWorkspace(autoOpenDrafting = false, targetTeamId = null) {
+      if (!LOGGED_IN_USER) return;
+      const isAdmin = LOGGED_IN_USER.email.toLowerCase() === ADMIN_EMAIL;
+
+      // Only Admin can pass targetTeamId to inspect another team's draft
+      const requestedTeam = isAdmin ? targetTeamId : null;
+
+      callBackend('loadTeamWorkspace', { email: LOGGED_IN_USER.email, targetTeamId: requestedTeam }, (res) => {
+        WORKSPACE_DATA = res;
+
+        if (res.topics) {
+          renderTopicsTable(res.topics);
+        }
+
+        if (res.adminData && isAdmin) {
+          renderAdminConsole(res.adminData, res.topics || []);
+        }
+
+        if (res.status === "unassigned") {
+          document.getElementById('drafting-locked-view').style.display = 'block';
+          document.getElementById('drafting-unlocked-view').style.display = 'none';
+          if (res.myJoinRequests && res.myJoinRequests.length > 0) {
+            document.getElementById('my-requests-status-box').innerHTML = `
+              <div class="alert-box alert-info">
+                <strong>Your Join Request Status:</strong><br>
+                ${res.myJoinRequests.map(r => `• ${escapeHtml(r.topicId)} (${escapeHtml(r.topicTitle)}): <strong>${escapeHtml(r.status)}</strong>`).join('<br>')}
+              </div>
+            `;
+          }
+          return;
+        }
+
+        if (res.status === "success") {
+          const p = res.participant;
+          const isCorresponding = p.role === "Corresponding Author" || isAdmin;
+
+          const roleBadge = document.querySelector('#session-user-display .role-tag');
+          if (roleBadge) {
+            roleBadge.textContent = isAdmin ? "SUPER ADMIN" : p.role.toUpperCase();
+            roleBadge.className = "role-tag " + (isAdmin ? "admin" : (isCorresponding ? "corr" : ""));
+          }
+
+          document.getElementById('meta-team-id').value = p.teamId;
+          document.getElementById('active-team-badge').textContent = `${p.teamId} • ${p.role}`;
+          if (res.teamMetrics) {
+            document.getElementById('meta-topic-title').value = res.teamMetrics.topicTitle || "";
+            document.getElementById('meta-screened-count').value = res.teamMetrics.screenedCount || 0;
+            if (res.teamMetrics.stageStatus) document.getElementById('meta-stage-status').value = res.teamMetrics.stageStatus;
+          }
+
+          document.getElementById('drafting-locked-view').style.display = 'none';
+          document.getElementById('drafting-unlocked-view').style.display = 'block';
+
+          if (res.draft) {
+            if (res.draft.authorsJson) {
+              try {
+                const authors = JSON.parse(res.draft.authorsJson);
+                if (authors.length > 0) {
+                  const tbody = document.getElementById('authors-tbody');
+                  tbody.innerHTML = '';
+                  authors.forEach(a => addAuthorRow(a.name, a.aff, a.email));
+                }
+              } catch (e) {}
+            }
+            document.getElementById('draft-intro').value = res.draft.intro || "";
+            document.getElementById('draft-methods').value = res.draft.methods || "";
+            document.getElementById('draft-summary-table').innerHTML = res.draft.summaryTableHtml || "";
+            document.getElementById('draft-results').value = res.draft.results || "";
+            document.getElementById('draft-discussion').value = res.draft.discussion || "";
+            document.getElementById('draft-conclusion').value = res.draft.conclusion || "";
+            document.getElementById('draft-references').value = res.draft.references || "";
+          }
+
+          const topicBar = document.getElementById('corr-topic-manage-bar');
+          if (isCorresponding && res.activeTopic) {
+            topicBar.style.display = 'block';
+            document.getElementById('manage-topic-id-label').textContent = res.activeTopic.id;
+            document.getElementById('manage-topic-title-label').textContent = res.activeTopic.title;
+          } else {
+            topicBar.style.display = 'none';
+          }
+
+          applyRolePermissions(isCorresponding, isAdmin, res.incomingJoinRequests || [], res.pendingSuggestions || []);
+          updateDraftProgress();
+
+          if (autoOpenDrafting) {
+            switchTab('slr-drafting', document.querySelectorAll('.nav-btn')[4]);
+          }
+        }
+      }, (err) => console.error(err));
+    }
+
+    function applyRolePermissions(isCorresponding, isAdmin, joinRequests, pendingSuggestions) {
+      const roleBanner = document.getElementById('role-mode-banner');
+      const corrPanels = document.getElementById('corresponding-author-panels');
+      const saveBtn = document.getElementById('btn-save-sheet');
+      const addAuthorBtn = document.getElementById('btn-add-author');
+      const coauthorBoxes = document.querySelectorAll('.coauthor-only');
+      const textareas = document.querySelectorAll('.draft-textarea');
+      const tableEditor = document.getElementById('draft-summary-table');
+
+      if (isCorresponding) {
+        roleBanner.className = isAdmin ? "alert-box alert-error" : "alert-box alert-success";
+        roleBanner.innerHTML = isAdmin
+          ? `<strong>Super Admin Mode (${ADMIN_EMAIL}):</strong> Full authority active. You can view/edit/delete any user's topic or manuscript draft.`
+          : `<strong>Corresponding Author Mode:</strong> You can edit/delete your own topic, approve co-author join requests, and merge suggested edits.`;
+        corrPanels.style.display = 'block';
+        saveBtn.style.display = 'inline-flex';
+        addAuthorBtn.style.display = 'inline-flex';
+        coauthorBoxes.forEach(b => b.style.display = 'none');
+
+        textareas.forEach(t => t.readOnly = false);
+        tableEditor.contentEditable = "true";
+        document.querySelectorAll('.author-input').forEach(i => i.readOnly = false);
+        document.querySelectorAll('.author-remove-btn').forEach(b => b.style.display = 'inline-block');
+
+        renderJoinRequestsQueue(joinRequests);
+        renderSuggestedEditsQueue(pendingSuggestions);
+      } else {
+        roleBanner.className = "alert-box alert-info";
+        roleBanner.innerHTML = `<strong>Accepted Co-Author Mode:</strong> You can read your team's draft and submit <strong>Suggested Edits</strong> under each section for the Corresponding Author's approval.`;
+        corrPanels.style.display = 'none';
+        saveBtn.style.display = 'none';
+        addAuthorBtn.style.display = 'none';
+        coauthorBoxes.forEach(b => b.style.display = 'block');
+
+        textareas.forEach(t => t.readOnly = true);
+        tableEditor.contentEditable = "false";
+        document.querySelectorAll('.author-input').forEach(i => i.readOnly = true);
+        document.querySelectorAll('.author-remove-btn').forEach(b => b.style.display = 'none');
+      }
+    }
+
+    // ==========================================
+    // 3. PROPOSE, EDIT & DELETE OWN TOPICS
+    // ==========================================
+    function handleTopicProposalSubmit(e) {
+      e.preventDefault();
+      if (!LOGGED_IN_USER) return;
+
+      const btn = document.getElementById('btn-submit-proposal');
+      const banner = document.getElementById('proposal-notification-banner');
+      btn.disabled = true;
+      btn.textContent = "Submitting to Google Sheet...";
+
+      const payload = {
+        name: document.getElementById('prop-name').value.trim(),
+        email: LOGGED_IN_USER.email,
+        affiliation: document.getElementById('prop-affiliation').value.trim(),
+        area: document.getElementById('prop-area').value.trim(),
+        title: document.getElementById('prop-title').value.trim(),
+        pico: document.getElementById('prop-pico').value.trim(),
+        expertise: document.getElementById('prop-expertise').value.trim(),
+        slots: document.getElementById('prop-slots').value
+      };
+
+      callBackend('submitTopicProposal', payload, (res) => {
+        btn.disabled = false;
+        btn.textContent = "Submit Topic & Become Corresponding Author";
+
+        if (res.status === "success") {
+          banner.className = "alert-box alert-success";
+          banner.textContent = "✅ " + res.message;
+          alert(res.message);
+          syncUserWorkspace(true, res.topicId);
+        } else {
+          banner.className = "alert-box alert-error";
+          banner.textContent = "❌ " + res.message;
+          alert(res.message);
+        }
+      }, (err) => {
+        btn.disabled = false;
+        btn.textContent = "Submit Topic & Become Corresponding Author";
+        alert("Error: " + (err.message || err));
+      });
+    }
+
+    function openEditTopicById(topicId) {
+      if (!WORKSPACE_DATA || !WORKSPACE_DATA.topics) return;
+      const t = WORKSPACE_DATA.topics.find(item => item.id === topicId);
+      if (!t) return;
+
+      const isOwner = LOGGED_IN_USER && t.corrEmail.toLowerCase() === LOGGED_IN_USER.email.toLowerCase();
+      const isAdmin = LOGGED_IN_USER && LOGGED_IN_USER.email.toLowerCase() === ADMIN_EMAIL;
+      if (!isOwner && !isAdmin) {
+        alert("You can only edit your own proposed topics.");
+        return;
+      }
+
+      document.getElementById('edit-topic-id').value = t.id;
+      document.getElementById('edit-modal-id-label').textContent = `Editing Topic: ${t.id}`;
+      document.getElementById('edit-topic-title').value = t.title;
+      document.getElementById('edit-topic-area').value = t.area;
+      document.getElementById('edit-topic-pico').value = t.pico || "";
+      document.getElementById('edit-topic-expertise').value = t.expertise || "";
+      document.getElementById('edit-topic-slots').value = t.slots;
+      document.getElementById('edit-topic-modal').classList.add('open');
+    }
+
+    function openEditActiveTopicModal() {
+      if (WORKSPACE_DATA && WORKSPACE_DATA.activeTopic) {
+        openEditTopicById(WORKSPACE_DATA.activeTopic.id);
+      }
+    }
+
+    function closeEditTopicModal() {
+      document.getElementById('edit-topic-modal').classList.remove('open');
+    }
+
+    function submitTopicEdit(e) {
+      e.preventDefault();
+      if (!LOGGED_IN_USER) return;
+
+      const btn = document.getElementById('btn-save-topic-edit');
+      btn.disabled = true;
+      btn.textContent = "Saving...";
+
+      const payload = {
+        actorEmail: LOGGED_IN_USER.email,
+        topicId: document.getElementById('edit-topic-id').value,
+        title: document.getElementById('edit-topic-title').value.trim(),
+        area: document.getElementById('edit-topic-area').value.trim(),
+        pico: document.getElementById('edit-topic-pico').value.trim(),
+        expertise: document.getElementById('edit-topic-expertise').value.trim(),
+        slots: document.getElementById('edit-topic-slots').value
+      };
+
+      callBackend('editTopicProposal', payload, (res) => {
+        btn.disabled = false;
+        btn.textContent = "Save Topic Changes";
+        closeEditTopicModal();
+        alert(res.message);
+        if (res.status === "success") syncUserWorkspace(false, payload.topicId);
+      }, (err) => {
+        btn.disabled = false;
+        btn.textContent = "Save Topic Changes";
+        alert("Error: " + (err.message || err));
+      });
+    }
+
+    function deleteTopicById(topicId, title) {
+      if (!LOGGED_IN_USER) return;
+      if (!confirm(`Are you sure you want to permanently DELETE topic ${topicId} ("${title}")?`)) return;
+
+      callBackend('deleteTopicProposal', {
+        actorEmail: LOGGED_IN_USER.email,
+        topicId: topicId
+      }, (res) => {
+        alert(res.message);
+        if (res.status === "success") syncUserWorkspace(false, null);
+      }, (err) => alert("Delete failed: " + (err.message || err)));
+    }
+
+    function confirmDeleteActiveTopic() {
+      if (WORKSPACE_DATA && WORKSPACE_DATA.activeTopic) {
+        deleteTopicById(WORKSPACE_DATA.activeTopic.id, WORKSPACE_DATA.activeTopic.title);
+      }
+    }
+
+    // ==========================================
+    // 4. TOPIC DIRECTORY & JOIN APPLICATIONS
+    // ==========================================
+    function renderTopicsTable(topics) {
+      const tbody = document.getElementById('topics-tbody');
+      if (!topics || topics.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:1.5rem;">No topics proposed yet. Be the first to propose a topic!</td></tr>`;
+        return;
+      }
+
+      const currentEmail = LOGGED_IN_USER ? LOGGED_IN_USER.email.toLowerCase() : "";
+      const isAdmin = currentEmail === ADMIN_EMAIL;
+
+      tbody.innerHTML = topics.map(t => {
+        const isOwner = currentEmail && t.corrEmail.toLowerCase() === currentEmail;
+        const canManage = isOwner || isAdmin;
+        const isFull = Number(t.slots) <= 0 || String(t.status).toLowerCase().includes('full');
+
+        let actionHtml = `<div class="btn-group">`;
+        if (!isOwner) {
+          actionHtml += isFull
+            ? `<span class="badge badge-amber" style="margin:0;">Team Full</span>`
+            : `<button type="button" class="btn btn-primary btn-sm" onclick="openJoinModal('${escapeHtml(t.id)}', '${escapeHtml(t.title)}')">Select &amp; Apply</button>`;
+        }
+        // Only the topic owner or Super Admin sees Edit/Delete buttons
+        if (canManage) {
+          actionHtml += `
+            <button type="button" class="btn btn-warning btn-sm" onclick="openEditTopicById('${escapeHtml(t.id)}')">Edit</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteTopicById('${escapeHtml(t.id)}', '${escapeHtml(t.title)}')">Delete</button>
+          `;
+        }
+        actionHtml += `</div>`;
+
+        return `
+          <tr>
+            <td><strong>${escapeHtml(t.id)}</strong></td>
+            <td>${escapeHtml(t.title)}</td>
+            <td>${escapeHtml(t.area)}</td>
+            <td>${escapeHtml(t.corrName)}<br><span style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(t.corrEmail)}</span></td>
+            <td>${escapeHtml(t.expertise)}</td>
+            <td>${escapeHtml(t.slots)}</td>
+            <td>${actionHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openJoinModal(topicId, topicTitle) {
+      if (!LOGGED_IN_USER) return;
+      document.getElementById('modal-topic-id').value = topicId;
+      document.getElementById('modal-topic-label').textContent = `${topicId}: ${topicTitle}`;
+      document.getElementById('modal-applicant-name').value = LOGGED_IN_USER.name;
+      document.getElementById('modal-applicant-email').value = LOGGED_IN_USER.email;
+      document.getElementById('join-modal').classList.add('open');
+    }
+
+    function closeJoinModal() {
+      document.getElementById('join-modal').classList.remove('open');
+    }
+
+    function submitJoinApplication(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-confirm-join');
+      const banner = document.getElementById('join-notification-banner');
+      btn.disabled = true;
+
+      const payload = {
+        topicId: document.getElementById('modal-topic-id').value,
+        applicantName: document.getElementById('modal-applicant-name').value.trim(),
+        applicantEmail: document.getElementById('modal-applicant-email').value.trim(),
+        expertise: document.getElementById('modal-applicant-expertise').value.trim()
+      };
+
+      callBackend('submitJoinRequest', payload, (res) => {
+        btn.disabled = false;
+        closeJoinModal();
+        banner.className = res.status === "success" ? "alert-box alert-success" : "alert-box alert-error";
+        banner.textContent = (res.status === "success" ? "✅ " : "❌ ") + res.message;
+        alert(res.message);
+      }, (err) => {
+        btn.disabled = false;
+        alert("Error: " + (err.message || err));
+      });
+    }
+
+    // ==========================================
+    // 5. APPROVAL QUEUES & SUGGESTED EDITS
+    // ==========================================
+    function renderJoinRequestsQueue(requests) {
+      document.getElementById('join-req-count').textContent = `${requests.length} Pending`;
+      const container = document.getElementById('incoming-join-requests-list');
+      if (requests.length === 0) {
+        container.innerHTML = `<p style="font-size: 0.88rem; color: var(--text-muted);">No pending join requests.</p>`;
+        return;
+      }
+      container.innerHTML = requests.map(r => `
+        <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem; border:1px solid var(--border); border-radius:6px; margin-bottom:0.5rem; flex-wrap:wrap; gap:0.5rem;">
+          <div>
+            <strong>${escapeHtml(r.applicantName)}</strong> (${escapeHtml(r.applicantEmail)}) • Topic: <strong>${escapeHtml(r.topicId)}</strong><br>
+            <span style="font-size:0.84rem; color:var(--text-muted);">Expertise: ${escapeHtml(r.expertise)}</span>
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="decideJoinRequest('${escapeHtml(r.requestId)}', 'Accepted')">Accept Author</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" onclick="decideJoinRequest('${escapeHtml(r.requestId)}', 'Rejected')">Reject</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function decideJoinRequest(requestId, decision) {
+      callBackend('handleJoinDecision', {
+        requestId,
+        decision,
+        actorEmail: LOGGED_IN_USER ? LOGGED_IN_USER.email : ""
+      }, (res) => {
+        alert(res.message);
+        syncUserWorkspace(false);
+      }, (err) => alert(err.message || err));
+    }
+
+    function renderSuggestedEditsQueue(suggestions) {
+      document.getElementById('suggested-edits-count').textContent = `${suggestions.length} Pending`;
+      const container = document.getElementById('incoming-suggestions-list');
+      if (suggestions.length === 0) {
+        container.innerHTML = `<p style="font-size: 0.88rem; color: var(--text-muted);">No pending suggested edits.</p>`;
+        return;
+      }
+      container.innerHTML = suggestions.map(s => `
+        <div style="padding:0.85rem; border:1px solid #d2e3fc; background:#f8fbff; border-radius:6px; margin-bottom:0.65rem;">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+            <strong>Section: ${escapeHtml(s.sectionLabel)}</strong>
+            <span style="font-size:0.8rem; color:var(--text-muted);">By ${escapeHtml(s.suggestedByName)} (${escapeHtml(s.submittedAt)})</span>
+          </div>
+          <div style="background:white; padding:0.65rem; border:1px solid var(--border); border-radius:4px; margin-bottom:0.6rem; font-size:0.88rem; max-height:150px; overflow:auto;">
+            ${s.sectionKey === 'summaryTableHtml' ? s.content : escapeHtml(s.content).replace(/\n/g, '<br>')}
+          </div>
+          <div class="btn-group">
+            <button type="button" class="btn btn-secondary btn-sm" onclick="decideSuggestion('${escapeHtml(s.suggestionId)}', 'Accepted')">Accept &amp; Merge into Draft</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" onclick="decideSuggestion('${escapeHtml(s.suggestionId)}', 'Rejected')">Reject</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function decideSuggestion(suggestionId, decision) {
+      callBackend('handleSuggestionDecision', {
+        suggestionId,
+        decision,
+        actorEmail: LOGGED_IN_USER ? LOGGED_IN_USER.email : ""
+      }, (res) => {
+        alert(res.message);
+        syncUserWorkspace(false);
+      }, (err) => alert(err.message || err));
+    }
+
+    function sendSectionSuggestion(sectionKey, sectionLabel, inputId) {
+      if (!LOGGED_IN_USER || !WORKSPACE_DATA) return;
+      const content = document.getElementById(inputId).value.trim();
+      if (!content) { alert("Please enter your suggested text first."); return; }
+      callBackend('submitEditSuggestion', {
+        teamId: WORKSPACE_DATA.participant.teamId,
+        sectionKey, sectionLabel,
+        authorName: LOGGED_IN_USER.name,
+        authorEmail: LOGGED_IN_USER.email,
+        content
+      }, (res) => {
+        alert(res.message);
+        if (res.status === "success") document.getElementById(inputId).value = "";
+      }, (err) => alert(err.message || err));
+    }
+
+    function sendRichSuggestion(sectionKey, sectionLabel, divId) {
+      if (!LOGGED_IN_USER || !WORKSPACE_DATA) return;
+      const content = document.getElementById(divId).innerHTML.trim();
+      if (!content) { alert("Please paste your suggested table first."); return; }
+      callBackend('submitEditSuggestion', {
+        teamId: WORKSPACE_DATA.participant.teamId,
+        sectionKey, sectionLabel,
+        authorName: LOGGED_IN_USER.name,
+        authorEmail: LOGGED_IN_USER.email,
+        content
+      }, (res) => {
+        alert(res.message);
+        if (res.status === "success") document.getElementById(divId).innerHTML = "";
+      }, (err) => alert(err.message || err));
+    }
+
+    // ==========================================
+    // 6. SAVE DRAFT & SUPER ADMIN CONSOLE
+    // ==========================================
+    function pushDraftToGoogleSheet() {
+      if (!LOGGED_IN_USER || !WORKSPACE_DATA || !WORKSPACE_DATA.participant) return;
+      const p = WORKSPACE_DATA.participant;
+      const isAdmin = LOGGED_IN_USER.email.toLowerCase() === ADMIN_EMAIL;
+
+      if (p.role !== "Corresponding Author" && !isAdmin) {
+        alert("Only the Corresponding Author or Super Admin can directly save the main draft.");
+        return;
+      }
+
+      const saveBtn = document.getElementById('btn-save-sheet');
+      saveBtn.disabled = true;
+      saveBtn.textContent = "Saving...";
+
+      const authorRows = document.getElementById('authors-tbody').rows;
+      const authors = [];
+      for (let i = 0; i < authorRows.length; i++) {
+        const inputs = authorRows[i].querySelectorAll('input');
+        authors.push({ name: inputs[0].value.trim(), aff: inputs[1].value.trim(), email: inputs[2].value.trim() });
+      }
+
+      const percentNum = parseInt(document.getElementById('progress-percent').textContent) || 0;
+
+      callBackend('saveManuscriptDraft', {
+        teamId: p.teamId,
+        email: LOGGED_IN_USER.email,
+        topicTitle: document.getElementById('meta-topic-title').value.trim(),
+        screenedCount: document.getElementById('meta-screened-count').value,
+        stageStatus: document.getElementById('meta-stage-status').value,
+        progressPercent: percentNum,
+        authors,
+        intro: document.getElementById('draft-intro').value,
+        methods: document.getElementById('draft-methods').value,
+        summaryTableHtml: document.getElementById('draft-summary-table').innerHTML,
+        results: document.getElementById('draft-results').value,
+        discussion: document.getElementById('draft-discussion').value,
+        conclusion: document.getElementById('draft-conclusion').value,
+        references: document.getElementById('draft-references').value
+      }, (res) => {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save & Update Google Sheet";
+        alert(res.message);
+      }, (err) => {
+        saveBtn.disabled = false;
+        saveBtn.textContent = "Save & Update Google Sheet";
+        alert("Save failed: " + (err.message || err));
+      });
+    }
+
+    function renderAdminConsole(adminData, topics) {
+      const selector = document.getElementById('admin-team-selector');
+      selector.innerHTML = topics.length > 0
+        ? topics.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.id)} — ${escapeHtml(t.title)} (${escapeHtml(t.corrEmail)})</option>`).join('')
+        : `<option value="">No topics available yet</option>`;
+
+      document.getElementById('admin-users-tbody').innerHTML = adminData.users.map(u => {
+        const isPrimaryAdmin = String(u.email).toLowerCase() === ADMIN_EMAIL;
+        const actionButtons = isPrimaryAdmin
+          ? `<span class="badge badge-red" style="margin:0;">Primary Admin</span>`
+          : `<div class="btn-group">
+               <button type="button" class="btn btn-primary btn-sm" onclick="adminChangeRole('${escapeHtml(u.email)}', '${u.role === 'Super Admin' ? 'Participant' : 'Super Admin'}')">
+                 ${u.role === 'Super Admin' ? 'Demote' : 'Make Admin'}
+               </button>
+               <button type="button" class="btn btn-danger btn-sm" onclick="adminRemoveUser('${escapeHtml(u.email)}')">Remove</button>
+             </div>`;
+
+        return `
+          <tr>
+            <td>${escapeHtml(u.userId)}</td>
+            <td><strong>${escapeHtml(u.name)}</strong></td>
+            <td>${escapeHtml(u.email)}</td>
+            <td>${escapeHtml(u.affiliation)}</td>
+            <td><span class="badge ${u.role === 'Super Admin' ? 'badge-red' : 'badge-blue'}" style="margin:0;">${escapeHtml(u.role)}</span></td>
+            <td>${escapeHtml(u.lastLogin)}</td>
+            <td>${actionButtons}</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('admin-logs-tbody').innerHTML = adminData.logs.map(l => `
+        <tr>
+          <td>${escapeHtml(l.time)}</td>
+          <td>${escapeHtml(l.email)}</td>
+          <td>${escapeHtml(l.role)}</td>
+          <td><strong>${escapeHtml(l.action)}</strong></td>
+          <td>${escapeHtml(l.target)}</td>
+          <td>${escapeHtml(l.details)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function adminLoadSelectedTeamDraft() {
+      const selectedId = document.getElementById('admin-team-selector').value;
+      if (!selectedId) { alert("No team selected."); return; }
+      syncUserWorkspace(true, selectedId);
+    }
+
+    function adminChangeRole(targetEmail, newRole) {
+      if (!LOGGED_IN_USER) return;
+      callBackend('adminUpdateUserRole', {
+        actorEmail: LOGGED_IN_USER.email,
+        targetEmail,
+        newRole
+      }, (res) => {
+        alert(res.message);
+        syncUserWorkspace(false);
+      }, (err) => alert(err.message || err));
+    }
+
+    function adminRemoveUser(targetEmail) {
+      if (!LOGGED_IN_USER) return;
+      if (!confirm(`Permanently remove user ${targetEmail}?`)) return;
+      callBackend('adminDeleteUser', {
+        actorEmail: LOGGED_IN_USER.email,
+        targetEmail
+      }, (res) => {
+        alert(res.message);
+        syncUserWorkspace(false);
+      }, (err) => alert(err.message || err));
+    }
+
+    function addAuthorRow(name = '', affiliation = '', email = '') {
+      const tbody = document.getElementById('authors-tbody');
+      const rowCount = tbody.rows.length + 1;
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${rowCount}</td>
+        <td><input type="text" class="author-input" value="${escapeHtml(name)}" placeholder="Author Full Name" oninput="updateDraftProgress()"></td>
+        <td><input type="text" class="author-input" value="${escapeHtml(affiliation)}" placeholder="Institution / Affiliation" oninput="updateDraftProgress()"></td>
+        <td><input type="email" class="author-input" value="${escapeHtml(email)}" placeholder="abcd@gmail.com" oninput="updateDraftProgress()"></td>
+        <td><button type="button" class="btn btn-danger-outline btn-sm author-remove-btn" onclick="removeAuthorRow(this)">Remove</button></td>
+      `;
+      tbody.appendChild(tr);
+      renumberAuthors();
+      updateDraftProgress();
+    }
+
+    function removeAuthorRow(btn) {
+      const tbody = document.getElementById('authors-tbody');
+      if (tbody.rows.length > 1) {
+        btn.closest('tr').remove();
+        renumberAuthors();
+      } else {
+        tbody.rows[0].querySelectorAll('input').forEach(inp => inp.value = '');
+      }
+      updateDraftProgress();
+    }
+
+    function renumberAuthors() {
+      const rows = document.getElementById('authors-tbody').rows;
+      for (let i = 0; i < rows.length; i++) rows[i].cells[0].innerText = i + 1;
+    }
+
+    function setSectionStatus(pillId, isDone) {
+      const pill = document.getElementById(pillId);
+      pill.textContent = isDone ? 'Completed ✓' : 'Pending';
+      pill.classList.toggle('completed', isDone);
+    }
+
+    function updateDraftProgress() {
+      let completed = 0;
+      const authorRows = document.getElementById('authors-tbody').rows;
+      let hasAuthor = false;
+      for (let i = 0; i < authorRows.length; i++) {
+        const inputs = authorRows[i].querySelectorAll('input');
+        if (inputs[0].value.trim() && inputs[1].value.trim()) hasAuthor = true;
+      }
+      if (hasAuthor) completed++;
+      setSectionStatus('status-authorship', hasAuthor);
+
+      [
+        { id: 'draft-intro', pill: 'status-intro' },
+        { id: 'draft-methods', pill: 'status-methods' },
+        { id: 'draft-results', pill: 'status-results' },
+        { id: 'draft-discussion', pill: 'status-discussion' },
+        { id: 'draft-conclusion', pill: 'status-conclusion' },
+        { id: 'draft-references', pill: 'status-references' }
+      ].forEach(sec => {
+        const isDone = document.getElementById(sec.id).value.trim().length > 0;
+        if (isDone) completed++;
+        setSectionStatus(sec.pill, isDone);
+      });
+
+      const tableEditor = document.getElementById('draft-summary-table');
+      const hasTable = tableEditor.innerText.trim().length > 0 || tableEditor.querySelector('table') !== null;
+      if (hasTable) completed++;
+      setSectionStatus('status-table', hasTable);
+
+      const pct = Math.round((completed / 8) * 100);
+      document.getElementById('progress-percent').textContent = pct + '%';
+      document.getElementById('completed-count').textContent = completed;
+      document.getElementById('progress-fill').style.width = pct + '%';
+    }
+
+    function exportManuscriptDoc() {
+      const authorRows = document.getElementById('authors-tbody').rows;
+      let authorsHtml = '<ul>';
+      for (let i = 0; i < authorRows.length; i++) {
+        const inputs = authorRows[i].querySelectorAll('input');
+        if (inputs[0].value.trim()) {
+          authorsHtml += `<li><strong>${escapeHtml(inputs[0].value)}</strong> — ${escapeHtml(inputs[1].value)} (${escapeHtml(inputs[2].value)})</li>`;
+        }
+      }
+      authorsHtml += '</ul>';
+      const fmt = (txt) => escapeHtml(txt).replace(/\n/g, '<br>');
+
+      const docContent = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>SLR Manuscript</title>
+        <style>body{font-family:Calibri,Arial,sans-serif;line-height:1.5}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:6px}</style></head>
+        <body>
+          <h1>Systematic Literature Review — Manuscript Draft</h1>
+          <h2>1. Manuscript Authorship</h2>${authorsHtml}
+          <h2>2. Introduction</h2><p>${fmt(document.getElementById('draft-intro').value)}</p>
+          <h2>3. Materials &amp; Methods</h2><p>${fmt(document.getElementById('draft-methods').value)}</p>
+          <h2>4. Results (Summary Table)</h2>${document.getElementById('draft-summary-table').innerHTML}
+          <h2>5. Results</h2><p>${fmt(document.getElementById('draft-results').value)}</p>
+          <h2>6. Discussion</h2><p>${fmt(document.getElementById('draft-discussion').value)}</p>
+          <h2>7. Conclusion</h2><p>${fmt(document.getElementById('draft-conclusion').value)}</p>
+          <h2>8. List of References</h2><p>${fmt(document.getElementById('draft-references').value)}</p>
+        </body></html>`;
+      const blob = new Blob(['\ufeff', docContent], { type: 'application/msword' });
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'SLR_Manuscript_Draft.doc';
+      link.click();
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
