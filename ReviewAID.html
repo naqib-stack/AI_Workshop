@@ -1,0 +1,1496 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>EID's ReviewAID</title>
+    <meta name="description" content="A comprehensive systematic literature review (SLR) workspace with PRISMA workflow, thematic analysis, and paper draft generation features." />
+    <style>
+      :root {
+        --primary: #1e293b;
+        --accent: #4f46e5;
+        --accent-purple: #7c3aed;
+        --bg: #f8fafc;
+        --border: #e2e8f0;
+        --text-main: #334155;
+        --text-muted: #64748b;
+        --success: #16a34a;
+        --warning: #f59e0b;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #f1f5f9;
+        color: var(--text-main);
+        line-height: 1.5;
+      }
+
+      /* Navbar Header */
+      header.navbar {
+        background: #ffffff;
+        border-bottom: 1px solid var(--border);
+        padding: 12px 24px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 1100;
+      }
+
+      .nav-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .logo-pill {
+        background: #fae8ff;
+        color: #86198f;
+        font-size: 11px;
+        font-weight: 800;
+        padding: 3px 8px;
+        border-radius: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .brand-title {
+        font-size: 20px;
+        font-weight: 900;
+        color: #0f172a;
+        letter-spacing: -0.5px;
+      }
+
+      .brand-version {
+        font-size: 12px;
+        color: #94a3b8;
+        font-weight: 600;
+        margin-left: 6px;
+      }
+
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        height: 38px;
+        padding: 0 16px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 700;
+        font-size: 13px;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .btn-gemini {
+        background: #fef3c7;
+        color: #d97706;
+        border-color: #fde68a;
+      }
+      .btn-gemini.active-key {
+        background: #dcfce7;
+        color: #15803d;
+        border-color: #86efac;
+      }
+
+      .btn-save { background: #10b981; color: #ffffff; }
+      .btn-save:hover { background: #059669; }
+
+      .btn-upload { background: #f59e0b; color: #ffffff; }
+      .btn-upload:hover { background: #d97706; }
+
+      .btn-reset { background: #e2e8f0; color: #475569; }
+      .btn-reset:hover { background: #cbd5e1; color: #0f172a; }
+
+      .btn-primary { background: var(--accent-purple); color: #ffffff; }
+      .btn-primary:hover { background: #6d28d9; }
+
+      .btn-action-purple { background: #6366f1; color: #ffffff; }
+      .btn-action-purple:hover { background: #4f46e5; }
+
+      .btn-success { background: var(--success); color: #ffffff; }
+      .btn-success:hover { background: #15803d; }
+
+      .btn-warning { background: var(--warning); color: #ffffff; }
+      .btn-warning:hover { background: #d97706; }
+
+      /* Navigation Tabs Bar */
+      .tabs {
+        width: 100%;
+        background: #f8fafc;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 12px 24px 0 24px;
+        position: sticky;
+        top: 63px;
+        z-index: 1000;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .tab-link {
+        padding: 8px 16px;
+        color: #475569;
+        border: 1px solid #cbd5e1;
+        background: #ffffff;
+        border-radius: 8px 8px 0 0;
+        cursor: pointer;
+        white-space: nowrap;
+        transition: all 0.2s ease;
+        font-size: 13px;
+        font-weight: 700;
+        text-transform: uppercase;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      }
+
+      .tab-link:hover {
+        color: var(--accent-purple);
+        background: #f8fafc;
+        border-color: var(--accent-purple);
+      }
+
+      .tab-link.active {
+        color: #ffffff;
+        background: var(--accent-purple);
+        border-color: var(--accent-purple);
+        box-shadow: 0 4px 6px -1px rgba(124, 58, 237, 0.2);
+      }
+
+      .container-custom {
+        max-width: 1200px;
+        width: 95%;
+        margin: 20px auto;
+        padding: 0;
+      }
+
+      .tab-content { display: none; }
+      .tab-content.active { display: block; }
+
+      .section-box {
+        background: #ffffff;
+        padding: 24px;
+        border-radius: 14px;
+        border: 1px solid var(--border);
+        margin-bottom: 24px;
+        box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.02);
+      }
+
+      .page-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 20px;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .page-title {
+        font-size: 22px;
+        font-weight: 800;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+
+      .page-desc {
+        font-size: 13px;
+        color: #64748b;
+        max-width: 750px;
+        line-height: 1.5;
+      }
+
+      .add-db-box {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        padding: 8px 14px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 12px;
+        font-weight: 800;
+        color: var(--accent);
+      }
+
+      .add-db-select {
+        border: 1px solid var(--border);
+        padding: 6px 10px;
+        border-radius: 6px;
+        font-size: 12px;
+        background: #f8fafc;
+        color: #334155;
+        outline: none;
+        cursor: pointer;
+        font-weight: 700;
+      }
+
+      .subtab-box {
+        background: #f1f5f9;
+        border: 1px solid var(--border);
+        padding: 4px;
+        border-radius: 10px;
+        display: inline-flex;
+        gap: 4px;
+      }
+
+      .subtab-btn {
+        padding: 6px 16px;
+        border-radius: 8px;
+        border: none;
+        background: transparent;
+        font-size: 12px;
+        font-weight: 800;
+        color: #64748b;
+        cursor: pointer;
+        text-transform: uppercase;
+      }
+
+      .subtab-btn.active {
+        background: #ffffff;
+        color: var(--accent-purple);
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+      }
+
+      .db-counts-grid {
+        background: #f8fafc;
+        border-radius: 10px;
+        padding: 16px;
+        display: grid;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 16px;
+        margin-bottom: 16px;
+        text-align: center;
+      }
+
+      .db-count-item .lbl {
+        font-size: 11px;
+        font-weight: 800;
+        color: #64748b;
+        text-transform: uppercase;
+      }
+
+      .db-count-item .val {
+        font-size: 20px;
+        font-weight: 900;
+        color: var(--accent-purple);
+        margin-top: 2px;
+      }
+
+      .summary-stat-box {
+        background: #f8fafc;
+        padding: 16px;
+        border-radius: 10px;
+        display: flex;
+        gap: 32px;
+      }
+
+      .summary-stat .lbl {
+        font-size: 11px;
+        font-weight: 800;
+        color: #64748b;
+        text-transform: uppercase;
+      }
+
+      .summary-stat .val {
+        font-size: 22px;
+        font-weight: 900;
+        color: var(--accent-purple);
+        margin-top: 2px;
+      }
+
+      .upload-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+        margin-top: 16px;
+      }
+
+      .upload-box {
+        border: 2px dashed #cbd5e1;
+        border-radius: 12px;
+        padding: 24px 16px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background: #ffffff;
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .upload-box:hover {
+        border-color: var(--accent);
+        background: #f5f3ff;
+      }
+
+      .upload-box.has-file {
+        border-color: var(--success);
+        border-style: solid;
+        background: #f0fdf4;
+      }
+
+      .close-icon {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        color: #94a3b8;
+        font-size: 14px;
+        cursor: pointer;
+        width: 22px;
+        height: 22px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background: #f1f5f9;
+        font-weight: bold;
+      }
+
+      .close-icon:hover {
+        color: #ef4444;
+        background: #fef2f2;
+      }
+
+      .upload-box .icon { font-size: 28px; }
+
+      .upload-box .db-title {
+        font-weight: 800;
+        text-transform: uppercase;
+        font-size: 12px;
+        letter-spacing: 0.5px;
+        color: #475569;
+      }
+
+      .upload-box.has-file .db-title { color: var(--success); }
+      .upload-box .upload-hint { font-size: 11px; color: #94a3b8; }
+
+      .records-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #e2e8f0;
+        color: #475569;
+        font-size: 11px;
+        font-weight: 800;
+        padding: 2px 10px;
+        border-radius: 12px;
+        margin-top: 4px;
+      }
+
+      .pill-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: #94a3b8;
+      }
+      .upload-box.has-file .pill-dot {
+        background: var(--success);
+      }
+
+      .manual-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 16px;
+      }
+
+      .manual-title {
+        font-size: 15px;
+        font-weight: 800;
+        color: #0f172a;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .btn-popup {
+        background: #e0e7ff;
+        color: #4338ca;
+        font-size: 12px;
+        font-weight: 700;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+      }
+      .btn-popup:hover { background: #c7d2fe; }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      .form-group label {
+        display: block;
+        font-size: 11px;
+        font-weight: 800;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        margin-bottom: 6px;
+      }
+
+      .form-control {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 10px 12px;
+        font-size: 13px;
+        background: #ffffff;
+        color: #334155;
+        outline: none;
+      }
+
+      .form-control:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1);
+      }
+
+      textarea.form-control {
+        font-family: ui-monospace, SFMono-Regular, monospace;
+        font-size: 12px;
+        color: #475569;
+        line-height: 1.6;
+        resize: vertical;
+      }
+
+      .toggle-card {
+        background: #f8fafc;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+        font-weight: 800;
+        color: #1e293b;
+        cursor: pointer;
+        margin-top: 12px;
+      }
+
+      .round-box {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 20px;
+        background: #ffffff;
+        margin-top: 16px;
+        transition: opacity 0.2s ease;
+      }
+
+      .round-box.disabled-round {
+        opacity: 0.5;
+        pointer-events: none;
+      }
+
+      .round-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 12px;
+        margin-bottom: 12px;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .round-title {
+        font-size: 12px;
+        font-weight: 900;
+        color: var(--accent-purple);
+        text-transform: uppercase;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+
+      .badge-rescan {
+        background: #e0e7ff;
+        color: #4338ca;
+        border: none;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .badge-rescan:hover { background: #c7d2fe; }
+
+      .time-badge {
+        background: #fef3c7;
+        color: #92400e;
+        border: 1px solid #fde68a;
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 800;
+      }
+
+      .category-grid-4 {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-top: 16px;
+      }
+
+      .category-grid-3 {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 12px;
+      }
+
+      .cat-box {
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        background: #ffffff;
+        overflow: hidden;
+      }
+
+      .cat-header {
+        background: #f1f5f9;
+        padding: 8px 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 11px;
+        font-weight: 800;
+        color: #475569;
+        text-transform: uppercase;
+      }
+
+      .cat-list {
+        padding: 10px;
+        max-height: 220px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .cat-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 11px;
+        color: #334155;
+        background: #f8fafc;
+        padding: 6px 8px;
+        border-radius: 6px;
+        border: 1px solid #e2e8f0;
+        gap: 6px;
+      }
+
+      .cat-item-left {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .cat-item-left span {
+        font-weight: 600;
+      }
+
+      .match-badge {
+        font-size: 9px;
+        font-weight: 800;
+        color: #64748b;
+        background: #e2e8f0;
+        padding: 1px 5px;
+        border-radius: 4px;
+        white-space: nowrap;
+      }
+
+      .custom-rule-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        gap: 16px;
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+      }
+
+      .badge-stat {
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 800;
+      }
+      .stat-input { background: #f1f5f9; color: #475569; }
+      .stat-excluded { background: #fef2f2; color: #ef4444; }
+      .stat-remaining { background: #ecfdf5; color: #10b981; }
+
+      .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+        gap: 16px;
+        margin-top: 16px;
+      }
+
+      .stat-card {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        padding: 20px;
+        border-radius: 10px;
+        text-align: center;
+      }
+
+      .stat-num {
+        font-size: 28px;
+        font-weight: 800;
+        color: var(--accent);
+      }
+
+      .stat-lbl {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 600;
+        margin-top: 4px;
+      }
+
+      /* Styles for Section 3 Manual Selection List */
+      .manual-list-container {
+        max-height: 360px;
+        overflow-y: auto;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 8px;
+        background: #f8fafc;
+        margin-top: 12px;
+        margin-bottom: 16px;
+      }
+
+      .manual-list-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 10px 12px;
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        margin-bottom: 6px;
+        font-size: 12px;
+        line-height: 1.4;
+        transition: background 0.15s ease;
+      }
+
+      .manual-list-item:hover {
+        background: #f1f5f9;
+      }
+
+      .manual-list-item.is-excluded {
+        background: #fef2f2;
+        border-color: #fecaca;
+        color: #991b1b;
+        text-decoration: line-through;
+      }
+
+      .manual-list-item input[type="checkbox"] {
+        margin-top: 3px;
+        cursor: pointer;
+      }
+
+      .prisma-zoom-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        background: #f1f5f9;
+        border: 1px solid var(--border);
+        padding: 6px 12px;
+        border-radius: 8px;
+      }
+
+      .zoom-btn {
+        background: #ffffff;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        width: 28px;
+        height: 28px;
+        font-weight: 800;
+        font-size: 14px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .zoom-btn:hover { background: #e2e8f0; }
+
+      .zoom-val {
+        font-size: 12px;
+        font-weight: 800;
+        color: #475569;
+        min-width: 45px;
+        text-align: center;
+      }
+
+      .prisma-wrapper {
+        width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 20px 0;
+        background: #ffffff;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+      }
+
+      .prisma-scalable-canvas {
+        min-width: 900px;
+        transform-origin: top center;
+        transition: transform 0.2s ease-out;
+        margin: 0 auto;
+      }
+
+      .prisma-grid {
+        display: grid;
+        grid-template-columns: 100px 30px 340px 60px 320px;
+        row-gap: 20px;
+        padding: 20px;
+        align-items: center;
+        justify-content: center;
+        
+        --prisma-primary: #1e293b;
+        --prisma-ex: #ef4444;
+        --prisma-ex-text: #991b1b;
+      }
+
+      /* PRISMA Palette Themes */
+      .prisma-grid.theme-grayscale {
+        --prisma-primary: #334155;
+        --prisma-ex: #64748b;
+        --prisma-ex-text: #1e293b;
+      }
+      .prisma-grid.theme-grayscale .phase-ident { background: #475569; border-color: #1e293b; }
+      .prisma-grid.theme-grayscale .phase-screen { background: #64748b; border-color: #334155; }
+      .prisma-grid.theme-grayscale .phase-elig { background: #94a3b8; border-color: #475569; color: #0f172a; }
+      .prisma-grid.theme-grayscale .phase-incl { background: #1e293b; border-color: #0f172a; }
+      .prisma-grid.theme-grayscale .main-box.final-box { background: #f1f5f9; border-color: #1e293b; }
+      .prisma-grid.theme-grayscale .main-box.final-box .box-title,
+      .prisma-grid.theme-grayscale .main-box.final-box .box-n,
+      .prisma-grid.theme-grayscale .main-box.final-box .box-sub { color: #0f172a; }
+
+      .prisma-grid.theme-bw {
+        --prisma-primary: #000000;
+        --prisma-ex: #000000;
+        --prisma-ex-text: #000000;
+      }
+      .prisma-grid.theme-bw .phase-box {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 2px solid #000000 !important;
+      }
+      .prisma-grid.theme-bw .main-box,
+      .prisma-grid.theme-bw .ex-box,
+      .prisma-grid.theme-bw .main-box.final-box {
+        background: #ffffff !important;
+        border: 2px solid #000000 !important;
+        color: #000000 !important;
+        box-shadow: none !important;
+      }
+      .prisma-grid.theme-bw .box-title,
+      .prisma-grid.theme-bw .box-n,
+      .prisma-grid.theme-bw .box-sub,
+      .prisma-grid.theme-bw .ex-title,
+      .prisma-grid.theme-bw .ex-n,
+      .prisma-grid.theme-bw .ex-details,
+      .prisma-grid.theme-bw .ex-details strong {
+        color: #000000 !important;
+      }
+
+      .phase-box {
+        grid-column: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        font-weight: 900;
+        font-size: 24px;
+        text-transform: uppercase;
+        color: white;
+        border-radius: 12px;
+        margin: 4px 0;
+        letter-spacing: 2px;
+        height: 100%;
+        z-index: 2;
+      }
+
+      .phase-ident { background: linear-gradient(180deg, #6366f1, #4338ca); border: 2px solid #312e81; }
+      .phase-screen { background: linear-gradient(180deg, #ec4899, #be185d); border: 2px solid #831843; }
+      .phase-elig { background: linear-gradient(180deg, #eab308, #ca8a04); border: 2px solid #713f12; }
+      .phase-incl { background: linear-gradient(180deg, #22c55e, #15803d); border: 2px solid #064e3b; }
+
+      .main-box {
+        grid-column: 3;
+        width: 340px;
+        padding: 24px 20px;
+        border: 2px solid var(--prisma-primary);
+        text-align: center;
+        background-color: #ffffff;
+        color: var(--prisma-primary);
+        font-weight: 700;
+        font-size: 14px;
+        display: flex;
+        flex-direction: column; 
+        align-items: center;
+        justify-content: center;
+        min-height: 120px;
+        box-sizing: border-box;
+        border-radius: 12px;
+        z-index: 2;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+      }
+
+      .main-box .box-title {
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #475569;
+        margin-bottom: 4px;
+      }
+
+      .main-box .box-n {
+        font-size: 18px;
+        font-weight: 900;
+        color: #0f172a;
+        margin-bottom: 2px;
+      }
+
+      .main-box .box-sub {
+        font-size: 12px;
+        color: #64748b;
+        font-weight: 600;
+      }
+
+      .main-box.final-box {
+        background: #f0fdf4;
+        border-color: #16a34a;
+      }
+      .main-box.final-box .box-title,
+      .main-box.final-box .box-sub { color: #166534; }
+      .main-box.final-box .box-n { color: #15803d; }
+
+      .ex-box {
+        grid-column: 5;
+        width: 320px;
+        padding: 20px;
+        border: 2px solid var(--prisma-ex);
+        text-align: center;
+        background-color: #ffffff;
+        color: var(--prisma-ex-text);
+        font-weight: 700;
+        font-size: 13px;
+        display: flex;
+        flex-direction: column; 
+        align-items: center;
+        justify-content: center;
+        min-height: 120px;
+        box-sizing: border-box;
+        border-radius: 12px;
+        z-index: 2;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+      }
+
+      .ex-box .ex-title {
+        font-size: 13px;
+        font-weight: 800;
+        color: #991b1b;
+        margin-bottom: 2px;
+      }
+
+      .ex-box .ex-n {
+        font-size: 16px;
+        font-weight: 900;
+        color: #7f1d1d;
+        margin-bottom: 6px;
+      }
+
+      .ex-details {
+        font-size: 11px;
+        color: #991b1b;
+        text-align: left;
+        width: 100%;
+        line-height: 1.5;
+        border-top: 1px solid #fecaca;
+        padding-top: 8px;
+        margin-top: 4px;
+      }
+
+      .ex-details strong {
+        display: block;
+        text-align: center;
+        font-size: 9px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #b91c1c;
+        margin-bottom: 4px;
+      }
+
+      .prisma-group-border {
+        grid-column: 1 / 6;
+        border-top: 1.5px dashed #cbd5e1;
+        pointer-events: none;
+        z-index: 1;
+        margin-bottom: -10px;
+      }
+
+      .legend-container {
+        grid-column: 5;
+        width: 320px;
+        box-sizing: border-box;
+        grid-row: 7;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 16px;
+        background: #ffffff;
+        border-radius: 8px;
+        border: 2px solid #000000;
+        align-self: center;
+        box-shadow: 2px 2px 0px rgba(0,0,0,0.1);
+      }
+
+      .legend-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 11px;
+        font-weight: 700;
+        color: #000000;
+      }
+
+      .legend-color {
+        width: 16px;
+        height: 16px;
+        border-radius: 4px;
+      }
+
+      .v-arrow {
+        grid-column: 3;
+        width: 100%;
+        height: 100%;
+        min-height: 60px;
+        position: relative;
+        display: flex;
+        justify-content: center;
+      }
+
+      .v-arrow-line {
+        position: absolute;
+        top: -10px;
+        bottom: 0px;
+        width: 3px;
+        background-color: var(--prisma-primary);
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 1;
+      }
+
+      .v-arrow-head {
+        position: absolute;
+        bottom: -10px;
+        left: 50%;
+        border-left: 8px solid transparent;
+        border-right: 8px solid transparent;
+        border-top: 10px solid var(--prisma-primary);
+        transform: translateX(-50%);
+        z-index: 5;
+      }
+
+      .branch-line {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 50%;
+        height: 3px;
+        background-color: var(--prisma-ex);
+        transform: translateY(-50%);
+        z-index: 2;
+      }
+
+      .h-arrow {
+        grid-column: 4;
+        width: 100%;
+        height: 100%;
+        position: relative;
+        display: flex;
+        align-items: center;
+      }
+
+      .h-arrow::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 0; 
+        width: calc(100% - 12px);
+        height: 3px;
+        background-color: var(--prisma-ex);
+        transform: translateY(-50%);
+      }
+
+      .h-arrow::after {
+        content: "";
+        position: absolute;
+        top: 50%;
+        right: 0; 
+        border-top: 6px solid transparent;
+        border-bottom: 6px solid transparent;
+        border-left: 12px solid var(--prisma-ex);
+        transform: translateY(-50%);
+        z-index: 5;
+      }
+
+      /* Modal Styles */
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        z-index: 2000;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .modal-overlay.open {
+        display: flex;
+      }
+      .modal-card {
+        background: #ffffff;
+        border-radius: 14px;
+        max-width: 560px;
+        width: 100%;
+        padding: 24px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+      }
+
+      /* Toast Notification */
+      .toast-msg {
+        position: fixed;
+        bottom: 24px;
+        right: 24px;
+        background: #0f172a;
+        color: #ffffff;
+        padding: 12px 18px;
+        border-radius: 10px;
+        font-size: 13px;
+        font-weight: 700;
+        z-index: 3000;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.2);
+        opacity: 0;
+        transform: translateY(12px);
+        transition: all 0.25s ease;
+        pointer-events: none;
+      }
+      .toast-msg.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (max-width: 900px) {
+        .db-counts-grid { grid-template-columns: repeat(3, 1fr); }
+        .category-grid-4, .category-grid-3 { grid-template-columns: repeat(1, 1fr); }
+        .custom-rule-grid { grid-template-columns: 1fr; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- Header Navbar -->
+    <header class="navbar">
+      <div class="nav-brand">
+        <span class="logo-pill">EID GROUP</span>
+        <span class="brand-title">ReviewAID</span>
+        <span class="brand-version">V 1.1.0</span>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-gemini" id="btnGeminiKey" onclick="handleGeminiKeyPrompt()">🔑 Gemini Key: Not Set</button>
+        <button class="btn btn-save" onclick="exportWorkspaceJson()">💾 Save Work</button>
+        <button class="btn btn-upload" onclick="document.getElementById('uploadWorkInput').click()">📁 Upload Work</button>
+        <input type="file" id="uploadWorkInput" style="display:none" accept=".json" onchange="importWorkspaceJson(this)" />
+        <button class="btn btn-reset" onclick="resetWorkspace()">🔄 Reset</button>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <div class="tabs">
+      <button class="tab-link" id="tab-home" onclick="switchTab('home')">🏠 HOME</button>
+      <button class="tab-link active" id="tab-import" onclick="switchTab('import')">📁 CSV FILE UPLOAD</button>
+      <button class="tab-link" id="tab-filter" onclick="switchTab('filter')">🔍 FILTER</button>
+      <button class="tab-link" id="tab-prisma" onclick="switchTab('prisma')">📊 PRISMA</button>
+      <button class="tab-link" id="tab-tables" onclick="switchTab('tables')">📋 TABLE GENERATOR</button>
+    </div>
+
+    <!-- Main Content Container -->
+    <div class="container-custom">
+
+      <!-- TAB 1: HOME -->
+      <div id="view-home" class="tab-content">
+        <div class="section-box">
+          <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 8px;">Workspace Overview</h2>
+          <p style="font-size: 13px; color: #64748b;">Welcome to the Emerging Infectious Disease (EID) Systematic Literature Review Workspace. Upload CSV files or insert manual references to begin screening.</p>
+          
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-num" id="stat-imported">0</div>
+              <div class="stat-lbl">Records Imported</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num" id="stat-unique">0</div>
+              <div class="stat-lbl">Unique Studies</div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-num" id="stat-included">0</div>
+              <div class="stat-lbl">Included Studies</div>
+            </div>
+          </div>
+
+          <div style="margin-top: 20px; display: flex; gap: 10px;">
+            <button class="btn btn-primary" onclick="switchTab('import')">📁 Go to CSV Upload</button>
+            <button class="btn btn-action-purple" onclick="loadSampleDemoData()">🧪 Load Demo Sample Dataset (12 Refs)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: CSV FILE UPLOAD -->
+      <div id="view-import" class="tab-content active">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">📁 CSV File Upload</h1>
+            <p class="page-desc">
+              Upload bibliographic search results in standard CSV format. We have pre-configured <strong>Web of Science (WOS)</strong>, <strong>Scopus</strong>, and <strong>PubMed/NCBI</strong> as default repository selections for your review. You can select and include other academic databases from the dropdown on the right, and remove them at any point.
+            </p>
+          </div>
+          <div class="add-db-box">
+            <span>➕ ADD DATABASE:</span>
+            <select class="add-db-select" id="dbDropdown" onchange="addDatabaseCard(this.value)">
+              <option value="">-- Choose Option --</option>
+              <option value="IEEE Xplore">IEEE Xplore</option>
+              <option value="Embase">Embase</option>
+              <option value="Google Scholar">Google Scholar</option>
+              <option value="Cochrane Library">Cochrane Library</option>
+              <option value="CINAHL">CINAHL</option>
+              <option value="PsycINFO">PsycINFO</option>
+              <option value="ERIC">ERIC</option>
+              <option value="ScienceDirect">ScienceDirect</option>
+              <option value="Wiley">Wiley</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="section-box">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <div style="font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">UPLOAD SEARCH RESULTS (CSV)</div>
+              <div style="font-size: 12px; color: #94a3b8; margin-top: 2px;">Upload CSV export files from academic databases or manually insert individual references below.</div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <button class="btn btn-action-purple" style="font-size: 12px;" onclick="loadSampleDemoData()">🧪 Load Sample Refs</button>
+              <button class="btn btn-success" style="font-size: 12px;" onclick="scrollToManualSection()">➕ Manual Reference Insertion</button>
+            </div>
+          </div>
+
+          <div class="upload-grid" id="uploadCardGrid">
+            <!-- Web of Science Card -->
+            <div class="upload-box" data-db="wos" onclick="triggerFileInput(this)">
+              <span class="close-icon" onclick="event.stopPropagation(); removeCard(this);">✖</span>
+              <div class="icon">📁</div>
+              <div class="db-title">WEB OF SCIENCE (WOS)</div>
+              <div class="upload-hint">Click to upload CSV</div>
+              <div class="records-pill">
+                <span class="record-count" id="count-wos-upload">0</span> records <span class="pill-dot"></span>
+              </div>
+              <input type="file" accept=".csv" style="display:none" onchange="handleFile(this, 'wos')">
+            </div>
+
+            <!-- Scopus Card -->
+            <div class="upload-box" data-db="scopus" onclick="triggerFileInput(this)">
+              <span class="close-icon" onclick="event.stopPropagation(); removeCard(this);">✖</span>
+              <div class="icon">📁</div>
+              <div class="db-title">SCOPUS</div>
+              <div class="upload-hint">Click to upload CSV</div>
+              <div class="records-pill">
+                <span class="record-count" id="count-scopus-upload">0</span> records <span class="pill-dot"></span>
+              </div>
+              <input type="file" accept=".csv" style="display:none" onchange="handleFile(this, 'scopus')">
+            </div>
+
+            <!-- PubMed Card -->
+            <div class="upload-box" data-db="ncbi" onclick="triggerFileInput(this)">
+              <span class="close-icon" onclick="event.stopPropagation(); removeCard(this);">✖</span>
+              <div class="icon">📁</div>
+              <div class="db-title">PUBMED / NCBI</div>
+              <div class="upload-hint">Click to upload CSV</div>
+              <div class="records-pill">
+                <span class="record-count" id="count-ncbi-upload">0</span> records <span class="pill-dot"></span>
+              </div>
+              <input type="file" accept=".csv" style="display:none" onchange="handleFile(this, 'ncbi')">
+            </div>
+          </div>
+        </div>
+
+        <!-- Manual Reference Insertion Section -->
+        <div class="section-box" id="manualSection">
+          <div class="manual-header">
+            <div class="manual-title">
+              <span>✏️</span>
+              <div>
+                <div>Quick Manual Reference Insertion</div>
+                <div style="font-size: 12px; font-weight: 400; color: #64748b;">Paste one or multiple references (one per line) to parse and inject into your reference pool.</div>
+              </div>
+            </div>
+            <button class="btn-popup" onclick="openManualModal()">📊 Open Pop-up Form</button>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>TARGET POOL / DATABASE</label>
+              <select class="form-control" id="manualPoolSelect">
+                <option value="ncbi">PubMed / NCBI</option>
+                <option value="scopus">Scopus</option>
+                <option value="wos">Web of Science</option>
+                <option value="scholar">Google Scholar</option>
+                <option value="cochrane">Cochrane Library</option>
+                <option value="embase">Embase</option>
+                <option value="ieee">IEEE Xplore</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>DEFAULT DOCUMENT TYPE</label>
+              <select class="form-control" id="manualDocTypeSelect">
+                <option value="Journal Article">Journal Article</option>
+                <option value="Conference Paper">Conference Paper</option>
+                <option value="Review Article">Review Article</option>
+                <option value="Book Chapter">Book Chapter</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>REFERENCES INPUT BOX <span style="color: #ef4444;">*</span></label>
+            <textarea class="form-control" rows="3" id="manualInputText" placeholder="[ID: 122] Author: Ahrari F, Nojoomian M, Moosavi H., Year: 2010, Title: Clinical evaluation of bonded amalgam restorations in endodontically treated premolar teeth: a one-year evaluation"></textarea>
+          </div>
+
+          <div style="text-align: right; margin-top: 12px;">
+            <button class="btn btn-primary" onclick="parseAndInsertManual()">⚡ Parse & Insert Reference(s)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: FILTER WORKSTATION -->
+      <div id="view-filter" class="tab-content">
+        <!-- Subheader & Mode Switcher -->
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">🔍 Reference Filtering Workstation</h1>
+            <p class="page-desc">Filter and screen literature records using sequential multi-criteria screening or automated PICO AI evaluation.</p>
+          </div>
+          <div class="subtab-box">
+            <button class="subtab-btn active" id="subtab-rf1" onclick="switchSubTab('rf1')">🔍 REFERENCE FILTERING 1</button>
+            <button class="subtab-btn" id="subtab-rf2" onclick="switchSubTab('rf2')">⚡ REFERENCE FILTERING 2 (PICO)</button>
+          </div>
+        </div>
+
+        <!-- SUB-TAB 1: REFERENCE FILTERING 1 (MATERIALS & METHODS) -->
+        <div id="subview-rf1">
+          <h2 style="font-size: 18px; font-weight: 900; color: #0f172a; margin-bottom: 16px;">Reference Filtering 1 (Materials & Methods)</h2>
+
+          <!-- Section 1: Combined & Deduplicate Results -->
+          <div class="section-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+              <span style="font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase;">1. COMBINED & DEDUPLICATE RESULTS</span>
+              <button class="btn btn-action-purple" onclick="runCombineAllSources()">Combine All Sources</button>
+            </div>
+
+            <div class="db-counts-grid">
+              <div class="db-count-item"><div class="lbl">WOS</div><div class="val" id="cnt-wos">0</div></div>
+              <div class="db-count-item"><div class="lbl">SCOPUS</div><div class="val" id="cnt-scopus">0</div></div>
+              <div class="db-count-item"><div class="lbl">NCBI</div><div class="val" id="cnt-ncbi">0</div></div>
+              <div class="db-count-item"><div class="lbl">SCHOLAR</div><div class="val" id="cnt-scholar">0</div></div>
+              <div class="db-count-item"><div class="lbl">COCHRANE</div><div class="val" id="cnt-cochrane">0</div></div>
+              <div class="db-count-item"><div class="lbl">EMBASE</div><div class="val" id="cnt-embase">0</div></div>
+              <div class="db-count-item"><div class="lbl">IEEE</div><div class="val" id="cnt-ieee">0</div></div>
+              <div class="db-count-item"><div class="lbl">CINAHL</div><div class="val" id="cnt-cinahl">0</div></div>
+              <div class="db-count-item"><div class="lbl">PSYCINFO</div><div class="val" id="cnt-psycinfo">0</div></div>
+              <div class="db-count-item"><div class="lbl">ERIC</div><div class="val" id="cnt-eric">0</div></div>
+              <div class="db-count-item"><div class="lbl">SCIDIRECT</div><div class="val" id="cnt-scidirect">0</div></div>
+              <div class="db-count-item"><div class="lbl">WILEY</div><div class="val" id="cnt-wiley">0</div></div>
+            </div>
+
+            <p style="font-size: 12px; color: #64748b; margin-bottom: 16px; line-height: 1.5;">
+              Consolidate bibliographic records across all your loaded search engines into a singular unified registry. Our deduplication engine automatically cross-references metadata parameters like title and DOI to eliminate overlapping outputs and report accurate database yields.
+            </p>
+
+            <div class="summary-stat-box">
+              <div class="summary-stat"><div class="lbl">UNIQUE STUDIES</div><div class="val" id="stat-unique-val">0</div></div>
+              <div class="summary-stat"><div class="lbl">DUPLICATES REMOVED</div><div class="val" id="stat-dup-val">0</div></div>
+            </div>
+          </div>
+
+          <!-- Section 2: Screening & Criteria -->
+          <div class="section-box">
+            <div style="font-size: 11px; font-weight: 800; color: #64748b; text-transform: uppercase;">2. SCREENING & CRITERIA</div>
+            <p style="font-size: 12px; color: #64748b; margin-top: 4px;">
+              Configure your eligibility criteria for the screening phase. Untick any keyword criteria below to exclude matching studies from the unique reference pool.
+            </p>
+
+            <!-- Iterative AI Smart Scan Box -->
+            <div style="margin-top: 16px; border-top: 1px solid var(--border); padding-top: 20px;">
+              <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 800; color: #0f172a;">
+                <span>🧠</span> ITERATIVE AI SMART SCAN & SMART FILTERING
+              </div>
+              <p style="font-size: 12px; color: #64748b; margin-top: 2px;">Apply custom natural language search rules and keywords sequentially to filter your reference pool.</p>
+
+              <label class="toggle-card" style="background: #eef2ff; border-color: #c7d2fe; margin-top: 12px;">
+                <input type="checkbox" id="chkEnableAiRound1" checked onchange="toggleRound1State(this.checked)">
+                <span style="color: #4338ca;">Enable / Proceed with AI Smart Scan Filtering (ROUND 1)</span>
+              </label>
+
+              <!-- Round 1 Box (Input Pool Based on Unique Studies) -->
+              <div class="round-box" id="round1Box">
+                <div class="round-header">
+                  <div class="round-title">
+                    <span>ROUND 1: AUTOMATIC AI SMART SCAN</span>
+                    <button class="badge-rescan" onclick="triggerBibliographyScan()">🔄 Re-Scan Bibliography</button>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 10px;">
+                    <span class="time-badge">⏱ Category Scan Time: <span id="scanTimeVal">0.00s</span></span>
+                    <span style="font-size: 11px; font-weight: 800; color: #64748b;">Status: <strong id="round1StatusText" style="color: #4338ca;">Active</strong></span>
+                  </div>
+                </div>
+
+                <p style="font-size: 11px; color: #64748b; margin-bottom: 16px;">
+                  Our automated AI pipeline scans the remaining unique studies (after deduplication) across the 7 primary SLR groupings below. Untick any keywords to deselect and exclude matching references.
+                </p>
+
+                <!-- Row 1 Categories (4 Columns) -->
+                <div class="category-grid-4">
+                  <!-- 1. Study Design -->
+                  <div class="cat-box">
+                    <div class="cat-header">
+                      <span>1. STUDY DESIGN / METHODOLOGY</span>
+                      <label style="font-size: 10px; cursor: pointer;"><input type="checkbox" checked onchange="toggleCatCheckboxes(this, 'c1')"> ALL</label>
+                    </div>
+                    <div class="cat-list" id="list-c1">
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c1-chk" data-label="RCT / Clinical Trial" data-kw="randomized|rct|trial|clinical|control|placebo|double-blind|blinded" checked onchange="recalculateTotals()"><span>Randomized Controlled Trial / Clinical Trial</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c1-chk" data-label="Case Study / Series" data-kw="case|case-control|case-report|case study|series" checked onchange="recalculateTotals()"><span>Case Study / Case Series</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c1-chk" data-label="Systematic Review / Meta" data-kw="systematic|meta-analysis|meta analysis|review|scoping|overview|prisma" checked onchange="recalculateTotals()"><span>Systematic Review / Meta-Analysis</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c1-chk" data-label="Cohort / Observational" data-kw="cohort|longitudinal|prospective|retrospective|observational|follow-up" checked onchange="recalculateTotals()"><span>Cohort / Observational Study</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c1-chk" data-label="Cross-Sectional / Survey" data-kw="survey|questionnaire|cross-sectional|cross sectional|poll" checked onchange="recalculateTotals()"><span>Cross-Sectional / Survey</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c1-chk" data-label="Experimental / Lab" data-kw="experiment|experimental|laboratory|in-vitro|in vitro|in-vivo|animal|assay" checked onchange="recalculateTotals()"><span>Experimental / Lab Trial</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c1-chk" data-label="Qualitative Study" data-kw="qualitative|interview|focus group|ethnograph|thematic|grounded" checked onchange="recalculateTotals()"><span>Qualitative Study</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c1-chk" data-label="Quantitative / Empirical" data-kw="quantitative|empirical|statistical|model|simulation|algorithm|study|analysis|investigation|evaluation|assessment" checked onchange="recalculateTotals()"><span>General Quantitative / Empirical Analysis</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                    </div>
+                  </div>
+
+                  <!-- 2. Populations -->
+                  <div class="cat-box">
+                    <div class="cat-header">
+                      <span>2. POPULATIONS</span>
+                      <label style="font-size: 10px; cursor: pointer;"><input type="checkbox" checked onchange="toggleCatCheckboxes(this, 'c2')"> ALL</label>
+                    </div>
+                    <div class="cat-list" id="list-c2">
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c2-chk" data-label="Adults / General" data-kw="adult|man|woman|men|women|population|citizen|person|people|individual" checked onchange="recalculateTotals()"><span>Adults / General Population</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c2-chk" data-label="Pediatric & Youth" data-kw="pediatric|child|infant|neonate|adolescent|teen|youth|young" checked onchange="recalculateTotals()"><span>Pediatric & Youth</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c2-chk" data-label="Elderly & Geriatric" data-kw="elderly|aged|aging|senior|geriatric" checked onchange="recalculateTotals()"><span>Elderly & Geriatric</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c2-chk" data-label="Clinical Patients" data-kw="patient|clinical|outpatient|inpatient|subject|participant|cohort|case" checked onchange="recalculateTotals()"><span>Clinical Patients & Participants</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c2-chk" data-label="Students & Education" data-kw="student|undergraduate|university|school|learner" checked onchange="recalculateTotals()"><span>Students & Educational Groups</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c2-chk" data-label="Professionals & Staff" data-kw="worker|employee|staff|clinician|doctor|nurse|professional|expert" checked onchange="recalculateTotals()"><span>Professionals & Healthcare Staff</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                    </div>
+                  </div>
+
+                  <!-- 3. Interventions -->
+                  <div class="cat-box">
+                    <div class="cat-header">
+                      <span>3. INTERVENTIONS</span>
+                      <label style="font-size: 10px; cursor: pointer;"><input type="checkbox" checked onchange="toggleCatCheckboxes(this, 'c3')"> ALL</label>
+                    </div>
+                    <div class="cat-list" id="list-c3">
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c3-chk" data-label="Digital Tech & Software" data-kw="digital|technology|tech|software|system|application|app|platform" checked onchange="recalculateTotals()"><span>Digital Technology & Software</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c3-chk" data-label="Smart City & Urban" data-kw="smart city|urban|infrastructure|municipal" checked onchange="recalculateTotals()"><span>Smart City & Urban Systems</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c3-chk" data-label="AI & Machine Learning" data-kw="artificial intelligence|ai|machine learning|deep learning|algorithm|neural" checked onchange="recalculateTotals()"><span>Artificial Intelligence & ML</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c3-chk" data-label="IoT & Sensors" data-kw="internet of things|iot|sensor|smart tech|device|hardware|wearable" checked onchange="recalculateTotals()"><span>Internet of Things & Sensors</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c3-chk" data-label="Medical Therapeutics" data-kw="therapy|treatment|drug|vaccine|intervention|care|protocol|procedure|method" checked onchange="recalculateTotals()"><span>Medical Therapeutics & Interventions</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                    </div>
+                  </div>
+
+                  <!-- 4. Outcomes -->
+                  <div class="cat-box">
+                    <div class="cat-header">
+                      <span>4. OUTCOMES</span>
+                      <label style="font-size: 10px; cursor: pointer;"><input type="checkbox" checked onchange="toggleCatCheckboxes(this, 'c4')"> ALL</label>
+                    </div>
+                    <div class="cat-list" id="list-c4">
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c4-chk" data-label="Health, Safety & Efficacy" data-kw="health|well-being|wellbeing|efficacy|safety|survival|mortality|quality" checked onchange="recalculateTotals()"><span>Health, Safety & Efficacy</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c4-chk" data-label="Financial & Economic" data-kw="financial|cost|economic|expenditure|budget|value" checked onchange="recalculateTotals()"><span>Financial & Economic Impact</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c4-chk" data-label="Policy & Strategy" data-kw="policy|governance|regulation|standard|guideline|strategy" checked onchange="recalculateTotals()"><span>Policy, Standard & Strategy</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c4-chk" data-label="User Acceptance" data-kw="acceptance|accept|user|satisfaction|usability|adoption" checked onchange="recalculateTotals()"><span>User Acceptance & Adoption</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c4-chk" data-label="Performance & Sustainability" data-kw="sustainab|environment|green|efficiency|performance|result|outcome|impact" checked onchange="recalculateTotals()"><span>Performance & Sustainability</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Row 2 Categories (3 Columns) -->
+                <div class="category-grid-3">
+                  <!-- 5. Regions -->
+                  <div class="cat-box">
+                    <div class="cat-header">
+                      <span>5. REGIONS</span>
+                      <label style="font-size: 10px; cursor: pointer;"><input type="checkbox" checked onchange="toggleCatCheckboxes(this, 'c5')"> ALL</label>
+                    </div>
+                    <div class="cat-list" id="list-c5">
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c5-chk" data-label="Global South & Developing" data-kw="global south|developing|africa|latin|south america|asia|asia-pacific" checked onchange="recalculateTotals()"><span>Global South & Developing Nations</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c5-chk" data-label="Europe & UK" data-kw="europe|european|uk|germany|france|italy" checked onchange="recalculateTotals()"><span>Europe & UK</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c5-chk" data-label="North America" data-kw="north america|united states|usa|canada" checked onchange="recalculateTotals()"><span>North America (USA / Canada)</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c5-chk" data-label="Global / Multi-National" data-kw="global|international|multi-center|multicenter|worldwide|nationwide|country|state" checked onchange="recalculateTotals()"><span>Global / Multi-National Studies</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                    </div>
+                  </div>
+
+                  <!-- 6. Recurring Keywords -->
+                  <div class="cat-box">
+                    <div class="cat-header">
+                      <span>6. RECURRING KEYWORDS</span>
+                      <label style="font-size: 10px; cursor: pointer;"><input type="checkbox" checked onchange="toggleCatCheckboxes(this, 'c6')"> ALL</label>
+                    </div>
+                    <div class="cat-list" id="list-c6">
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c6-chk" data-label="methodology / method" data-kw="methodology|method|approach|process" checked onchange="recalculateTotals()"><span>methodology / method</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c6-chk" data-label="evaluation / assessment" data-kw="evaluation|assessment|test|trial" checked onchange="recalculateTotals()"><span>evaluation / assessment</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c6-chk" data-label="framework / model" data-kw="framework|model|architecture|design" checked onchange="recalculateTotals()"><span>framework / model</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c6-chk" data-label="analysis / synthesis" data-kw="analysis|data|result|finding|review|overview|study" checked onchange="recalculateTotals()"><span>analysis / core synthesis terms</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                    </div>
+                  </div>
+
+                  <!-- 7. Document Types -->
+                  <div class="cat-box">
+                    <div class="cat-header">
+                      <span>7. DOCUMENT TYPES</span>
+                      <label style="font-size: 10px; cursor: pointer;"><input type="checkbox" checked onchange="toggleCatCheckboxes(this, 'c7')"> ALL</label>
+                    </div>
+                    <div class="cat-list" id="list-c7">
+                      <div class="cat-item"><div class="cat-item-left"><input type="checkbox" class="cat-chk c7-chk" data-label="Journal Article" data-kw="journal article|journal|paper|article|publication" checked onchange="recalculateTotals()"><span>Journal Article</span></div><span class="match-badge">MATCHES: 0 REFS</span></div>
+                      <div class="cat-
