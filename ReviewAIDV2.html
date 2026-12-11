@@ -1,0 +1,2058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Academic SLR Master Workspace</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --bg: #f4f7f6;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --border: #d1d9e4;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            margin: 0;
+            color: #333;
+            line-height: 1.5;
+        }
+
+        /* Navigation Tabs */
+        .tabs {
+            width: 100%;
+            background: var(--primary);
+            display: flex;
+            overflow-x: auto;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .tab-link {
+            padding: 15px 20px;
+            color: white;
+            border: none;
+            background: none;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.3s;
+            opacity: 0.7;
+            font-size: 13px;
+        }
+
+        .tab-link:hover { opacity: 1; background: rgba(255,255,255,0.1); }
+        .tab-link.active { opacity: 1; border-bottom: 4px solid var(--accent); background: rgba(255,255,255,0.1); font-weight: bold; }
+
+        .container {
+            max-width: 1100px;
+            width: 95%;
+            background: white;
+            margin: 20px auto;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .section-box {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #eee;
+            margin-bottom: 20px;
+        }
+
+        h2 { color: var(--primary); border-bottom: 2px solid var(--accent); padding-bottom: 8px; margin-top: 0; }
+        h3 { color: var(--accent); font-size: 1.1em; margin-top: 0; }
+
+        input[type="text"], input[type="number"], input[type="email"], textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            margin: 5px 5px 5px 0;
+        }
+        .btn-primary { background: var(--accent); color: white; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-warning { background: var(--warning); color: white; }
+
+        .theme-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .theme-box {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .ai-prompt-box {
+            background: #fffde7;
+            border-left: 5px solid #f1c40f;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+            background: #eef2f7;
+            padding: 15px;
+            border-radius: 5px;
+        }
+
+        .badge { background: #95a5a6; color: white; padding: 2px 8px; border-radius: 10px; font-size: 11px; }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .result-input-area {
+            font-size: 12px;
+            height: 150px;
+            margin-top: 5px;
+            background: #fff;
+            border: 1px solid #3498db;
+        }
+
+        .workflow-img { max-width: 100%; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        .flow-step { padding: 15px; background: #fff; border: 2px solid var(--accent); border-radius: 10px; margin: 10px 0; text-align: center; }
+        .flow-arrow { text-align: center; font-size: 20px; color: var(--accent); }
+
+        .exclusion-list {
+            margin-top: 10px;
+            font-size: 0.85em;
+            color: #c0392b;
+            background: #fdf2f2;
+            padding: 10px;
+            border-radius: 4px;
+            border: 1px solid #f5c6cb;
+        }
+
+        .ref-check-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+        .ref-check-item input { margin-top: 4px; cursor: pointer; }
+
+        .exclusion-category-box {
+            margin-top: 15px;
+            border: 1px solid #ddd;
+            background: #fff;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .category-header {
+            background: #eee;
+            padding: 5px 10px;
+            font-weight: bold;
+            font-size: 0.8em;
+            border-bottom: 1px solid #ddd;
+        }
+        .kw-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 5px;
+            padding: 10px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        .kw-item {
+            font-size: 0.75em;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .distribute-box {
+            background: #fff;
+            border: 1px solid #ccc;
+            padding: 8px;
+            font-size: 0.8em;
+            min-height: 35px;
+            margin-bottom: 8px;
+            border-radius: 4px;
+            word-wrap: break-word;
+        }
+
+        /* PRISMA FIGURE STYLES - SCALED DOWN TO 80% & ALIGNED USING GRID */
+        .prisma-grid {
+            display: grid;
+            grid-template-columns: 50px 20px 320px 100px 280px;
+            row-gap: 0;
+            padding: 20px 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .phase-box {
+            grid-column: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            writing-mode: vertical-rl;
+            transform: rotate(180deg);
+            font-weight: bold;
+            font-size: 15px;
+            color: white;
+            border-radius: 4px;
+            margin: 4px 0;
+            letter-spacing: 1px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .phase-ident { background-color: var(--primary); }
+        .phase-screen { background-color: var(--accent); }
+        .phase-elig { background-color: var(--warning); }
+        .phase-incl { background-color: var(--success); }
+
+        .main-box {
+            grid-column: 3;
+            width: 320px;
+            padding: 16px;
+            border: 3px solid var(--accent);
+            text-align: center;
+            background-color: #ebf5fb;
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 19px;
+            display: flex;
+            flex-direction: column; /* Modified to allow proper internal stacking */
+            align-items: center;
+            justify-content: center;
+            min-height: 64px;
+            box-sizing: border-box;
+            border-radius: 4px;
+            z-index: 2;
+        }
+        .main-box.final-box {
+            background-color: #d4efdf;
+            border-color: #27ae60;
+            color: #1e8449;
+        }
+
+        .ex-box {
+            grid-column: 5;
+            width: 280px;
+            padding: 16px;
+            border: 3px solid #c0392b;
+            text-align: center;
+            background-color: white;
+            color: #c0392b;
+            font-weight: bold;
+            font-size: 16px;
+            display: flex;
+            flex-direction: column; /* Modified to allow proper internal stacking */
+            align-items: center;
+            justify-content: center;
+            min-height: 64px;
+            box-sizing: border-box;
+            border-radius: 4px;
+            align-self: center;
+            z-index: 2;
+        }
+
+        .v-arrow {
+            grid-column: 3;
+            width: 100%;
+            height: 100%;
+            min-height: 70px;
+            position: relative;
+        }
+        .v-arrow::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: 4px;
+            height: calc(100% - 12px);
+            background-color: var(--accent);
+            transform: translateX(-50%);
+            z-index: 2;
+        }
+        .v-arrow::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            border-left: 10px solid transparent;
+            border-right: 10px solid transparent;
+            border-top: 12px solid var(--accent);
+            transform: translateX(-50%);
+            z-index: 2;
+        }
+
+        .v-arrow.branch .h-line {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 50%;
+            height: 4px;
+            background-color: #c0392b;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+        .h-arrow {
+            grid-column: 4;
+            width: 100%;
+            height: 100%;
+            position: relative;
+        }
+        .h-arrow::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: calc(100% - 12px);
+            height: 4px;
+            background-color: #c0392b;
+            transform: translateY(-50%);
+        }
+        .h-arrow::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            right: 0;
+            border-top: 10px solid transparent;
+            border-bottom: 10px solid transparent;
+            border-left: 12px solid #c0392b;
+            transform: translateY(-50%);
+        }
+
+        /* Context Menu Styles */
+        .context-menu {
+            position: absolute;
+            background: white;
+            border: 1px solid #ccc;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            border-radius: 4px;
+            max-width: 400px;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 10000;
+            display: none;
+            font-size: 13px;
+        }
+        .context-menu-header {
+            background: #f1f1f1;
+            padding: 8px 12px;
+            font-weight: bold;
+            border-bottom: 1px solid #ccc;
+            position: sticky;
+            top: 0;
+        }
+        .context-menu-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #f1f1f1;
+        }
+        .context-menu-item:hover {
+            background: var(--accent);
+            color: white;
+        }
+        .context-search {
+            width: 100%;
+            padding: 5px;
+            box-sizing: border-box;
+            border: none;
+            border-bottom: 1px solid #ccc;
+            outline: none;
+        }
+    </style>
+</head>
+<body>
+
+<!-- MASTER WORKSPACE CONTROL -->
+<div style="background: var(--primary); color: white; padding: 10px 20px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1a252f;">
+    <strong style="font-size: 1.2em;">Master Workspace Control</strong>
+    <div>
+        <button class="btn btn-success" onclick="saveWorkspace()" style="margin: 0 10px 0 0;">Save Workspace</button>
+        <button class="btn btn-warning" onclick="document.getElementById('loadWorkspaceInput').click()" style="margin: 0;">Upload Workspace</button>
+        <input type="file" id="loadWorkspaceInput" style="display: none;" onchange="loadWorkspace(event)">
+    </div>
+</div>
+
+<div class="tabs">
+    <button class="tab-link active" onclick="openTab(event, 'assistant')">1. Assistant</button>
+    <button class="tab-link" onclick="openTab(event, 'intro')">2. Introduction</button>
+    <button class="tab-link" onclick="openTab(event, 'methods')">3. Materials & Methods</button>
+    <button class="tab-link" onclick="openTab(event, 'results')">4. Results</button>
+    <button class="tab-link" onclick="openTab(event, 'discussion')">5. Discussion</button>
+    <button class="tab-link" onclick="openTab(event, 'conclusion')">6. Conclusion</button>
+    <button class="tab-link" onclick="openTab(event, 'workflow')">7. Workflow</button>
+    <button class="tab-link" onclick="openTab(event, 'summary')">8. Summary Table</button>
+    <button class="tab-link" onclick="openTab(event, 'paperdraft')">9. Paper Draft</button>
+    <button class="tab-link" onclick="openTab(event, 'abstract')">10. Abstract</button>
+    <button class="tab-link" onclick="openTab(event, 'finaldraft')">11. Final Draft</button>
+    <button class="tab-link" onclick="openTab(event, 'coverletter')">12. Cover Letter</button>
+    <button class="tab-link" onclick="openTab(event, 'figure')">13. Figure</button>
+    <button class="tab-link" onclick="openTab(event, 'references')">14. References</button>
+</div>
+
+<div class="container">
+
+    <!-- GLOBAL TITLE INPUT -->
+    <div class="section-box" style="background: #eef2f7;">
+        <label><strong>Review Title (from Assistant):</strong></label>
+        <input type="text" id="globalTitle" oninput="syncAll()" value="Environmental Sustainability in Smart Cities">
+    </div>
+
+    <!-- TAB 1: Assistant -->
+    <div id="assistant" class="tab-content active">
+        <h2>Systematic Review Assistant</h2>
+
+        <div class="section-box">
+            <h3>Step 1: Database Search Logic</h3>
+            <button class="btn btn-primary" onclick="genSearchPrompt()">Generate search string</button>
+            <div id="searchPromptBox" class="ai-prompt-box" style="display:none;"></div>
+            <button id="copyPromptBtn" class="btn btn-success" style="display:none; margin-top:10px;" onclick="copyText('searchPromptBox')">Copy Prompt for Gemini</button>
+        </div>
+
+        <div id="searchResultArea" class="section-box" style="display:none; background: #fffde7; border: 1px solid #f1c40f;">
+            <h3>Database Specific Search Websites</h3>
+            <p><small>Click on the all weblinks below, paste the gemini generated prompt to the respective websites and download the .csv file</small></p>
+            <div class="theme-grid">
+                <div class="theme-box" style="text-align: center; padding: 20px;">
+                    <strong><a href="https://www.scopus.com/search/form.uri?display=advanced" target="_blank" style="text-decoration:none; color:var(--accent); font-size: 1.1em;">Scopus Search Website</a></strong>
+                </div>
+                <div class="theme-box" style="text-align: center; padding: 20px;">
+                    <strong><a href="https://pubmed.ncbi.nlm.nih.gov/advanced/" target="_blank" style="text-decoration:none; color:var(--accent); font-size: 1.1em;">NCBI/PubMed Search Website</a></strong>
+                </div>
+                <div class="theme-box" style="text-align: center; padding: 20px;">
+                    <strong><a href="https://www.webofscience.com/wos/woscc/advanced-search" target="_blank" style="text-decoration:none; color:var(--accent); font-size: 1.1em;">WoS Search Website</a></strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-box">
+            <h3>Step 3: Upload Search Results (CSV)</h3>
+            <p><small>Format: Authors, Title, Year, Abstract, Document Type, Language of Original Document, etc.</small></p>
+            <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+                <div>WOS: <input type="file" id="wosFile" onchange="loadCSV('wos')"> <span id="wosCount" class="badge">0</span></div>
+                <div>Scopus: <input type="file" id="scopusFile" onchange="loadCSV('scopus')"> <span id="scopusCount" class="badge">0</span></div>
+                <div>NCBI: <input type="file" id="ncbiFile" onchange="loadCSV('ncbi')"> <span id="ncbiCount" class="badge">0</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 2: Introduction -->
+    <div id="intro" class="tab-content">
+        <h2>Introduction Prompt</h2>
+        <div class="ai-prompt-box" id="introPromptText"></div>
+        <button class="btn btn-primary" onclick="copyText('introPromptText')">Copy Intro Command</button>
+
+        <div class="section-box" style="margin-top: 20px;">
+            <h3>Introduction Results</h3>
+            <p><small>Paste the final introduction results generated by Gemini based on the prompt above.</small></p>
+            <textarea id="finalIntroEdit" style="height: 250px;" placeholder="Paste the synthesized Introduction content from Gemini here..."></textarea>
+        </div>
+    </div>
+
+    <!-- TAB 3: Methods -->
+    <div id="methods" class="tab-content">
+        <style>
+            .table-paste-area-tab3 {
+                height: 400px;
+                width: 100%;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                box-sizing: border-box;
+                font-size: 15px;
+                background: #fff;
+                overflow: auto;
+                padding: 12px;
+            }
+            .table-paste-area-tab3:empty:before {
+                content: attr(data-placeholder);
+                color: #888;
+            }
+            .table-paste-area-tab3 table {
+                width: 100% !important;
+                max-width: 100%;
+                border-collapse: collapse !important;
+            }
+            .table-paste-area-tab3 table, .table-paste-area-tab3 th, .table-paste-area-tab3 td {
+                border: 1px solid #000 !important;
+            }
+            .table-paste-area-tab3 th, .table-paste-area-tab3 td {
+                padding: 8px !important;
+                word-wrap: break-word;
+            }
+        </style>
+
+        <h2>Materials & Methods</h2>
+        <div class="section-box">
+            <h3>1. Identification</h3>
+            <button class="btn btn-success" onclick="genIdPrompt()">Generate Identification Prompt</button>
+            <div id="idPromptBox" class="ai-prompt-box" style="display:none;"></div>
+        </div>
+        <div class="section-box">
+            <h3>2. Screening & Inclusion/Exclusion Criteria</h3>
+            <p><small>Filter by inclusion (must contain) or exclusion (must not contain) criteria.</small></p>
+
+            <div class="theme-grid">
+                <div class="theme-box">
+                    <strong>Timeline & Language:</strong><br><br>
+                    <label>Year Range: <input type="number" id="startYear" value="2010" style="width:100px"> to <input type="number" id="endYear" value="2024" style="width:100px"></label><br><br>
+                    <input type="checkbox" id="incEnglish" checked> English Only
+                    <input type="text" id="excLanguage" style="margin-top:10px;" placeholder="Exclude Languages (e.g. French, German)">
+                </div>
+                <div class="theme-box">
+                    <strong>Document Type & Title Exclusion:</strong><br>
+                    <input type="checkbox" id="exBooks" checked> Books/Chapters<br>
+                    <input type="checkbox" id="exConf" checked> Conference Papers<br>
+                    <input type="checkbox" id="exReview" checked> Review Articles<br>
+                    <input type="checkbox" id="exEditorial"> Editorial/Letters
+
+                    <div style="margin-top:10px; padding-top:10px; border-top: 1px solid #eee;">
+                        <strong>Exclude Title Keywords (Max 5):</strong><br>
+                        <input type="text" id="exKw1" placeholder="Keyword 1" style="margin-bottom: 2px; padding: 4px; height: 30px;">
+                        <input type="text" id="exKw2" placeholder="Keyword 2" style="margin-bottom: 2px; padding: 4px; height: 30px;">
+                        <input type="text" id="exKw3" placeholder="Keyword 3" style="margin-bottom: 2px; padding: 4px; height: 30px;">
+                        <input type="text" id="exKw4" placeholder="Keyword 4" style="margin-bottom: 2px; padding: 4px; height: 30px;">
+                        <input type="text" id="exKw5" placeholder="Keyword 5" style="margin-bottom: 2px; padding: 4px; height: 30px;">
+                    </div>
+                </div>
+                <div class="theme-box">
+                    <strong>Advanced Inclusions:</strong><br>
+                    <input type="checkbox" id="incRCT"> RCT Only<br><br>
+                    <input type="text" id="incCountries" placeholder="Manual Country Inclusion">
+                    <input type="text" id="incKeywords" style="margin-top:5px;" placeholder="Manual Keyword Inclusion">
+                </div>
+                <div class="theme-box">
+                    <strong>Smart Scan Filters (Exclusion):</strong><br>
+                    <button class="btn btn-warning" onclick="generateSmartExclusionLists()" style="font-size: 11px; margin-top:5px; width: 100%;">Scan Titles for Geography, Design & Keywords</button>
+
+                    <div id="exclusionContainer" style="display:none;">
+                        <div class="exclusion-category-box">
+                            <div class="category-header">Exclude by Study Design</div>
+                            <div id="designExGrid" class="kw-grid"></div>
+                        </div>
+                        <div class="exclusion-category-box">
+                            <div class="category-header">Exclude by Geography/Country</div>
+                            <div id="geoExGrid" class="kw-grid"></div>
+                        </div>
+                        <div class="exclusion-category-box">
+                            <div class="category-header">Exclude by Title Keywords</div>
+                            <div id="kwExGrid" class="kw-grid"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-success" onclick="runScreening()" style="margin-top:15px;">Step A: Run Individual Database Filters</button>
+
+            <div id="screeningStats" class="stats-grid" style="display:none;">
+                <div>Filtered WOS: <span id="resWos">0</span></div>
+                <div>Filtered Scopus: <span id="resScopus">0</span></div>
+                <div>Filtered NCBI: <span id="resNcbi">0</span></div>
+            </div>
+        </div>
+
+        <div id="deduplicationSection" class="section-box" style="display:none; border: 2px solid var(--accent);">
+            <h3>3. Combined & Deduplicated Results</h3>
+            <p><small>This step merges the filtered lists from all three sources and removes identical titles.</small></p>
+            <button class="btn btn-primary" onclick="combineAndDeduplicate()">Step B: Combine & Deduplicate References</button>
+
+            <div class="stats-grid" style="margin-top:10px; background: #d5f5e3;">
+                <div style="font-weight:bold;">Final Unique Studies: <span id="resTotal">0</span></div>
+                <div>Duplicates Removed: <span id="dupCount">0</span></div>
+            </div>
+
+            <div id="exclusionReasons" class="exclusion-list" style="display:none;">
+                <strong>Exclusion List Summary (Individual & Merged):</strong>
+                <ul id="exclusionListUl"></ul>
+            </div>
+        </div>
+
+        <!-- Filtered References List with Checklist -->
+        <div id="filteredRefsSection" class="section-box" style="display:none;">
+            <h3>4. Reference Pool (Tick to Include in Manual Analysis)</h3>
+            <p><small>Uncheck studies to exclude them from the manual selection phase.</small></p>
+            <div id="filteredRefsList" style="background: white; border: 1px solid #ddd; border-radius: 4px; max-height: 400px; overflow-y: auto;"></div>
+            <button class="btn btn-primary" onclick="copyFilteredText()" style="margin-top:10px;">Copy Included Reference List</button>
+        </div>
+
+        <!-- Manual Selection Section -->
+        <div id="manualSelectionSection" class="section-box" style="display:none;">
+            <h3>5. Manual Selection</h3>
+            <p><small>Generate a prompt to evaluate the active references above, then paste the resulting table below.</small></p>
+            <button class="btn btn-primary" onclick="genManualSelectionPrompt()">Generate Manual Selection Command</button>
+            <div id="manualOutputSection" style="display:none; margin-top: 10px;">
+                <div class="ai-prompt-box" id="manualPromptBox"></div>
+                <button class="btn btn-primary" onclick="copyText('manualPromptBox')">Copy Command</button>
+                <br><br>
+                <div contenteditable="true" class="table-paste-area-tab3" id="manualTablePaste" data-placeholder="Paste Gemini result table here..."></div>
+                <button class="btn btn-success" style="margin-top:10px;" onclick="parseManualTable()">Extract Study Designs & Generate Final Pool</button>
+            </div>
+        </div>
+
+        <!-- Final Reference Pool Section -->
+        <div id="finalRefsSection" class="section-box" style="display:none; border: 2px solid var(--success);">
+            <h3>6. The Final Reference Pool (Tick to include in 4.Results)</h3>
+            <p><small>Final selection of references incorporating the updated study designs from Manual Selection.</small></p>
+
+            <div class="stats-grid" style="margin-bottom:10px; background: #e8f8f5;">
+                <div style="font-weight:bold; color: #27ae60;">Included for Results: <span id="finalManualIncluded">0</span></div>
+                <div style="font-weight:bold; color: #c0392b;">Excluded Manually: <span id="finalManualExcluded">0</span></div>
+            </div>
+
+            <div id="finalRefsList" style="background: white; border: 1px solid #ddd; border-radius: 4px; max-height: 400px; overflow-y: auto;"></div>
+            <button class="btn btn-primary" onclick="copyFinalFilteredText()" style="margin-top:10px;">Copy Final Included Reference List</button>
+        </div>
+
+        <div class="section-box">
+            <h3>7. Method Elaboration Prompt Generators</h3>
+            <div class="theme-grid">
+                <div class="theme-box">
+                    <button class="btn btn-primary" onclick="genIdentPromptDetailed()">Generate Identification Prompt</button>
+                    <div id="identPromptDetailedBox" class="ai-prompt-box" style="display:none; max-height: 200px;"></div>
+                </div>
+                <div class="theme-box">
+                    <button class="btn btn-primary" onclick="genScreenPromptDetailed()">Generate Screening Prompt</button>
+                    <div id="screenPromptDetailedBox" class="ai-prompt-box" style="display:none; max-height: 200px;"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-box">
+            <h3>8. Method Results Paste</h3>
+            <div class="theme-grid">
+                <div class="theme-box">
+                    <strong>Identification Result:</strong>
+                    <textarea id="pasteMethodsResult1" class="result-input-area" placeholder="Paste Gemini result for Identification Methods here..."></textarea>
+                </div>
+                <div class="theme-box">
+                    <strong>Screening Result:</strong>
+                    <textarea id="pasteMethodsResult2" class="result-input-area" placeholder="Paste Gemini result for Screening Methods here..."></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 4: Results -->
+    <div id="results" class="tab-content">
+        <h2>Results: Thematic Analysis</h2>
+
+        <div class="section-box">
+            <h3>1. Prompt Theme's Generator</h3>
+            <p><small>Generate themes based on screened articles.</small></p>
+            <button class="btn btn-primary" onclick="generateThemes()">Generate Prompt</button>
+            <div id="themeSuggestionPromptBox" class="ai-prompt-box" style="display:none;"></div>
+        </div>
+
+        <div class="section-box">
+            <h3>2. Elaborate themes prompt</h3>
+            <p><small>Paste the output from the AI below and click "Generate Theme's elaboration prompt" to allocate theme data.</small></p>
+            <textarea id="geminiResultsInput" style="height: 150px; border: 2px solid var(--success);" placeholder="Paste theme list here..."></textarea>
+            <button class="btn btn-success" id="btnDistributeThemes" style="margin-top: 10px;" onclick="parseAndDistributeThemes()">Generate Theme's elaboration prompt</button>
+
+            <div id="geminiResultsSection" style="display:none; margin-top: 20px; border-top: 2px solid var(--accent); padding-top: 15px;">
+                <div class="theme-grid">
+                    <div class="theme-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h4 style="margin:0;">Theme 1</h4>
+                            <input type="checkbox" id="tickTheme1" checked>
+                        </div>
+                        <small><strong>Theme 1 (Name):</strong></small>
+                        <div id="dispName1" class="distribute-box"></div>
+                        <small><strong>Theme 1 (Focus of analysis):</strong></small>
+                        <div id="dispFocus1" class="distribute-box" style="min-height: 80px; font-weight: bold; color: var(--primary);"></div>
+                        <small><strong>Theme 1 (Article List):</strong></small>
+                        <div id="dispRefs1" class="distribute-box"></div>
+                    </div>
+                    <div class="theme-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h4 style="margin:0;">Theme 2</h4>
+                            <input type="checkbox" id="tickTheme2" checked>
+                        </div>
+                        <small><strong>Theme 2 (Name):</strong></small>
+                        <div id="dispName2" class="distribute-box"></div>
+                        <small><strong>Theme 2 (Focus of analysis):</strong></small>
+                        <div id="dispFocus2" class="distribute-box" style="min-height: 80px; font-weight: bold; color: var(--primary);"></div>
+                        <small><strong>Theme 2 (Article List):</strong></small>
+                        <div id="dispRefs2" class="distribute-box"></div>
+                    </div>
+                    <div class="theme-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h4 style="margin:0;">Theme 3</h4>
+                            <input type="checkbox" id="tickTheme3" checked>
+                        </div>
+                        <small><strong>Theme 3 (Name):</strong></small>
+                        <div id="dispName3" class="distribute-box"></div>
+                        <small><strong>Theme 3 (Focus of analysis):</strong></small>
+                        <div id="dispFocus3" class="distribute-box" style="min-height: 80px; font-weight: bold; color: var(--primary);"></div>
+                        <small><strong>Theme 3 (Article List):</strong></small>
+                        <div id="dispRefs3" class="distribute-box"></div>
+                    </div>
+                    <div class="theme-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h4 style="margin:0;">Theme 4</h4>
+                            <input type="checkbox" id="tickTheme4" checked>
+                        </div>
+                        <small><strong>Theme 4 (Name):</strong></small>
+                        <div id="dispName4" class="distribute-box"></div>
+                        <small><strong>Theme 4 (Focus of analysis):</strong></small>
+                        <div id="dispFocus4" class="distribute-box" style="min-height: 80px; font-weight: bold; color: var(--primary);"></div>
+                        <small><strong>Theme 4 (Article List):</strong></small>
+                        <div id="dispRefs4" class="distribute-box"></div>
+                    </div>
+                    <div class="theme-box">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h4 style="margin:0;">Theme 5</h4>
+                            <input type="checkbox" id="tickTheme5" checked>
+                        </div>
+                        <small><strong>Theme 5 (Name):</strong></small>
+                        <div id="dispName5" class="distribute-box"></div>
+                        <small><strong>Theme 5 (Focus of analysis):</strong></small>
+                        <div id="dispFocus5" class="distribute-box" style="min-height: 80px; font-weight: bold; color: var(--primary);"></div>
+                        <small><strong>Theme 5 (Article List):</strong></small>
+                        <div id="dispRefs5" class="distribute-box"></div>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn btn-warning" style="padding: 10px 25px;" onclick="generateThemeElaborationPrompts()">Theme Elaboration Prompt</button>
+                </div>
+
+                <div id="elaborationPromptsSection" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+
+        <div id="themeResultsPasteSection" class="section-box" style="display:none;">
+            <h3>3. Generated Themes</h3>
+            <p><small>Submit the prompts generated above to Gemini one at a time. Paste the resulting theme elaboration for each theme below.</small></p>
+            <div class="theme-grid">
+                <div class="theme-box">
+                    <strong>Theme 1 Results:</strong>
+                    <textarea id="themeResultPaste1" class="result-input-area" placeholder="Paste Gemini result for Theme 1 here..."></textarea>
+                </div>
+                <div class="theme-box">
+                    <strong>Theme 2 Results:</strong>
+                    <textarea id="themeResultPaste2" class="result-input-area" placeholder="Paste Gemini result for Theme 2 here..."></textarea>
+                </div>
+                <div class="theme-box">
+                    <strong>Theme 3 Results:</strong>
+                    <textarea id="themeResultPaste3" class="result-input-area" placeholder="Paste Gemini result for Theme 3 here..."></textarea>
+                </div>
+                <div class="theme-box">
+                    <strong>Theme 4 Results:</strong>
+                    <textarea id="themeResultPaste4" class="result-input-area" placeholder="Paste Gemini result for Theme 4 here..."></textarea>
+                </div>
+                <div class="theme-box">
+                    <strong>Theme 5 Results:</strong>
+                    <textarea id="themeResultPaste5" class="result-input-area" placeholder="Paste Gemini result for Theme 5 here..."></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 5: Discussion -->
+    <div id="discussion" class="tab-content">
+        <h2>Discussion Section</h2>
+        <button class="btn btn-primary" onclick="genMasterDiscussion()">Generate Master Discussion Command</button>
+        <div id="discussionPromptsContainer" class="theme-grid" style="display:none; margin-bottom:20px;">
+            <div class="theme-box">
+                <strong>Discussion Prompt (Theme 1):</strong>
+                <div id="discPrompt1" class="ai-prompt-box"></div>
+                <button class="btn btn-primary" style="font-size:11px;" onclick="copyText('discPrompt1')">Copy Prompt 1</button>
+            </div>
+            <div class="theme-box">
+                <strong>Discussion Prompt (Theme 2):</strong>
+                <div id="discPrompt2" class="ai-prompt-box"></div>
+                <button class="btn btn-primary" style="font-size:11px;" onclick="copyText('discPrompt2')">Copy Prompt 2</button>
+            </div>
+            <div class="theme-box">
+                <strong>Discussion Prompt (Theme 3):</strong>
+                <div id="discPrompt3" class="ai-prompt-box"></div>
+                <button class="btn btn-primary" style="font-size:11px;" onclick="copyText('discPrompt3')">Copy Prompt 3</button>
+            </div>
+            <div class="theme-box">
+                <strong>Discussion Prompt (Theme 4):</strong>
+                <div id="discPrompt4" class="ai-prompt-box"></div>
+                <button class="btn btn-primary" style="font-size:11px;" onclick="copyText('discPrompt4')">Copy Prompt 4</button>
+            </div>
+            <div class="theme-box">
+                <strong>Discussion Prompt (Theme 5):</strong>
+                <div id="discPrompt5" class="ai-prompt-box"></div>
+                <button class="btn btn-primary" style="font-size:11px;" onclick="copyText('discPrompt5')">Copy Prompt 5</button>
+            </div>
+        </div>
+
+        <div class="section-box">
+            <h3>Discussion Results</h3>
+            <p><small>Paste the final discussion results generated by Gemini based on the prompts above.</small></p>
+            <div class="theme-grid">
+                <div class="theme-box">
+                    <strong>Discussion for Theme 1:</strong>
+                    <textarea id="finalDiscussionEdit1" class="result-input-area" placeholder="Paste synthesized Discussion for Theme 1 here..."></textarea>
+                </div>
+                <div class="theme-box">
+                    <strong>Discussion for Theme 2:</strong>
+                    <textarea id="finalDiscussionEdit2" class="result-input-area" placeholder="Paste synthesized Discussion for Theme 2 here..."></textarea>
+                </div>
+                <div class="theme-box">
+                    <strong>Discussion for Theme 3:</strong>
+                    <textarea id="finalDiscussionEdit3" class="result-input-area" placeholder="Paste synthesized Discussion for Theme 3 here..."></textarea>
+                </div>
+                <div class="theme-box">
+                    <strong>Discussion for Theme 4:</strong>
+                    <textarea id="finalDiscussionEdit4" class="result-input-area" placeholder="Paste synthesized Discussion for Theme 4 here..."></textarea>
+                </div>
+                <div class="theme-box">
+                    <strong>Discussion for Theme 5:</strong>
+                    <textarea id="finalDiscussionEdit5" class="result-input-area" placeholder="Paste synthesized Discussion for Theme 5 here..."></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TAB 6: Conclusion -->
+    <div id="conclusion" class="tab-content">
+        <h2>Conclusion Section</h2>
+        <button class="btn btn-primary" onclick="genConclusionPrompt()">Generate Conclusion Command</button>
+        <div class="ai-prompt-box" id="conclusionPromptBox" style="display:none;"></div>
+        <textarea id="finalConclusionEdit" style="height: 150px;" placeholder="Paste Gemini result here..."></textarea>
+    </div>
+
+    <!-- TAB 7: Workflow -->
+    <div id="workflow" class="tab-content">
+        <h2>SLR Workflow (PRISMA Basis)</h2>
+        <div style="text-align: center;"><img src="https://www.researchgate.net/publication/366085790/figure/fig1/AS:11431281238387598@1713908072039/The-workflow-of-systematic-literature-review-SLR_W640.jpg" class="workflow-img"></div>
+        <div class="section-box" style="margin-top:20px;">
+            <div class="flow-step"><strong>Identification:</strong> <span id="flowIdentified">0</span> records</div>
+            <div class="flow-arrow">⬇</div>
+            <div class="flow-step"><strong>Screening:</strong> <span id="flowDuplicates">0</span> duplicates removed</div>
+            <div class="flow-arrow">⬇</div>
+            <div class="flow-step"><strong>Included:</strong> <span id="flowFinal">0</span> studies</div>
+        </div>
+    </div>
+
+    <!-- TAB 8: Summary Table -->
+    <div id="summary" class="tab-content">
+        <style>
+            .table-paste-area {
+                height: 400px;
+                width: 100%;
+                border: 1px solid #ccc;
+                border-radius: 4px;
+                box-sizing: border-box;
+                font-size: 15px;
+                background: #fff;
+                overflow: auto;
+                padding: 12px;
+            }
+            .table-paste-area:empty:before {
+                content: attr(data-placeholder);
+                color: #888;
+            }
+            .table-paste-area table {
+                width: 100% !important;
+                max-width: 100%;
+                border-collapse: collapse !important;
+            }
+            .table-paste-area table, .table-paste-area th, .table-paste-area td {
+                border: 1px solid #000 !important;
+            }
+            .table-paste-area th, .table-paste-area td {
+                padding: 8px !important;
+                word-wrap: break-word;
+            }
+        </style>
+        <h2>Summary Table Generator</h2>
+        <button class="btn btn-primary" onclick="genSummaryTablePrompt()">Generate Summary Table Command</button>
+        <div id="summaryOutputSection" style="display:none;">
+            <div class="ai-prompt-box" id="summaryPromptBox"></div>
+            <button class="btn btn-primary" onclick="copyText('summaryPromptBox')">Copy Command</button>
+            <br><br>
+            <div contenteditable="true" class="table-paste-area" data-placeholder="Paste Gemini result table here..."></div>
+        </div>
+    </div>
+
+    <!-- TAB 9: Paper Draft -->
+    <div id="paperdraft" class="tab-content">
+        <h2>Full Paper Draft</h2>
+        <p><small>Right-click in any text area below to insert citations from your updated reference list.</small></p>
+        <button class="btn btn-success" onclick="syncPaperDraft()" style="margin-bottom: 20px;">Sync All Sections to Draft</button>
+        <div class="section-box">
+            <h3>1. Introduction Results</h3>
+            <textarea id="draftIntro" style="height: 200px;" placeholder="Introduction content will appear here..."></textarea>
+        </div>
+        <div class="section-box">
+            <h3>2. Materials & Methods (Identification & Screening)</h3>
+            <textarea id="draftMethods" style="height: 250px;" placeholder="Methods content will appear here..."></textarea>
+        </div>
+        <div class="section-box">
+            <h3>3. Thematic Results</h3>
+            <textarea id="draftResults" style="height: 300px;" placeholder="Results content will appear here..."></textarea>
+        </div>
+        <div class="section-box">
+            <h3>4. Discussion Results</h3>
+            <textarea id="draftDiscussion" style="height: 300px;" placeholder="Discussion content will appear here..."></textarea>
+        </div>
+        <div class="section-box">
+            <h3>5. Conclusion Results</h3>
+            <textarea id="draftConclusion" style="height: 150px;" placeholder="Conclusion content will appear here..."></textarea>
+        </div>
+        <div class="section-box">
+            <h3>6. References</h3>
+            <textarea id="draftReferences" style="height: 300px;" placeholder="Cited references will appear here..."></textarea>
+        </div>
+    </div>
+
+    <!-- TAB 10: Abstract -->
+    <div id="abstract" class="tab-content">
+        <h2>Abstract Generator</h2>
+
+        <!-- NEW AUTHORS & AFFILIATIONS SECTION -->
+        <div class="section-box">
+            <h3>Authors & Affiliations</h3>
+            <p><small>Build your authors and affiliations section, select the corresponding author, and generate the draft.</small></p>
+            
+            <div id="authorsList">
+                <div class="author-row" style="display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap;">
+                    <input type="text" class="author-name" placeholder="Author Name (e.g., Author A)" style="flex: 1; min-width: 150px;">
+                    <input type="text" class="author-affil" placeholder="Affiliations (e.g., 1, 2)" style="width: 150px;">
+                    <label style="white-space: nowrap;"><input type="checkbox" class="author-corr" onchange="this.parentElement.nextElementSibling.style.display = this.checked ? 'block' : 'none'"> Corresponding</label>
+                    <input type="email" class="author-email" placeholder="Email" style="display:none; flex: 1; min-width: 150px;">
+                </div>
+            </div>
+            <button class="btn btn-warning" onclick="addAuthorRow()" style="font-size: 11px;">+ Add Author</button>
+
+            <div id="affiliationsList" style="margin-top: 15px;">
+                <div class="affil-row" style="display: flex; gap: 10px; align-items: center; margin-bottom: 10px;">
+                    <input type="number" class="affil-num" placeholder="No." value="1" style="width: 70px;">
+                    <input type="text" class="affil-desc" placeholder="Department, University, City, Country" style="flex: 1;">
+                </div>
+            </div>
+            <button class="btn btn-warning" onclick="addAffilRow()" style="font-size: 11px;">+ Add Affiliation</button>
+
+            <div style="margin-top: 15px; border-top: 1px solid #ddd; padding-top: 15px;">
+                <button class="btn btn-primary" onclick="generateAuthorsAffiliations()">Generate</button>
+                <textarea id="authorsDraftOutput" style="height: 150px; margin-top: 10px;" placeholder="Generated Authors & Affiliations draft will appear here..."></textarea>
+            </div>
+        </div>
+
+        <div class="section-box">
+            <h3>Abstract Content Generator</h3>
+            <button class="btn btn-primary" onclick="genAbstractPromptDetailed()">Generate Detailed Abstract Prompt</button>
+            <div class="ai-prompt-box" id="abstractPromptBoxDetailed" style="display:none;"></div>
+            <button class="btn btn-success" id="copyAbsPromptBtn" style="display:none;" onclick="copyText('abstractPromptBoxDetailed')">Copy Detailed Prompt</button>
+        </div>
+        <div class="section-box">
+            <h3>Paste Generated Abstract</h3>
+            <textarea id="finalAbstractPaste" style="height: 200px;" placeholder="Paste the Gemini generated abstract here..."></textarea>
+        </div>
+    </div>
+
+    <!-- TAB 11: Final Draft -->
+    <div id="finaldraft" class="tab-content">
+        <h2>Final Manuscript</h2>
+        <div class="section-box">
+            <button class="btn btn-primary" onclick="compileFinalManuscript()">Compile Final Version</button>
+            <button class="btn btn-success" onclick="downloadFinalDraft()">Download as Word (.doc)</button>
+        </div>
+        <div class="section-box" id="finalManuscriptArea" style="background: white; border: 1px solid #ddd; padding: 40px; min-height: 500px; white-space: pre-wrap; font-family: 'Times New Roman', Times, serif;">[Manuscript content will appear here after clicking compile...]
+        </div>
+    </div>
+
+    <!-- TAB 12: Cover Letter -->
+    <div id="coverletter" class="tab-content">
+        <h2>Cover Letter Generator</h2>
+        <div class="section-box">
+            <input type="text" id="targetJournal" placeholder="Target Journal Name">
+            <button class="btn btn-success" onclick="genCoverLetterPrompt()">Generate Cover Letter Command</button>
+        </div>
+        <div id="coverLetterOutputSection" style="display:none;">
+            <div class="ai-prompt-box" id="coverLetterPromptBox"></div>
+            <button class="btn btn-primary" onclick="copyText('coverLetterPromptBox')">Copy Command</button>
+            <br><br>
+            <textarea id="coverLetterContent" style="height: 300px;" placeholder="Paste Gemini result here..."></textarea>
+        </div>
+    </div>
+
+    <!-- TAB 13: Figure (PRISMA) RESTRUCTURED USING CSS GRID -->
+    <div id="figure" class="tab-content">
+        <h2>PRISMA 2020 Flow Diagram</h2>
+        <p><small>Values are extracted from screening logic. Ensure Step A and Step B in Tab 3 are complete.</small></p>
+        <button class="btn btn-primary" onclick="updatePrismaFigure()" style="margin-bottom:20px;">Refresh Figure Data</button>
+
+        <div class="prisma-grid">
+            <!-- Row 1: Identification Box -->
+            <div class="phase-box phase-ident" style="grid-row: 1 / span 2;">Identification</div>
+            <div class="main-box" id="fig-ident">Identification:<br>Records identified from databases (n=0)</div>
+
+            <!-- Row 2: 1st Vertical Arrow -->
+            <div class="v-arrow"></div>
+
+            <!-- Row 3: Deduplication Box (2nd Blue Box) -->
+            <div class="phase-box phase-screen" style="grid-row: 3 / span 4;">Screening</div>
+            <div class="main-box" id="fig-dedup">Records after duplicates removed (n=0)</div>
+
+            <!-- Row 4: 2nd Vertical Arrow with exact Red branch to 1st Excluded -->
+            <div class="v-arrow branch">
+                <div class="h-line"></div>
+            </div>
+            <div class="h-arrow"></div>
+            <div class="ex-box" id="fig-dup-ex">Duplicates removed<br>(n=0)</div>
+
+            <!-- Row 5: Screening Box (3rd Blue Box) -->
+            <div class="main-box" id="fig-screen">Records screened<br>(n=0)</div>
+
+            <!-- Row 6: 3rd Vertical Arrow with exact Red branch to 2nd Excluded -->
+            <div class="v-arrow branch">
+                <div class="h-line"></div>
+            </div>
+            <div class="h-arrow"></div>
+            <div class="ex-box" id="fig-screen-ex">Records excluded by automated filters<br>(n=0)</div>
+
+            <!-- Row 7: Eligibility Box (4th Blue Box) -->
+            <div class="phase-box phase-elig" style="grid-row: 7 / span 2;">Eligibility</div>
+            <div class="main-box" id="fig-elig">Reports assessed for eligibility<br>(n=0)</div>
+
+            <!-- Row 8: 4th Vertical Arrow with exact Red branch to 3rd Excluded -->
+            <div class="v-arrow branch">
+                <div class="h-line"></div>
+            </div>
+            <div class="h-arrow"></div>
+            <div class="ex-box" id="fig-elig-ex">Reports excluded manually / not retrieved (n=0)</div>
+
+            <!-- Row 9: Final Included Box (5th Blue Box) -->
+            <div class="phase-box phase-incl" style="grid-row: 9 / span 1;">Included</div>
+            <div class="main-box final-box" id="fig-final">Included studies<br>(n=0)</div>
+        </div>
+    </div>
+
+    <!-- TAB 14: References -->
+    <div id="references" class="tab-content">
+        <h2>References List & Formatter</h2>
+        <div class="section-box">
+            <h3>Upload Additional References (.csv)</h3>
+            <p><small>Format: Authors, Title, Year, Abstract, Document Type, Source Title, etc.</small></p>
+            <input type="file" id="extraRefCsv" onchange="loadExtraReferences(event)">
+        </div>
+        <div class="section-box">
+            <h3>Reference Format Selection</h3>
+            <label style="margin-right:15px;"><input type="radio" name="refFormatRadio" value="APA" checked onchange="updateReferenceList()"> APA</label>
+            <label style="margin-right:15px;"><input type="radio" name="refFormatRadio" value="MLA" onchange="updateReferenceList()"> MLA</label>
+            <label style="margin-right:15px;"><input type="radio" name="refFormatRadio" value="IEEE" onchange="updateReferenceList()"> IEEE</label>
+            <label><input type="radio" name="refFormatRadio" value="Chicago" onchange="updateReferenceList()"> Chicago</label>
+        </div>
+        <div class="section-box">
+            <h3>All Updated References</h3>
+            <div id="refListDisplay" style="background: #fff; padding: 15px; border: 1px solid #ccc; max-height: 500px; overflow-y: auto; font-size: 14px;">
+                [References will appear here after uploading files in Tab 1 or here]
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Context Menu Element -->
+<div id="citeContextMenu" class="context-menu">
+    <div class="context-menu-header">
+        Insert Citation
+        <input type="text" id="citeSearchInput" class="context-search" placeholder="Search author or year..." onkeyup="filterContextMenu()">
+    </div>
+    <div id="citeContextMenuItems"></div>
+</div>
+
+<script>
+    let rawData = { wos:[], scopus:[], ncbi:[] };
+    let temporaryFilteredLists = { wos:[], scopus:[], ncbi:[] };
+    let filteredList =[];
+    let assignments = [[], [], [], [],[]];
+    let totalInitial = 0;
+    let globalExCounts = { year: 0, lang: 0, docType: 0, rct: 0, keyword: 0, dup: 0 };
+    let extraRefs = [];
+    let currentActiveTextarea = null;
+
+    function openTab(evt, tabName) {
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        document.querySelectorAll('.tab-link').forEach(l => l.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        evt.currentTarget.classList.add('active');
+        syncAll();
+        if(tabName === 'figure') updatePrismaFigure();
+        if(tabName === 'references') updateReferenceList();
+    }
+
+    function syncAll() {
+        const title = document.getElementById('globalTitle').value || "XXXXXXXX";
+        document.getElementById('introPromptText').innerText = `I am an academician, I am writing a high-impact article with the title “${title}“. Write a 3-paragraph introduction...`;
+    }
+
+    function loadCSV(db) {
+        const file = document.getElementById(db + 'File').files[0];
+        if(!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const lines = e.target.result.split('\n');
+            const headers = lines[0].toLowerCase().split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(h => h.replace(/"/g, '').trim());
+            rawData[db] = lines.slice(1).map(line => {
+                const values = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+                let obj = {};
+                headers.forEach((h, i) => {
+                    let val = values[i] ? values[i].replace(/"/g, '').trim() : "";
+                    obj[h] = val;
+                    if (h === 'article title' || h === 'title') obj['title'] = val;
+                    if (h === 'publication year' || h === 'year') obj['year'] = val;
+                    if (h === 'document type') obj['document type'] = val;
+                    if (h === 'source title') obj['source title'] = val;
+                    if (h === 'authors') obj['authors'] = val;
+                    if (h === 'abstract') obj['abstract'] = val;
+                    if (h === 'language') obj['language'] = val;
+                    if (h === 'doi') obj['doi'] = val;
+                    if (h === 'link' || h === 'url') obj['link'] = val;
+                    if (h === 'study design') obj['study design'] = val;
+                });
+                return obj;
+            }).filter(r => Object.keys(r).length > 2);
+            document.getElementById(db + 'Count').innerText = rawData[db].length;
+            totalInitial = rawData.wos.length + rawData.scopus.length + rawData.ncbi.length;
+            document.getElementById('flowIdentified').innerText = totalInitial;
+            updateReferenceList(); // update Tab 14
+        };
+        reader.readAsText(file);
+    }
+
+    function generateSmartExclusionLists() {
+        const geoGrid = document.getElementById('geoExGrid');
+        const designGrid = document.getElementById('designExGrid');
+        const kwGrid = document.getElementById('kwExGrid');
+        geoGrid.innerHTML = ""; designGrid.innerHTML = ""; kwGrid.innerHTML = "";
+        let geoCounts = {}, designCounts = {}, kwCounts = {};
+        const stopWords = new Set(['a', 'an', 'the', 'and', 'of', 'in', 'on', 'at', 'to', 'for', 'with', 'by', 'study', 'research', 'review', 'analysis', 'using', 'based', 'from', 'between', 'during', 'their', 'impact', 'towards', 'through']);
+        const commonCountries =["usa", "china", "india", "uk", "malaysia", "australia", "germany", "france", "brazil", "canada", "italy", "japan", "spain", "iran", "nigeria", "egypt", "africa", "asia", "europe", "america"];
+        const studyDesigns =["survey", "case study", "randomized", "rct", "experimental", "qualitative", "quantitative", "meta-analysis", "framework", "optimization", "algorithm", "longitudinal", "cross-sectional", "cohort", "interview", "review"];['wos', 'scopus', 'ncbi'].forEach(db => {
+            rawData[db].forEach(rec => {
+                const fullTitle = (rec['title'] || "").toLowerCase();
+                const words = fullTitle.replace(/[^\w\s]/g, '').split(/\s+/);
+                words.forEach(word => {
+                    if (word.length <= 3 || stopWords.has(word)) return;
+                    if (commonCountries.includes(word)) { geoCounts[word] = (geoCounts[word] || 0) + 1; }
+                    else if (studyDesigns.includes(word)) { designCounts[word] = (designCounts[word] || 0) + 1; }
+                    else { kwCounts[word] = (kwCounts[word] || 0) + 1; }
+                });
+            });
+        });
+        if (Object.keys(kwCounts).length === 0) { alert("Upload CSVs first."); return; }
+        document.getElementById('exclusionContainer').style.display = 'block';
+        const fillGrid = (grid, counts) => {
+            Object.entries(counts).sort((a,b) => b[1]-a[1]).slice(0, 30).forEach(([val, count]) => {
+                const div = document.createElement('div');
+                div.className = 'kw-item';
+                div.innerHTML = `<input type="checkbox" class="smart-exclude-check" value="${val}"> ${val} (${count})`;
+                grid.appendChild(div);
+            });
+        };
+        fillGrid(geoGrid, geoCounts); fillGrid(designGrid, designCounts); fillGrid(kwGrid, kwCounts);
+    }
+
+    function genSearchPrompt() {
+        const title = document.getElementById('globalTitle').value;
+        const prompt = `I am an academician conducting a systematic review titled: "${title}".\nProvide:\n1. 5 keywords.\n2. A separate Scopus search string (TITLE-ABS-KEY).\n3. A separate NCBI/PubMed string ([tiab]).\n4. A separate Web of Science (WoS) string.`;
+        document.getElementById('searchPromptBox').innerText = prompt;
+        document.getElementById('searchPromptBox').style.display = 'block';
+        document.getElementById('copyPromptBtn').style.display = 'inline-block';
+        document.getElementById('searchResultArea').style.display = 'block';
+    }
+
+    function runScreening() {
+        const startY = parseInt(document.getElementById('startYear').value);
+        const endY = parseInt(document.getElementById('endYear').value);
+        const incCountries = document.getElementById('incCountries').value.toLowerCase().split(',').map(s => s.trim()).filter(s => s !== "");
+        const excLangs = document.getElementById('excLanguage').value.toLowerCase().split(',').map(s => s.trim()).filter(s => s !== "");
+        const incKws = document.getElementById('incKeywords').value.toLowerCase().split(',').map(s => s.trim()).filter(s => s !== "");
+        const smartExclusions = Array.from(document.querySelectorAll('.smart-exclude-check:checked')).map(cb => cb.value);
+        const customExKws =[document.getElementById('exKw1').value.toLowerCase().trim(), document.getElementById('exKw2').value.toLowerCase().trim(), document.getElementById('exKw3').value.toLowerCase().trim(), document.getElementById('exKw4').value.toLowerCase().trim(), document.getElementById('exKw5').value.toLowerCase().trim()].filter(k => k !== "");
+        temporaryFilteredLists = { wos: [], scopus:[], ncbi:[] };
+        globalExCounts = { year: 0, lang: 0, docType: 0, rct: 0, keyword: 0, dup: 0 };['wos', 'scopus', 'ncbi'].forEach(db => {
+            rawData[db].forEach(rec => {
+                const title = (rec['title'] || "").toLowerCase().trim();
+                const abstract = (rec['abstract'] || "").toLowerCase().trim();
+                const year = parseInt(rec['year'] || 0);
+                const docType = (rec['document type'] || "").toLowerCase();
+                const lang = (rec['language of original document'] || rec['language'] || "").toLowerCase();
+                const geography = (rec['countries/territories'] || rec['affiliations'] || "").toLowerCase();
+                if (year < startY || year > endY) { globalExCounts.year++; return; }
+                if (document.getElementById('incEnglish').checked && lang !== "" && !lang.includes('english')) { globalExCounts.lang++; return; }
+                if (excLangs.length > 0 && excLangs.some(l => lang.includes(l))) { globalExCounts.lang++; return; }
+                if (document.getElementById('exBooks').checked && (docType.includes('book') || docType.includes('chapter'))) { globalExCounts.docType++; return; }
+                if (document.getElementById('exConf').checked && (docType.includes('conference') || docType.includes('proceeding'))) { globalExCounts.docType++; return; }
+                if (document.getElementById('exReview').checked && docType.includes('review')) { globalExCounts.docType++; return; }
+                if (document.getElementById('exEditorial').checked && (docType.includes('editorial') || docType.includes('letter'))) { globalExCounts.docType++; return; }
+                if (customExKws.length > 0 && customExKws.some(k => title.includes(k))) { globalExCounts.keyword++; return; }
+                if (document.getElementById('incRCT').checked) { const isRCT = title.includes('randomized') || abstract.includes('randomized') || abstract.includes('rct'); if (!isRCT) { globalExCounts.rct++; return; } }
+                if (incCountries.length > 0 && !incCountries.some(c => geography.includes(c) || title.includes(c))) { globalExCounts.keyword++; return; }
+                if (incKws.length > 0 && !incKws.some(k => title.includes(k))) { globalExCounts.keyword++; return; }
+                if (smartExclusions.length > 0 && smartExclusions.some(k => title.includes(k))) { globalExCounts.keyword++; return; }
+                temporaryFilteredLists[db].push(rec);
+            });
+        });
+        document.getElementById('resWos').innerText = temporaryFilteredLists.wos.length;
+        document.getElementById('resScopus').innerText = temporaryFilteredLists.scopus.length;
+        document.getElementById('resNcbi').innerText = temporaryFilteredLists.ncbi.length;
+        document.getElementById('screeningStats').style.display = 'grid';
+        document.getElementById('deduplicationSection').style.display = 'block';
+    }
+
+    function combineAndDeduplicate() {
+        const seen = new Set();
+        filteredList =[];
+        let internalDup = 0;['wos', 'scopus', 'ncbi'].forEach(db => {
+            temporaryFilteredLists[db].forEach(rec => {
+                const title = (rec['title'] || "").toLowerCase().trim();
+                if (title && !seen.has(title)) {
+                    seen.add(title);
+                    filteredList.push({ data: rec, active: true, finalActive: true, manualDesign: null });
+                }
+                else { internalDup++; }
+            });
+        });
+        globalExCounts.dup = internalDup;
+        document.getElementById('resTotal').innerText = filteredList.length;
+        document.getElementById('dupCount').innerText = internalDup;
+        const exUl = document.getElementById('exclusionListUl');
+        exUl.innerHTML = `<li>Excluded by Year Range: ${globalExCounts.year}</li><li>Excluded by Language: ${globalExCounts.lang}</li><li>Excluded by Document Type: ${globalExCounts.docType}</li><li>Excluded (Not RCT Study Design): ${globalExCounts.rct}</li><li>Excluded by Keyword/Geography Filter: ${globalExCounts.keyword}</li><li>Excluded as Cross-Database Duplicates: ${internalDup}</li>`;
+        document.getElementById('exclusionReasons').style.display = 'block';
+        renderReferenceLists();
+        updateFinalCounts();
+    }
+
+    function toggleManualInclusion(idx) {
+        filteredList[idx].active = !filteredList[idx].active;
+        updateFinalCounts();
+        if(document.getElementById('finalRefsSection').style.display === 'block') {
+            updateFinalSelectionCounts();
+            renderFinalReferencePool();
+        }
+    }
+
+    function toggleFinalInclusion(idx) {
+        filteredList[idx].finalActive = !filteredList[idx].finalActive;
+        updateFinalCounts();
+        updateFinalSelectionCounts();
+    }
+
+    function updateFinalCounts() {
+        const activeCount = filteredList.filter(f => f.active).length;
+        document.getElementById('resTotal').innerText = activeCount;
+
+        // Final PRISMA numbers rely on what goes into Results
+        const finalIncluded = filteredList.filter(f => f.active && f.finalActive).length;
+        document.getElementById('flowFinal').innerText = finalIncluded;
+        document.getElementById('flowDuplicates').innerText = totalInitial - activeCount;
+    }
+
+    function updateFinalSelectionCounts() {
+        const manualPoolCount = filteredList.filter(f => f.active).length;
+        const finalIncluded = filteredList.filter(f => f.active && f.finalActive).length;
+        const finalExcluded = manualPoolCount - finalIncluded;
+        document.getElementById('finalManualIncluded').innerText = finalIncluded;
+        document.getElementById('finalManualExcluded').innerText = finalExcluded;
+    }
+
+    function renderReferenceLists() {
+        const refListUi = document.getElementById('filteredRefsList');
+        refListUi.innerHTML = "";
+        filteredList.forEach((art, idx) => {
+            const d = art.data;
+            const container = document.createElement('div');
+            container.className = 'ref-check-item';
+
+            container.style.justifyContent = 'space-between';
+            container.style.alignItems = 'center';
+
+            const leftDiv = document.createElement('div');
+            leftDiv.style.display = 'flex';
+            leftDiv.style.alignItems = 'flex-start';
+            leftDiv.style.gap = '10px';
+            leftDiv.style.flex = '1';
+
+            const check = document.createElement('input');
+            check.type = "checkbox"; check.checked = art.active;
+            check.onclick = () => toggleManualInclusion(idx);
+
+            const content = document.createElement('div');
+            content.style.fontSize = "0.85em";
+            content.innerHTML = `<strong>[${idx + 1}]</strong> ${d['authors'] || 'Unknown'} (${d['year'] || 'n.d.'}). <em>${d['title'] || 'Untitled'}</em>. ${d['source title'] || ''}`;
+
+            leftDiv.appendChild(check);
+            leftDiv.appendChild(content);
+
+            const designColumn = document.createElement('div');
+            designColumn.style.fontSize = "0.8em";
+            designColumn.style.padding = "4px 8px";
+            designColumn.style.backgroundColor = "#ebf5fb";
+            designColumn.style.border = "1px solid #3498db";
+            designColumn.style.borderRadius = "4px";
+            designColumn.style.whiteSpace = "nowrap";
+            designColumn.style.marginLeft = "15px";
+
+            const studyDesign = d['study design'] || d['document type'] || 'Unknown';
+            designColumn.innerHTML = `<strong>Study Design:</strong> ${studyDesign}`;
+
+            container.appendChild(leftDiv);
+            container.appendChild(designColumn);
+
+            refListUi.appendChild(container);
+        });
+        document.getElementById('filteredRefsSection').style.display = 'block';
+        document.getElementById('manualSelectionSection').style.display = 'block';
+    }
+
+    function genManualSelectionPrompt() {
+        let dataStr = "";
+        filteredList.forEach((f, idx) => {
+            if(!f.active) return;
+            const a = f.data;
+            dataStr += `\n[ID: ${idx+1}] Author: ${a['authors'] || 'N/A'}, Year: ${a['year'] || 'N/A'}, Title: ${a['title'] || 'N/A'}, Abstract: ${a['abstract'] || 'N/A'}\n`;
+        });
+        document.getElementById('manualPromptBox').innerText = `Summary table command based on (Please also include type of study for each of the listed references):\n${dataStr}`;
+        document.getElementById('manualOutputSection').style.display = 'block';
+    }
+
+    function parseManualTable() {
+        const table = document.querySelector('#manualTablePaste table');
+        if(!table) { alert("No table detected. Please paste the table generated by Gemini first."); return; }
+
+        // Clear manual designs first
+        filteredList.forEach(f => f.manualDesign = null);
+
+        const rows = table.querySelectorAll('tr');
+        let idCol = -1, designCol = -1;
+
+        if(rows.length > 0) {
+            const headers = rows[0].querySelectorAll('th, td');
+            headers.forEach((h, i) => {
+                const txt = h.innerText.toLowerCase();
+                if(txt === 'id' || txt.includes('[id]')) idCol = i;
+                if(txt.includes('type') || txt.includes('study') || txt.includes('design')) {
+                    if (designCol === -1 || txt.includes('design')) designCol = i;
+                }
+            });
+        }
+
+        for(let i = 1; i < rows.length; i++) {
+            const cells = rows[i].querySelectorAll('td');
+            if(!cells || cells.length === 0) continue;
+
+            let rowId = -1;
+
+            // Try extracting exact [ID: X] pattern first across the whole row string
+            const rowText = rows[i].innerText;
+            const exactMatch = rowText.match(/\[ID:\s*(\d+)\]/i);
+
+            if(exactMatch) {
+                rowId = parseInt(exactMatch[1]) - 1;
+            } else if(idCol !== -1 && cells[idCol]) {
+                const m = cells[idCol].innerText.match(/\d+/);
+                if(m) rowId = parseInt(m[0]) - 1;
+            } else {
+                for(let c=0; c<cells.length; c++) {
+                    const m = cells[c].innerText.match(/(?:id[\s:]*|\[)?(\d+)(?:\])?/i);
+                    if(m) { rowId = parseInt(m[1]) - 1; break; }
+                }
+            }
+
+            let rowDesign = "Unknown";
+            if(designCol !== -1 && cells[designCol]) {
+                rowDesign = cells[designCol].innerText.trim();
+            }
+
+            if(rowId >= 0 && rowId < filteredList.length) {
+                filteredList[rowId].manualDesign = rowDesign;
+                // Automatically mark as included for final results stage if successfully processed
+                filteredList[rowId].finalActive = filteredList[rowId].active;
+            }
+        }
+
+        renderFinalReferencePool();
+        alert("Table successfully parsed! Please check the Final Reference Pool section below.");
+    }
+
+    function renderFinalReferencePool() {
+        const listUi = document.getElementById('finalRefsList');
+        listUi.innerHTML = "";
+
+        filteredList.forEach((art, idx) => {
+            if(!art.active) return; // Only show ones that passed Phase 4
+
+            const d = art.data;
+            const container = document.createElement('div');
+            container.className = 'ref-check-item';
+
+            container.style.justifyContent = 'space-between';
+            container.style.alignItems = 'center';
+
+            const leftDiv = document.createElement('div');
+            leftDiv.style.display = 'flex';
+            leftDiv.style.alignItems = 'flex-start';
+            leftDiv.style.gap = '10px';
+            leftDiv.style.flex = '1';
+
+            const check = document.createElement('input');
+            check.type = "checkbox";
+            check.checked = art.finalActive;
+            check.onclick = () => toggleFinalInclusion(idx);
+
+            const content = document.createElement('div');
+            content.style.fontSize = "0.85em";
+            content.innerHTML = `<strong>[${idx + 1}]</strong> ${d['authors'] || 'Unknown'} (${d['year'] || 'n.d.'}). <em>${d['title'] || 'Untitled'}</em>.`;
+
+            leftDiv.appendChild(check);
+            leftDiv.appendChild(content);
+
+            const designColumn = document.createElement('div');
+            designColumn.style.fontSize = "0.8em";
+            designColumn.style.padding = "4px 8px";
+            designColumn.style.backgroundColor = "#d4efdf";
+            designColumn.style.border = "1px solid #27ae60";
+            designColumn.style.borderRadius = "4px";
+            designColumn.style.whiteSpace = "nowrap";
+            designColumn.style.marginLeft = "15px";
+
+            const studyDesign = art.manualDesign || d['study design'] || d['document type'] || 'Unknown';
+            designColumn.innerHTML = `<strong>Study Design:</strong> ${studyDesign}`;
+
+            container.appendChild(leftDiv);
+            container.appendChild(designColumn);
+
+            listUi.appendChild(container);
+        });
+
+        document.getElementById('finalRefsSection').style.display = 'block';
+        updateFinalSelectionCounts();
+    }
+
+    function generateThemes() {
+        const activeRefs = filteredList.filter(f => f.active && f.finalActive);
+        if (activeRefs.length === 0) { alert("Please complete screening in Tab 3 first."); return; }
+
+        // Ensure exact ID matches Original Filtered Pool indices
+        let titlesStr = "";
+        filteredList.forEach((r, i) => {
+            if(r.active && r.finalActive) {
+                titlesStr += `${i+1}. ${r.data.title}\n`;
+            }
+        });
+
+        const prompt = `Act as an expert in writing a Systematic Literature Review (SLR). Below is the list of finalized journal article titles. Based on these titles, divide them into five distinct themes.\n\nFor each theme, use this EXACT format:\n\nTheme 1 (Name): [Theme Name Here]\nTheme 1 (Focus of analysis):[Focus Description Here]\nTheme 1 (Article List):[Include the article numbering here, e.g., 1, 4, 7]\n\n... (Repeat up until Theme 5)\n\nMANDATORY: Each article must appear in ONLY ONE theme. Every article listed below should be assigned to exactly one category without repetition.\n\n${titlesStr}`;
+        document.getElementById('themeSuggestionPromptBox').innerText = prompt;
+        document.getElementById('themeSuggestionPromptBox').style.display = 'block';
+    }
+
+    function parseAndDistributeThemes() {
+        const input = document.getElementById('geminiResultsInput').value;
+        if (!input.trim()) { alert("Please paste the generated themes first."); return; }
+        for (let i = 1; i <= 5; i++) {
+            const nameRegex = new RegExp(`Theme ${i} \\(Name\\):\\s*(.*)`, "i");
+            const focusRegex = new RegExp(`Theme ${i} \\(Focus of analysis\\):\\s*(.*)`, "i");
+            const listRegex = new RegExp(`Theme ${i} \\(Article List\\s*\\):\\s*(.*)`, "i");
+            const nameMatch = input.match(nameRegex);
+            const focusMatch = input.match(focusRegex);
+            const listMatch = input.match(listRegex);
+            if (nameMatch) document.getElementById(`dispName${i}`).innerText = nameMatch[1].trim();
+            if (focusMatch) document.getElementById(`dispFocus${i}`).innerText = focusMatch[1].trim();
+            if (listMatch) {
+                const nums = listMatch[1].match(/\d+/g);
+                document.getElementById(`dispRefs${i}`).innerText = nums ? nums.join(', ') : "N/A";
+            }
+        }
+        document.getElementById('geminiResultsSection').style.display = 'block';
+        document.getElementById('themeResultsPasteSection').style.display = 'block';
+    }
+
+    function generateThemeElaborationPrompts() {
+        const globalTitle = document.getElementById('globalTitle').value;
+        const outputSection = document.getElementById('elaborationPromptsSection');
+        outputSection.innerHTML = "";
+        let found = false;
+        for (let i = 1; i <= 5; i++) {
+            if (document.getElementById(`tickTheme${i}`).checked) {
+                const themeName = document.getElementById(`dispName${i}`).innerText;
+                const refNumbersStr = document.getElementById(`dispRefs${i}`).innerText;
+                if (!themeName || themeName === "" || refNumbersStr === "N/A") continue;
+                const refNumbers = refNumbersStr.split(',').map(n => parseInt(n.trim()));
+                let dataStr = "";
+                refNumbers.forEach(num => {
+                    const idx = num - 1;
+                    if (filteredList[idx] && filteredList[idx].active && filteredList[idx].finalActive) {
+                        const r = filteredList[idx].data;
+                        dataStr += `Author: ${r.authors || 'N/A'}\nTitle: ${r.title || 'N/A'}\nLink: ${r.doi || r.link || r.url || 'N/A'}\nAbstract: ${r.abstract || 'N/A'}\n\n`;
+                    }
+                });
+                const promptText = `Analyse the abstracts under the "${themeName}" theme for the paper "${globalTitle}". Summarize based on findings and discussion. Avoid personal pronouns. Paraphrase for originality.\n\nData:\n${dataStr}`;
+                const box = document.createElement('div');
+                box.className = 'ai-prompt-box';
+                box.innerHTML = `<strong>Theme ${i} Prompt:</strong><br><br>${promptText}`;
+                const btn = document.createElement('button');
+                btn.className = 'btn btn-success';
+                btn.innerText = `Copy Theme ${i} Prompt`;
+                btn.onclick = () => { navigator.clipboard.writeText(promptText); alert(`Theme ${i} Prompt Copied!`); };
+                outputSection.appendChild(box);
+                outputSection.appendChild(btn);
+                found = true;
+            }
+        }
+        if (!found) alert("Please tick at least one theme box.");
+    }
+
+    function genMasterDiscussion() {
+        let anyContent = false;
+        document.getElementById('discussionPromptsContainer').style.display = 'grid';
+        for (let i = 1; i <= 5; i++) {
+            const themeRes = document.getElementById(`themeResultPaste${i}`).value;
+            const themeName = document.getElementById(`dispName${i}`).innerText || `Theme ${i}`;
+            const discPromptBox = document.getElementById(`discPrompt${i}`);
+            if (themeRes.trim() !== "") {
+                const promptText = `Act as an academic expert. Based on the findings for "${themeName}", write a comprehensive and critical discussion section for the paper "${document.getElementById('globalTitle').value}". Interpret implications and theoretical alignment.\n\nFindings:\n${themeRes}`;
+                discPromptBox.innerText = promptText;
+                anyContent = true;
+            } else { discPromptBox.innerText = "(No theme result found in Tab 4)"; }
+        }
+        if (!anyContent) alert("Please paste theme results in Tab 4 first.");
+    }
+
+    function genConclusionPrompt() {
+        const disc =[1,2,3,4,5].map(i => document.getElementById('finalDiscussionEdit' + i).value).join('\n\n');
+        const instruction = `Based on below data, please make a comprehensive summary or conclusion. One paragraph with 100-200 words. Please remove all author, citation and references. Just make a general conclusion. avoid using the word ‘I’, ‘you’, ‘we', ‘they’, 'us', and "our’. To minimize the risk of detection by plagiarism software, paraphrase extensively to ensure no sentences share identical phrasing with the original sources. Aim for a factual to avoid overly dramatic language. Ideally, the writing style should resemble that of a non-English native. Your generated content must also pass the artificial intelligence detection test`;
+        document.getElementById('conclusionPromptBox').innerText = `CONCLUSION COMMAND:\n${instruction}\n\nData:\n${disc}`;
+        document.getElementById('conclusionPromptBox').style.display = 'block';
+    }
+
+    function genSummaryTablePrompt() {
+        let dataStr = "";
+        filteredList.forEach(f => {
+            if(!f.active || !f.finalActive) return;
+            const a = f.data;
+            dataStr += `\nAuthor: ${a['authors'] || 'N/A'}, Title: ${a['title'] || 'N/A'}, Abstract: ${a['abstract'] || 'N/A'}\n`;
+        });
+        document.getElementById('summaryPromptBox').innerText = `Summary table command based on:\n${dataStr}`;
+        document.getElementById('summaryOutputSection').style.display = 'block';
+    }
+
+    function genCoverLetterPrompt() {
+        const title = document.getElementById('globalTitle').value;
+        const journal = document.getElementById('targetJournal').value || "[JOURNAL]";
+        const abstract = document.getElementById('finalAbstractPaste').value;
+        document.getElementById('coverLetterPromptBox').innerText = `Write cover letter to ${journal} Editor for "${title}" based on:\n${abstract}`;
+        document.getElementById('coverLetterOutputSection').style.display = 'block';
+    }
+
+    function genIdPrompt() {
+        document.getElementById('idPromptBox').innerText = `Identification: WOS(${rawData.wos.length}), Scopus(${rawData.scopus.length}), NCBI(${rawData.ncbi.length}).`;
+        document.getElementById('idPromptBox').style.display = 'block';
+    }
+
+    function genIdentPromptDetailed() {
+        const title = document.getElementById('globalTitle').value;
+        const wosN = rawData.wos.length;
+        const scopN = rawData.scopus.length;
+        const ncbiN = rawData.ncbi.length;
+        const totalN = wosN + scopN + ncbiN;
+        const prompt = `Identification is a first step in SLR. Databases: Scopus(n=${scopN}), WoS(n=${wosN}), NCBI(n=${ncbiN}). Total=${totalN}. Title: "${title}". Elab methods.`;
+        const box = document.getElementById('identPromptDetailedBox');
+        box.innerText = prompt;
+        box.style.display = 'block';
+    }
+
+    function genScreenPromptDetailed() {
+        const resWos = document.getElementById('resWos').innerText;
+        const resScopus = document.getElementById('resScopus').innerText;
+        const resNcbi = document.getElementById('resNcbi').innerText;
+        const totalF = parseInt(resWos) + parseInt(resScopus) + parseInt(resNcbi);
+
+        // Fetch manual exclusion/inclusion counts from section 6
+        const manualIncluded = document.getElementById('finalManualIncluded').innerText;
+        const manualExcluded = document.getElementById('finalManualExcluded').innerText;
+
+        const prompt = `Screening process. Criteria: English, >2010, type, etc. Results: Scopus(n=${resScopus}), WoS(n=${resWos}), NCBI(n=${resNcbi}). Total=${totalF}. Manual selection phase resulted in ${manualIncluded} included and ${manualExcluded} excluded studies. Elab details.`;
+        const box = document.getElementById('screenPromptDetailedBox');
+        box.innerText = prompt;
+        box.style.display = 'block';
+    }
+
+    function syncPaperDraft() {
+        document.getElementById('draftIntro').value = document.getElementById('finalIntroEdit').value;
+        const m1 = document.getElementById('pasteMethodsResult1').value;
+        const m2 = document.getElementById('pasteMethodsResult2').value;
+        document.getElementById('draftMethods').value = m1 + "\n\n" + m2;
+        let resultsStr = "";
+        for(let i=1; i<=5; i++) {
+            const val = document.getElementById('themeResultPaste' + i).value;
+            if(val) resultsStr += "Theme " + i + ":\n" + val + "\n\n";
+        }
+        document.getElementById('draftResults').value = resultsStr;
+        let discStr = "";
+        for(let i=1; i<=5; i++) {
+            const val = document.getElementById('finalDiscussionEdit' + i).value;
+            if(val) discStr += "Discussion Theme " + i + ":\n" + val + "\n\n";
+        }
+        document.getElementById('draftDiscussion').value = discStr;
+        document.getElementById('draftConclusion').value = document.getElementById('finalConclusionEdit').value;
+        alert("Draft Synchronized!");
+    }
+
+    // --- TAB 10 AUTHORS & AFFILIATIONS LOGIC ---
+    function addAuthorRow() {
+        const div = document.createElement('div');
+        div.className = 'author-row';
+        div.style.cssText = 'display: flex; gap: 10px; align-items: center; margin-bottom: 10px; flex-wrap: wrap;';
+        div.innerHTML = `
+            <input type="text" class="author-name" placeholder="Author Name (e.g., Author B)" style="flex: 1; min-width: 150px;">
+            <input type="text" class="author-affil" placeholder="Affiliations (e.g., 1, 2)" style="width: 150px;">
+            <label style="white-space: nowrap;"><input type="checkbox" class="author-corr" onchange="this.parentElement.nextElementSibling.style.display = this.checked ? 'block' : 'none'"> Corresponding</label>
+            <input type="email" class="author-email" placeholder="Email" style="display:none; flex: 1; min-width: 150px;">
+        `;
+        document.getElementById('authorsList').appendChild(div);
+    }
+
+    function addAffilRow() {
+        const div = document.createElement('div');
+        div.className = 'affil-row';
+        div.style.cssText = 'display: flex; gap: 10px; align-items: center; margin-bottom: 10px;';
+        const currentCount = document.querySelectorAll('.affil-row').length + 1;
+        div.innerHTML = `
+            <input type="number" class="affil-num" placeholder="No." value="${currentCount}" style="width: 70px;">
+            <input type="text" class="affil-desc" placeholder="Department, University, City, Country" style="flex: 1;">
+        `;
+        document.getElementById('affiliationsList').appendChild(div);
+    }
+
+function generateAuthorsAffiliations() {
+        const title = document.getElementById('globalTitle').value || "Title of the Paper";
+
+        // Helper to convert numbers/symbols to superscript Unicode
+        const toSuperscript = (str) => {
+            const map = {
+                '0':'⁰', '1':'¹', '2':'²', '3':'³', '4':'⁴', '5':'⁵', '6':'⁶', '7':'⁷', '8':'⁸', '9':'⁹', 
+                ',':'‚', '*':'*', ' ':''
+            };
+            return str.split('').map(char => map[char] || char).join('');
+        };
+
+        let authors = [];
+        let corrEmails = [];
+
+        document.querySelectorAll('.author-row').forEach(row => {
+            let name = row.querySelector('.author-name').value.trim();
+            let affil = row.querySelector('.author-affil').value.trim();
+            let isCorr = row.querySelector('.author-corr').checked;
+            let email = row.querySelector('.author-email').value.trim();
+
+            if (name) {
+                let superscripts = affil.split(',').map(s => s.trim()).filter(s => s);
+                if (isCorr) {
+                    superscripts.push('*');
+                    if (email) corrEmails.push(email);
+                }
+                let superStr = superscripts.length > 0 ? toSuperscript(superscripts.join(',')) : "";
+                authors.push(`${name}${superStr}`);
+            }
+        });
+
+        let authorsText = "";
+        if (authors.length > 2) {
+            let last = authors.pop();
+            authorsText = authors.join(', ') + ", and " + last;
+        } else if (authors.length === 2) {
+            authorsText = authors.join(' and ');
+        } else if (authors.length === 1) {
+            authorsText = authors[0];
+        }
+
+        let affilText = "";
+        document.querySelectorAll('.affil-row').forEach(row => {
+            let num = row.querySelector('.affil-num').value.trim();
+            let desc = row.querySelector('.affil-desc').value.trim();
+            if (num && desc) {
+                affilText += `${toSuperscript(num)}${desc}\n`;
+            }
+        });
+
+        let corrText = "";
+        if (corrEmails.length > 0) {
+            corrText = `*\nCorresponding author:\n${corrEmails.join(', ')}`;
+        }
+
+        let finalOutput = `${title}\n\n${authorsText}\n\n${affilText}${corrText}`;
+
+        document.getElementById('authorsDraftOutput').value = finalOutput;
+    }
+
+    function genAbstractPromptDetailed() {
+        const title = document.getElementById('globalTitle').value;
+        const prompt = `Write a 250-300 word abstract for SLR titled "${title}" covering background, methods, results, and conclusion. Primary data: ${filteredList.filter(f => f.active && f.finalActive).length}. Use Paper Draft content.`;
+        const box = document.getElementById('abstractPromptBoxDetailed');
+        box.innerText = prompt;
+        box.style.display = 'block';
+        document.getElementById('copyAbsPromptBtn').style.display = 'inline-block';
+    }
+
+    function compileFinalManuscript() {
+        const title = document.getElementById('globalTitle').value;
+        const authorsDraft = document.getElementById('authorsDraftOutput') ? document.getElementById('authorsDraftOutput').value : "";
+        
+        let combined = authorsDraft ? `${authorsDraft}\n\n` : `TITLE: ${title}\n\n`;
+        combined += `ABSTRACT\n${document.getElementById('finalAbstractPaste').value}\n\n1. INTRODUCTION\n${document.getElementById('draftIntro').value}\n\n2. MATERIALS & METHODS\n${document.getElementById('draftMethods').value}\n\n3. RESULTS\n${document.getElementById('draftResults').value}\n\n4. DISCUSSION\n${document.getElementById('draftDiscussion').value}\n\n5. CONCLUSION\n${document.getElementById('draftConclusion').value}\n\n6. REFERENCES\n`;
+
+        filteredList.forEach((art, idx) => {
+            if(art.active && art.finalActive) {
+                const d = art.data;
+                combined += `[${idx + 1}] ${d['authors'] || 'Unknown'} (${d['year'] || 'n.d.'}). ${d['title'] || 'Untitled'}. ${d['source title'] || ''}\n`;
+            }
+        });
+
+        document.getElementById('finalManuscriptArea').innerText = combined;
+        alert("Manuscript Compiled!");
+    }
+
+    function downloadFinalDraft() {
+        const title = document.getElementById('globalTitle').value || "SLR_Final_Draft";
+        const content = document.getElementById('finalManuscriptArea').innerText;
+        const html = `<html><body style="font-family:'Times New Roman', serif;"><h1>${title}</h1><p style="white-space: pre-wrap;">${content}</p></body></html>`;
+        const blob = new Blob(['\ufeff', html], { type: 'application/msword' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = title.replace(/\s+/g, '_') + ".doc";
+        document.body.appendChild(link); link.click(); document.body.removeChild(link);
+    }
+
+    function updatePrismaFigure() {
+        const wosN = rawData.wos.length;
+        const scopN = rawData.scopus.length;
+        const ncbiN = rawData.ncbi.length;
+        const nIdent = totalInitial;
+
+        const nFilterExYear = globalExCounts.year;
+        const nFilterExLang = globalExCounts.lang;
+        const nFilterExDoc = globalExCounts.docType;
+        const nFilterExRct = globalExCounts.rct;
+        const nFilterExKw = globalExCounts.keyword;
+        const nFilterExTotal = nFilterExYear + nFilterExLang + nFilterExDoc + nFilterExRct + nFilterExKw;
+
+        const nDupEx = globalExCounts.dup;
+
+        const nAfterFilters = nIdent - nFilterExTotal;
+        const nEligibility = filteredList.length; // "Final Unique Studies" (Pre-manual)
+
+        const activeCount = filteredList.filter(f => f.active && f.finalActive).length;
+        const nManualEx = nEligibility - activeCount; // Excludes those unchecked in both phases
+
+        // Box 1: Identification
+        let htmlIdent = `Identification: Records identified from databases (n=${nIdent})<br>`;
+        htmlIdent += `<div style="font-size:14px; font-weight:normal; text-align:left; margin-top:5px;">• WoS: ${wosN}<br>• Scopus: ${scopN}<br>• NCBI: ${ncbiN}</div>`;
+        document.getElementById('fig-ident').innerHTML = htmlIdent;
+
+        // Box 2: Records screened
+        let htmlScreened = `Records screened<br>(n=${nIdent})<br>`;
+        htmlScreened += `<div style="font-size:14px; font-weight:normal; text-align:left; margin-top:5px;">• WoS: ${wosN}<br>• Scopus: ${scopN}<br>• NCBI: ${ncbiN}</div>`;
+        document.getElementById('fig-dedup').innerHTML = htmlScreened;
+
+        // Red Box 1: Records excluded by automated filters
+        let htmlFiltersEx = `Records excluded by automated filters<br>(n=${nFilterExTotal})<br>`;
+        htmlFiltersEx += `<div style="font-size:14px; font-weight:normal; text-align:left; margin-top:5px; line-height:1.3;">`;
+        htmlFiltersEx += `• Year Range: ${nFilterExYear}<br>`;
+        htmlFiltersEx += `• Language: ${nFilterExLang}<br>`;
+        htmlFiltersEx += `• Document Type: ${nFilterExDoc}<br>`;
+        htmlFiltersEx += `• Not RCT: ${nFilterExRct}<br>`;
+        htmlFiltersEx += `• Keyword/Geography: ${nFilterExKw}</div>`;
+        document.getElementById('fig-dup-ex').innerHTML = htmlFiltersEx;
+
+        // Box 3: Records after duplicates removed (using requested logic & string)
+        document.getElementById('fig-screen').innerHTML = `Records after duplicates removed<br>(n=${nAfterFilters})`;
+
+        // Red Box 2: Duplicates removed
+        document.getElementById('fig-screen-ex').innerHTML = `Duplicates removed<br>(n=${nDupEx})`;
+
+        // Box 4: Eligibility
+        document.getElementById('fig-elig').innerHTML = `Reports assessed for eligibility<br>(n=${nEligibility})`;
+
+        // Red Box 3: Manual Exclusions
+        document.getElementById('fig-elig-ex').innerHTML = `Reports excluded manually / not retrieved<br>(n=${nManualEx})`;
+
+        // Box 5: Included
+        document.getElementById('fig-final').innerHTML = `Included studies<br>(n=${activeCount})`;
+    }
+
+    function copyFilteredText() {
+        let text = "";
+        filteredList.forEach((art, idx) => { if(art.active) { const d = art.data; text += `[${idx + 1}] ${d['authors'] || 'Unknown'} (${d['year'] || 'n.d.'}). ${d['title'] || 'Untitled'}.\n`; } });
+        navigator.clipboard.writeText(text).then(() => alert("Copied Phase 4 List!"));
+    }
+
+    function copyFinalFilteredText() {
+        let text = "";
+        filteredList.forEach((art, idx) => { if(art.active && art.finalActive) { const d = art.data; text += `[${idx + 1}] ${d['authors'] || 'Unknown'} (${d['year'] || 'n.d.'}). ${d['title'] || 'Untitled'}.\n`; } });
+        navigator.clipboard.writeText(text).then(() => alert("Copied Final Results List!"));
+    }
+
+    function copyText(id) {
+        const element = document.getElementById(id);
+        const text = element.innerText || element.value;
+        navigator.clipboard.writeText(text).then(() => alert("Copied!"));
+    }
+
+    syncAll();
+
+    // ==========================================
+    // Master Workspace Control, Tab 14, Context Menu
+    // ==========================================
+
+    function saveWorkspace() {
+        const domState = {};
+        document.querySelectorAll('input, textarea').forEach(el => {
+            if(el.type === 'file' || el.id === 'loadWorkspaceInput') return;
+            if(el.type === 'checkbox' || el.type === 'radio') {
+                domState[el.id || el.name + '_' + el.value] = el.checked;
+            } else if(el.id) {
+                domState[el.id] = el.value;
+            }
+        });
+
+        const workspaceData = {
+            state: { rawData, temporaryFilteredLists, filteredList, assignments, totalInitial, globalExCounts, extraRefs },
+            dom: domState
+        };
+
+        const blob = new Blob([JSON.stringify(workspaceData)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "SLR_Workspace_Backup.json";
+        a.click();
+        URL.revokeObjectURL(url);
+    }
+
+    function loadWorkspace(evt) {
+        const file = evt.target.files[0];
+        if(!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            try {
+                const data = JSON.parse(e.target.result);
+                rawData = data.state.rawData;
+                temporaryFilteredLists = data.state.temporaryFilteredLists;
+                filteredList = data.state.filteredList;
+                assignments = data.state.assignments || [[], [], [], [],[]];
+                totalInitial = data.state.totalInitial;
+                globalExCounts = data.state.globalExCounts;
+                extraRefs = data.state.extraRefs || [];
+
+                for (const key in data.dom) {
+                    const el = document.getElementById(key);
+                    if(el) {
+                        if(el.type === 'checkbox') el.checked = data.dom[key];
+                        else el.value = data.dom[key];
+                    } else {
+                        const radios = document.querySelectorAll(`input[name="${key.split('_')[0]}"]`);
+                        radios.forEach(r => {
+                            if(r.name + '_' + r.value === key) r.checked = data.dom[key];
+                        });
+                    }
+                }
+
+                syncAll();
+                if(filteredList.length > 0) {
+                    renderReferenceLists();
+                    renderFinalReferencePool();
+                }
+                updatePrismaFigure();
+                updateReferenceList();
+                alert("Workspace loaded successfully!");
+            } catch(err) {
+                alert("Error loading workspace data. Invalid JSON file.");
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    function loadExtraReferences(evt) {
+        const file = evt.target.files[0];
+        if(!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            const lines = e.target.result.split('\n');
+            const headers = lines[0].toLowerCase().split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/).map(h => h.replace(/"/g, '').trim());
+            const parsed = lines.slice(1).map(line => {
+                const values = line.split(/,(?=(?:(?:[^"]*"){2})*[^"]*$)/);
+                let obj = {};
+                headers.forEach((h, i) => {
+                    let val = values[i] ? values[i].replace(/"/g, '').trim() : "";
+                    obj[h] = val;
+                    if (h === 'article title' || h === 'title') obj['title'] = val;
+                    if (h === 'publication year' || h === 'year') obj['year'] = val;
+                    if (h === 'document type') obj['document type'] = val;
+                    if (h === 'source title') obj['source title'] = val;
+                    if (h === 'authors') obj['authors'] = val;
+                    if (h === 'abstract') obj['abstract'] = val;
+                    if (h === 'language') obj['language'] = val;
+                    if (h === 'doi') obj['doi'] = val;
+                    if (h === 'link' || h === 'url') obj['link'] = val;
+                    if (h === 'study design') obj['study design'] = val;
+                });
+                return obj;
+            }).filter(r => Object.keys(r).length > 2);
+            extraRefs = extraRefs.concat(parsed);
+            alert(`${parsed.length} extra references loaded.`);
+            updateReferenceList();
+        };
+        reader.readAsText(file);
+    }
+
+    function getAllRefs() {
+        return [...(rawData.wos || []), ...(rawData.scopus || []), ...(rawData.ncbi || []), ...extraRefs];
+    }
+
+    function formatReference(d, style) {
+        const authors = d['authors'] ? d['authors'].replace(/;/g, ',') : 'Unknown Author';
+        const year = d['year'] || 'n.d.';
+        const title = d['title'] || 'Untitled';
+        const source = d['source title'] || '';
+        const doi = d['doi'] ? ` DOI: ${d['doi']}` : '';
+
+        if(style === 'APA') return `${authors} (${year}). ${title}. <i>${source}</i>.${doi}`;
+        if(style === 'MLA') return `${authors}. "${title}." <i>${source}</i>, ${year}.${doi}`;
+        if(style === 'IEEE') return `${authors}, "${title}," <i>${source}</i>, ${year}.${doi}`;
+        if(style === 'Chicago') return `${authors}. "${title}." <i>${source}</i> (${year}).${doi}`;
+        return `${authors} (${year}). ${title}`;
+    }
+
+    function getInlineCitation(d) {
+        const authors = d['authors'] || 'Unknown Author';
+        const year = d['year'] || 'n.d.';
+        const firstAuthor = authors.split(',')[0].split(';')[0].trim();
+        if(authors.includes(',') || authors.includes(';')) {
+            return `(${firstAuthor} et al., ${year})`;
+        }
+        return `(${firstAuthor}, ${year})`;
+    }
+
+    function updateReferenceList() {
+        const listDiv = document.getElementById('refListDisplay');
+        const allRefs = getAllRefs();
+        const selectedFormat = document.querySelector('input[name="refFormatRadio"]:checked').value;
+        
+        if(allRefs.length === 0) {
+            listDiv.innerHTML = "[References will appear here after uploading files in Tab 1 or here]";
+            return;
+        }
+
+        let html = '<ol style="margin: 0; padding-left: 20px;">';
+        allRefs.forEach(ref => {
+            html += `<li style="margin-bottom: 8px;">${formatReference(ref, selectedFormat)}</li>`;
+        });
+        html += '</ol>';
+        listDiv.innerHTML = html;
+        buildContextMenuItems(allRefs);
+    }
+
+    function buildContextMenuItems(allRefs) {
+        const container = document.getElementById('citeContextMenuItems');
+        container.innerHTML = '';
+        allRefs.forEach((ref, idx) => {
+            const author = ref['authors'] ? ref['authors'].split(',')[0] : 'Unknown';
+            const year = ref['year'] || 'n.d.';
+            const title = ref['title'] || 'Untitled';
+            const displayStr = `${author} (${year}) - ${title.substring(0, 50)}...`;
+
+            const item = document.createElement('div');
+            item.className = 'context-menu-item';
+            item.innerText = displayStr;
+            item.setAttribute('data-full-text', displayStr.toLowerCase());
+            item.onclick = () => insertCitation(ref);
+            container.appendChild(item);
+        });
+    }
+
+    function filterContextMenu() {
+        const q = document.getElementById('citeSearchInput').value.toLowerCase();
+        const items = document.querySelectorAll('.context-menu-item');
+        items.forEach(item => {
+            if(item.getAttribute('data-full-text').includes(q)) item.style.display = 'block';
+            else item.style.display = 'none';
+        });
+    }
+
+    function showContextMenu(x, y) {
+        const menu = document.getElementById('citeContextMenu');
+        menu.style.display = 'block';
+        menu.style.left = x + 'px';
+        menu.style.top = y + 'px';
+        document.getElementById('citeSearchInput').value = '';
+        filterContextMenu();
+        document.getElementById('citeSearchInput').focus();
+    }
+
+    function insertCitation(ref) {
+        if(!currentActiveTextarea) return;
+        const ta = currentActiveTextarea;
+        const citation = getInlineCitation(ref);
+        const startPos = ta.selectionStart;
+        const endPos = ta.selectionEnd;
+        ta.value = ta.value.substring(0, startPos) + citation + ta.value.substring(endPos, ta.value.length);
+        ta.selectionStart = ta.selectionEnd = startPos + citation.length;
+
+        const refTa = document.getElementById('draftReferences');
+        const selectedFormat = document.querySelector('input[name="refFormatRadio"]:checked').value;
+        const fullRefText = formatReference(ref, selectedFormat).replace(/<\/?i>/g, ''); 
+        
+        if(!refTa.value.includes(fullRefText)) {
+            refTa.value += (refTa.value ? "\n" : "") + fullRefText;
+        }
+
+        document.getElementById('citeContextMenu').style.display = 'none';
+        ta.focus();
+    }
+
+    document.addEventListener('click', function(e) {
+        if(!e.target.closest('#citeContextMenu')) {
+            document.getElementById('citeContextMenu').style.display = 'none';
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+        const draftTAs = document.querySelectorAll('#paperdraft textarea');
+        draftTAs.forEach(ta => {
+            ta.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+                currentActiveTextarea = ta;
+                showContextMenu(e.pageX, e.pageY);
+            });
+        });
+    });
+
+</script>
+</body>
+</html>
