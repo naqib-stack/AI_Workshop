@@ -351,7 +351,7 @@
       border-radius: 14px;
       padding: 1.25rem;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-      max-width: 680px;
+      max-width: 960px; /* Increase width (e.g., 960px, 1100px, or 100% for full width) */
       width: 100%;
       text-align: center;
     }
@@ -359,8 +359,7 @@
     .home-poster-img {
       width: 100%;
       height: auto;
-      max-height: 82vh;
-      object-fit: contain;
+      max-height: none; /* Removes vertical height cap so the image scales to the full card width */
       border-radius: 8px;
       display: block;
       margin: 0 auto;
