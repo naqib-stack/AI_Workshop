@@ -1697,61 +1697,151 @@
     // ==========================================
     // 3. TEAM CHAT MESSAGING FUNCTIONS
     // ==========================================
-    function renderTeamChatMessages(messages) {
-      const box = document.getElementById('team-chat-messages');
-      if (!messages || messages.length === 0) {
-        box.innerHTML = `<p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-top: 1rem;">No messages yet. Start coordinating with your team!</p>`;
-        return;
-      }
+// ==========================================
+// 3. TEAM CHAT MESSAGING FUNCTIONS
+// ==========================================
+let chatPollInterval = null;
 
-      const myEmail = LOGGED_IN_USER ? LOGGED_IN_USER.email.toLowerCase() : "";
-      box.innerHTML = messages.map(m => {
-        const isMine = String(m.senderEmail).toLowerCase() === myEmail;
-        return `
-          <div class="chat-bubble ${isMine ? 'mine' : ''}">
-            <div class="chat-meta">
-              <span>${escapeHtml(m.senderName)} (${escapeHtml(m.senderRole)})</span>
-              <span class="chat-time">${escapeHtml(m.sentAt)}</span>
-            </div>
-            <div style="white-space: pre-wrap; color: var(--text-main);">${escapeHtml(m.text)}</div>
-          </div>
-        `;
-      }).join('');
-      box.scrollTop = box.scrollHeight;
+function handleChatKeydown(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    document.getElementById('team-chat-form').requestSubmit();
+  }
+}
+
+function startChatAutoRefresh() {
+  stopChatAutoRefresh();
+  chatPollInterval = setInterval(() => {
+    const draftingActive = document.getElementById('slr-drafting').classList.contains('active');
+    const unlockedVisible = document.getElementById('drafting-unlocked-view').style.display !== 'none';
+    if (draftingActive && unlockedVisible && LOGGED_IN_USER && WORKSPACE_DATA && WORKSPACE_DATA.participant) {
+      refreshChatMessagesOnly();
     }
+  }, 8000); // Polls every 8 seconds while viewing SLR Drafting
+}
 
-    function handleSendTeamMessage(e) {
-      e.preventDefault();
-      if (!LOGGED_IN_USER || !WORKSPACE_DATA || !WORKSPACE_DATA.participant) return;
-      const input = document.getElementById('team-chat-input');
-      const btn = document.getElementById('btn-send-chat');
-      const text = input.value.trim();
-      if (!text) return;
+function stopChatAutoRefresh() {
+  if (chatPollInterval) {
+    clearInterval(chatPollInterval);
+    chatPollInterval = null;
+  }
+}
 
-      btn.disabled = true;
-      btn.textContent = "Sending...";
+function refreshChatMessagesOnly() {
+  if (!LOGGED_IN_USER || !WORKSPACE_DATA || !WORKSPACE_DATA.participant) return;
+  const isAdmin = LOGGED_IN_USER.email.toLowerCase() === ADMIN_EMAIL;
+  const targetTeam = isAdmin ? WORKSPACE_DATA.participant.teamId : null;
 
-      callBackend('sendTeamMessage', {
-        teamId: WORKSPACE_DATA.participant.teamId,
-        senderName: LOGGED_IN_USER.name,
-        senderEmail: LOGGED_IN_USER.email,
-        senderRole: WORKSPACE_DATA.participant.role,
-        messageText: text
-      }, (res) => {
-        btn.disabled = false;
-        btn.textContent = "Send Message";
-        if (res.status === "success") {
-          input.value = "";
-          syncUserWorkspace(false, WORKSPACE_DATA.participant.teamId);
-        } else {
-          alert(res.message);
-        }
-      }, (err) => {
-        btn.disabled = false;
-        btn.textContent = "Send Message";
-        alert("Failed to send message: " + err);
-      });
+  callBackend('loadTeamWorkspace', { email: LOGGED_IN_USER.email, targetTeamId: targetTeam }, (res) => {
+    if (res && res.status === "success" && res.teamMessages) {
+      WORKSPACE_DATA.teamMessages = res.teamMessages;
+      renderTeamChatMessages(res.teamMessages);
     }
+  }, (err) => console.warn("Chat sync skipped:", err));
+}
+
+function renderTeamChatMessages(messages) {
+  const box = document.getElementById('team-chat-messages');
+  if (!box) return;
+
+  if (!Array.isArray(messages) || messages.length === 0) {
+    box.innerHTML = `<p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-top: 1rem;">No messages yet. Start coordinating with your team!</p>`;
+    return;
+  }
+
+  const myEmail = LOGGED_IN_USER ? String(LOGGED_IN_USER.email).toLowerCase() : "";
+  const isAtBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 60;
+
+  box.innerHTML = messages.map(m => {
+    const senderEmail = m.senderEmail || m.email || "";
+    const senderName = m.senderName || m.name || "Team Member";
+    const senderRole = m.senderRole || m.role || "";
+    const sentAt = m.sentAt || m.timestamp || "";
+    const bodyText = m.text || m.messageText || m.message || "";
+    const isMine = senderEmail.toLowerCase() === myEmail;
+
+    return `
+      <div class="chat-bubble ${isMine ? 'mine' : ''}">
+        <div class="chat-meta">
+          <span>${escapeHtml(senderName)}${senderRole ? ` (${escapeHtml(senderRole)})` : ''}</span>
+          <span class="chat-time">${escapeHtml(sentAt)}</span>
+        </div>
+        <div style="white-space: pre-wrap; word-break: break-word; color: var(--text-main);">${escapeHtml(bodyText)}</div>
+      </div>
+    `;
+  }).join('');
+
+  if (isAtBottom) {
+    box.scrollTop = box.scrollHeight;
+  }
+}
+
+function handleSendTeamMessage(e) {
+  e.preventDefault();
+  if (!LOGGED_IN_USER) {
+    alert("You must be logged in to send messages.");
+    return;
+  }
+  if (!WORKSPACE_DATA || !WORKSPACE_DATA.participant || !WORKSPACE_DATA.participant.teamId) {
+    alert("Workspace is still syncing. Please wait a moment and try again.");
+    return;
+  }
+
+  const input = document.getElementById('team-chat-input');
+  const btn = document.getElementById('btn-send-chat');
+  const text = input.value.trim();
+  if (!text) return;
+
+  const teamId = WORKSPACE_DATA.participant.teamId;
+  const senderRole = WORKSPACE_DATA.participant.role || "Member";
+
+  btn.disabled = true;
+  btn.textContent = "Sending...";
+
+  // Optimistic UI: show the message immediately while saving to Google Sheet
+  if (!Array.isArray(WORKSPACE_DATA.teamMessages)) {
+    WORKSPACE_DATA.teamMessages = [];
+  }
+  const optimisticMsg = {
+    senderName: LOGGED_IN_USER.name,
+    senderEmail: LOGGED_IN_USER.email,
+    senderRole: senderRole,
+    sentAt: "Sending...",
+    text: text
+  };
+  WORKSPACE_DATA.teamMessages.push(optimisticMsg);
+  renderTeamChatMessages(WORKSPACE_DATA.teamMessages);
+  const box = document.getElementById('team-chat-messages');
+  box.scrollTop = box.scrollHeight;
+  input.value = "";
+
+  callBackend('sendTeamMessage', {
+    teamId: teamId,
+    senderName: LOGGED_IN_USER.name,
+    senderEmail: LOGGED_IN_USER.email,
+    senderRole: senderRole,
+    messageText: text
+  }, (res) => {
+    btn.disabled = false;
+    btn.textContent = "Send Message";
+
+    if (res && res.status === "success") {
+      refreshChatMessagesOnly();
+    } else {
+      WORKSPACE_DATA.teamMessages = WORKSPACE_DATA.teamMessages.filter(m => m !== optimisticMsg);
+      renderTeamChatMessages(WORKSPACE_DATA.teamMessages);
+      input.value = text;
+      alert((res && res.message) || "Could not send message.");
+    }
+  }, (err) => {
+    btn.disabled = false;
+    btn.textContent = "Send Message";
+    WORKSPACE_DATA.teamMessages = WORKSPACE_DATA.teamMessages.filter(m => m !== optimisticMsg);
+    renderTeamChatMessages(WORKSPACE_DATA.teamMessages);
+    input.value = text;
+    alert("Failed to send message: " + (err.message || err));
+  });
+}
 
     // ==========================================
     // 4. PROPOSE, EDIT & DELETE OWN TOPICS
