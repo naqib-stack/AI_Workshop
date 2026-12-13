@@ -127,6 +127,7 @@
       display: flex;
       align-items: center;
       gap: 0.5rem;
+      cursor: pointer;
     }
     .logo span {
       background: var(--primary);
@@ -136,12 +137,12 @@
       font-size: 0.85rem;
     }
 
-    nav { display: flex; gap: 1.1rem; flex-wrap: wrap; }
+    nav { display: flex; gap: 1.05rem; flex-wrap: wrap; }
 
     .nav-btn {
       background: none;
       border: none;
-      font-size: 0.9rem;
+      font-size: 0.89rem;
       font-weight: 500;
       color: var(--text-muted);
       cursor: pointer;
@@ -331,6 +332,62 @@
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(5px); }
       to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =======================================================
+       HOME PAGE POSTER SHOWCASE
+       ======================================================= */
+    .home-showcase {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      padding: 0.5rem 0 1.5rem;
+    }
+
+    .home-poster-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+      max-width: 680px;
+      width: 100%;
+      text-align: center;
+    }
+
+    .home-poster-img {
+      width: 100%;
+      height: auto;
+      max-height: 82vh;
+      object-fit: contain;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .home-poster-fallback {
+      display: none;
+      padding: 3rem 1.5rem;
+      background: linear-gradient(135deg, #f8f4ff 0%, #fff7ed 100%);
+      border: 2px dashed #c7b2e8;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .home-actions-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1.75rem;
+      box-shadow: var(--shadow);
+      max-width: 680px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.85rem;
     }
 
     .hero {
@@ -1022,11 +1079,12 @@
     <!-- TOP NAVIGATION -->
     <header>
       <div class="nav-container">
-        <div class="logo">
+        <div class="logo" onclick="switchTab('home')" title="Go to Home Page">
           <span>SLR</span> SLR-MATCH Portal
         </div>
         <nav>
-          <button class="nav-btn active" data-tab="overview" onclick="switchTab('overview', this)">1. Overview &amp; Steps</button>
+          <button class="nav-btn active" data-tab="home" onclick="switchTab('home', this)">🏠 Home</button>
+          <button class="nav-btn" data-tab="overview" onclick="switchTab('overview', this)">1. Overview &amp; Steps</button>
           <button class="nav-btn" data-tab="topics" onclick="switchTab('topics', this)">2. Topic Directory</button>
           <button class="nav-btn" data-tab="propose-topic" onclick="switchTab('propose-topic', this)">3. Propose Topic</button>
           <button class="nav-btn" data-tab="participant-dash" onclick="switchTab('participant-dash', this)">4. My Team Dashboard</button>
@@ -1074,8 +1132,52 @@
     </div>
 
     <main>
+      <!-- TAB 0: HOME PAGE SECTION (WORKSHOP POSTER SHOWCASE) -->
+      <section id="home" class="tab-content active">
+        <div class="home-showcase">
+          <div class="home-poster-card">
+            <img
+              id="home-workshop-poster"
+              class="home-poster-img"
+              src="slr-match-poster.jpg"
+              alt="SLR-MATCH Systematic Review Workshop — Mastering the Art & Science of Evidence Synthesis in Biomedical Research"
+              onerror="handlePosterImageError(this)"
+            >
+            <div id="home-poster-fallback" class="home-poster-fallback">
+              <span class="badge badge-purple" style="margin: 0 auto 0.75rem auto;">USM • APEX • Pusat Kanser Tun Abdullah Ahmad Badawi • EID</span>
+              <h1 style="font-size: 2.1rem; color: #3b1261; margin-bottom: 0.35rem;">SLR-MATCH</h1>
+              <h2 style="font-size: 1.15rem; color: #c85a17; margin-bottom: 0.75rem;">SYSTEMATIC REVIEW WORKSHOP</h2>
+              <p style="color: var(--text-main); font-weight: 500; margin-bottom: 1.25rem;">
+                Mastering the Art &amp; Science of Evidence Synthesis in Biomedical Research
+              </p>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+                Developed by <strong>Dr. Ahmad Naqib bin Shuid</strong>
+              </p>
+              <p style="font-size: 0.78rem; color: var(--text-muted);">
+                (Place the workshop poster image in this folder as <code>slr-match-poster.jpg</code> or <code>image_38514925.jpg</code> to display the full graphic.)
+              </p>
+            </div>
+          </div>
+
+          <div class="home-actions-bar">
+            <div>
+              <h2 style="font-size: 1.2rem; margin-bottom: 0.2rem;">Welcome to the SLR-MATCH Collaborative Portal</h2>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">
+                Match with co-authors, propose or join biomedical systematic review teams, and draft your manuscript collaboratively.
+              </p>
+            </div>
+            <div class="btn-group" style="justify-content: center;">
+              <button type="button" class="btn btn-primary" onclick="switchTab('overview')">Get Started (1. Overview &amp; Steps) →</button>
+              <button type="button" class="btn btn-secondary" onclick="switchTab('topics')">Browse Topic Directory</button>
+              <button type="button" class="btn btn-white" style="border: 1px solid var(--border);" onclick="switchTab('propose-topic')">Propose a Topic</button>
+              <button type="button" class="btn btn-white" style="border: 1px solid var(--border);" onclick="switchTab('my-profile')">My Researcher Profile</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- TAB 1: OVERVIEW & 4 WORKFLOW STEPS -->
-      <section id="overview" class="tab-content active">
+      <section id="overview" class="tab-content">
         <div class="hero">
           <h1>Systematic Literature Review Workshop</h1>
           <p>Upload your academic profile for matching, propose your systematic review topic as a Corresponding Author, select from the Topic Directory to join a research team, and draft your manuscript collaboratively with topic-specific live team chat.</p>
@@ -1134,7 +1236,7 @@
           <div>
             <h2>Available Research Topics Directory</h2>
             <p style="color: var(--text-muted); font-size: 0.9rem;">
-              Click the <strong>👤 Profile symbol</strong> on any topic to view the proposer's researcher profile for matching, apply as Co-Author, or manage your own topics.
+              Click the <strong>👤 Profile symbol</strong> on any topic to view the proposer's researcher profile for matching, apply as Co-Author (or cancel a pending request), or manage your own topics.
             </p>
           </div>
           <button class="btn btn-primary btn-sm" onclick="syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID)">↻ Update/Refresh Dashboard</button>
@@ -1158,7 +1260,7 @@
             <tbody id="topics-tbody">
               <tr>
                 <td colspan="7" style="text-align: center; color: var(--text-muted); padding: 2rem;">
-                  Loading live topics from Google Sheets...
+                  Loading live research topics...
                 </td>
               </tr>
             </tbody>
@@ -1172,7 +1274,7 @@
           <span class="badge badge-green">Corresponding Author Registration</span>
           <h2 style="margin-bottom: 0.35rem;">Submit New Systematic Review Topic Proposal</h2>
           <p style="margin-bottom: 1.25rem;">
-            Submitting this proposal adds your topic to the Google Sheet, links your uploaded researcher profile, sets you as the <strong>Corresponding Author</strong>, and creates a dedicated chat room &amp; team roster for your Topic Title.
+            Submitting this proposal publishes your topic to the directory, links your uploaded researcher profile, sets you as the <strong>Corresponding Author</strong>, and creates a dedicated chat room &amp; team roster for your Topic Title.
           </p>
 
           <div id="proposal-notification-banner" class="alert-box"></div>
@@ -1235,14 +1337,14 @@
         <div class="card" style="margin-bottom: 1.5rem;">
           <div class="dashboard-header" style="margin-bottom: 1rem;">
             <div>
-              <h3>My Team Member Dashboard &amp; Metrics (<code>TEAMS_PIPELINE</code>)</h3>
-              <p style="margin: 0; font-size: 0.85rem;">Approve or deny co-author requests, manage accepted team members for your topic title, and update screening progress.</p>
+              <h3>My Team Member Dashboard &amp; Progress Metrics</h3>
+              <p style="margin: 0; font-size: 0.85rem;">Approve, deny, or cancel pending co-author requests, manage accepted team members for your topic title, and update screening progress.</p>
             </div>
             <div class="btn-group">
               <select id="dash-topic-switcher" class="form-control" style="width:auto; min-width:250px; display:none;" onchange="handleSwitchActiveTopic(this.value)"></select>
               <button type="button" class="btn btn-primary btn-sm" onclick="syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID)">↻ Update/Refresh Dashboard</button>
-              <button type="button" id="btn-update-metrics" class="btn btn-secondary btn-sm" onclick="pushDraftToGoogleSheet()">
-                Update Metrics in Sheet
+              <button type="button" id="btn-update-metrics" class="btn btn-secondary btn-sm" onclick="pushDraftToCloudWorkspace()">
+                Save Progress Metrics
               </button>
             </div>
           </div>
@@ -1276,7 +1378,7 @@
           </div>
         </div>
 
-        <!-- CO-AUTHOR REQUESTS (APPROVE / DENY) & ACCEPTED TEAM MEMBERS MANAGEMENT -->
+        <!-- CO-AUTHOR REQUESTS (APPROVE / DENY / CANCEL) & ACCEPTED TEAM MEMBERS MANAGEMENT -->
         <div class="grid-2">
           <!-- ALL CO-AUTHOR REQUESTS -->
           <div class="card" style="justify-content: flex-start;">
@@ -1284,7 +1386,7 @@
               <div>
                 <h3>Co-Author Join Requests</h3>
                 <p style="margin: 0; font-size: 0.84rem;" id="dash-requests-subtitle">
-                  Corresponding Authors can inspect applicant profiles and Approve or Deny co-author requests here or in the top Task Section.
+                  Corresponding Authors can Approve or Deny incoming requests; applicants can Cancel their pending requests at any time.
                 </p>
               </div>
               <span class="badge badge-amber" id="dash-join-req-badge" style="margin: 0;">0 Requests</span>
@@ -1333,10 +1435,10 @@
           <h2>SLR Drafting Workspace &amp; Topic Chat Locked</h2>
           <p style="max-width: 600px; margin: 0.5rem auto 1.5rem auto;">
             For privacy, each Topic Title has its own private manuscript and chat room for its Corresponding Author and accepted Co-Authors. To unlock <strong>5. SLR Drafting &amp; Topic Chat</strong>:
-            <br>1) Submit a Topic Proposal in <strong>Step 3</strong> to become a <strong>Corresponding Author</strong>, OR
-            <br>2) Select a topic in <strong>Step 2</strong> and be <strong>Approved</strong> by its Corresponding Author as a Co-Author.
+            <br>1) Submit a Topic Proposal in <strong>3. Propose Topic</strong> to become a <strong>Corresponding Author</strong>, OR
+            <br>2) Select a topic in <strong>2. Topic Directory</strong> and be <strong>Approved</strong> by its Corresponding Author as a Co-Author.
           </p>
-          <div id="my-requests-status-box" style="max-width: 600px; margin: 0 auto 1.5rem auto; text-align: left;"></div>
+          <div id="my-requests-status-box" style="max-width: 640px; margin: 0 auto 1.5rem auto; text-align: left;"></div>
           <div class="btn-group" style="justify-content: center;">
             <button class="btn btn-secondary" onclick="switchTab('propose-topic')">Propose a Topic</button>
             <button class="btn btn-primary" onclick="switchTab('topics')">Select from Topic List</button>
@@ -1367,7 +1469,7 @@
                 </div>
               </div>
 
-              <!-- CORRESPONDING AUTHOR / ADMIN SUGGESTED EDITS QUEUE (JOIN REQUESTS REMOVED FROM HERE) -->
+              <!-- CORRESPONDING AUTHOR / ADMIN SUGGESTED EDITS QUEUE -->
               <div id="corresponding-author-panels" style="display: none;">
                 <div class="draft-section" style="border-left: 4px solid var(--primary);">
                   <div class="draft-section-header">
@@ -1385,7 +1487,7 @@
                   <div>
                     <h2 style="font-size: 1.15rem;">SLR Manuscript Drafting (<span id="active-team-badge"></span>)</h2>
                     <p style="font-size: 0.83rem; color: var(--text-muted);">
-                      Topic: <strong id="drafting-topic-title-display" style="color: var(--text-main);">—</strong> • (<span id="completed-count">0</span>/9 sections filled)
+                      Topic: <strong id="drafting-topic-title-display" style="color: var(--text-main);">—</strong> (<span id="completed-count">0</span>/9 sections filled)
                     </p>
                   </div>
                   <div class="progress-stats">
@@ -1393,8 +1495,8 @@
                       <span style="font-size: 0.76rem; color: var(--text-muted); display: block; text-align: right;">Work Done</span>
                       <span class="progress-percentage" id="progress-percent">0%</span>
                     </div>
-                    <button type="button" id="btn-save-sheet" class="btn btn-primary btn-sm" onclick="pushDraftToGoogleSheet()">
-                      Save to Google Sheet
+                    <button type="button" id="btn-save-sheet" class="btn btn-primary btn-sm" onclick="pushDraftToCloudWorkspace()">
+                      Save Manuscript Draft
                     </button>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="exportManuscriptDoc()">Export (.doc)</button>
                   </div>
@@ -1699,12 +1801,12 @@
             <div class="form-grid">
               <div class="form-group">
                 <label>ORCID / Google Scholar / ResearchGate / CV Link</label>
-                <input type="url" id="prof-scholar-url" class="form-control" placeholder="https://scholar.google.com/... or Google Drive CV link">
+                <input type="url" id="prof-scholar-url" class="form-control" placeholder="https://scholar.google.com/... or Cloud CV link">
               </div>
               <div class="form-group">
                 <label>Upload Brief CV / Profile Summary File (Optional, PDF/TXT/DOC &le; 35KB)</label>
                 <input type="file" id="prof-cv-file" class="form-control" accept=".pdf,.txt,.doc,.docx" style="padding: 0.42rem;" onchange="handleProfileCvUpload(event)">
-                <div id="prof-cv-status" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">For larger PDFs, paste a Google Drive or Google Scholar link on the left.</div>
+                <div id="prof-cv-status" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">For larger PDFs, paste a cloud document or Google Scholar link on the left.</div>
               </div>
             </div>
 
@@ -1790,7 +1892,7 @@
     </main>
 
     <footer>
-      SLR-MATCH Research Management System • Connected to Google Sheets
+      SLR-MATCH Research Management System • Developed by Dr. Ahmad Naqib bin Shuid
     </footer>
   </div>
 
@@ -1922,6 +2024,7 @@
     const APPS_SCRIPT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxu021zl7YNTrb07mLvFBQCfgnvF6EOZQ56fpaS3Qgx6LowPpwHR2SugUgYD8ygIIO1/exec";
     const ADMIN_EMAIL = "codemastermadani@gmail.com";
     const LOCAL_PROFILES_KEY = "slr_match_profiles_cache_v1";
+    const LOCAL_CANCELLED_REQS_KEY = "slr_match_cancelled_reqs_v1";
 
     let LOGGED_IN_USER = null;
     let WORKSPACE_DATA = null;
@@ -1933,13 +2036,36 @@
     let TASK_SCROLL_INDEX = 0;
     const MAX_VISIBLE_TASK_LINES = 2;
 
-    // In-memory + localStorage profile cache keyed by lowercase email
+    // In-memory + localStorage profile & cancelled-request caches
     let USER_PROFILES_MAP = loadCachedProfiles();
+    let CANCELLED_REQUEST_KEYS = loadCancelledRequestKeys();
     let CURRENT_PROFILE_PHOTO_DATA = "";
     let CURRENT_PROFILE_CV_DATA = "";
     let CURRENT_PROFILE_CV_NAME = "";
 
     const PROFILE_SVG_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
+
+    // Fallback handler for Home poster image
+    function handlePosterImageError(imgEl) {
+      if (!imgEl.dataset.triedAlt) {
+        imgEl.dataset.triedAlt = "true";
+        imgEl.src = "image_38514925.jpg";
+      } else {
+        imgEl.style.display = "none";
+        const fallback = document.getElementById("home-poster-fallback");
+        if (fallback) fallback.style.display = "block";
+      }
+    }
+
+    // Rephrase any backend messages so database technology names are never exposed in UI
+    function sanitizeUiMessage(msg) {
+      return String(msg || "")
+        .replace(/in Google Sheets?/gi, "in the portal database")
+        .replace(/to Google Sheets?/gi, "to the portal database")
+        .replace(/from Google Sheets?/gi, "from the portal database")
+        .replace(/Google Sheets?/gi, "the portal database")
+        .replace(/Master Sheet/gi, "Portal Database");
+    }
 
     function loadCachedProfiles() {
       try {
@@ -1963,6 +2089,52 @@
       const key = String(email).trim().toLowerCase();
       USER_PROFILES_MAP[key] = Object.assign({}, USER_PROFILES_MAP[key] || {}, profileObj, { email: key });
       persistCachedProfiles();
+    }
+
+    function loadCancelledRequestKeys() {
+      try {
+        const raw = localStorage.getItem(LOCAL_CANCELLED_REQS_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function persistCancelledRequestKeys() {
+      try {
+        localStorage.setItem(LOCAL_CANCELLED_REQS_KEY, JSON.stringify(CANCELLED_REQUEST_KEYS));
+      } catch (e) {}
+    }
+
+    function buildCancelKey(requestId, topicId, applicantEmail) {
+      const emailPart = String(applicantEmail || "").trim().toLowerCase();
+      if (requestId) return `req:${String(requestId).trim()}`;
+      return `topic:${String(topicId || "").trim()}::${emailPart}`;
+    }
+
+    function isRequestCancelledLocally(req, fallbackEmail = "") {
+      if (!req) return false;
+      const st = String(req.status || "").trim().toLowerCase();
+      if (st === "cancelled" || st === "canceled") return true;
+      const email = req.applicantEmail || fallbackEmail;
+      const keyById = req.requestId ? `req:${String(req.requestId).trim()}` : "";
+      const keyByTopic = req.topicId && email ? `topic:${String(req.topicId).trim()}::${String(email).trim().toLowerCase()}` : "";
+      return Boolean((keyById && CANCELLED_REQUEST_KEYS[keyById]) || (keyByTopic && CANCELLED_REQUEST_KEYS[keyByTopic]));
+    }
+
+    function markRequestCancelledLocally(requestId, topicId, applicantEmail) {
+      if (requestId) CANCELLED_REQUEST_KEYS[`req:${String(requestId).trim()}`] = true;
+      if (topicId && applicantEmail) {
+        CANCELLED_REQUEST_KEYS[`topic:${String(topicId).trim()}::${String(applicantEmail).trim().toLowerCase()}`] = true;
+      }
+      persistCancelledRequestKeys();
+    }
+
+    function clearCancelledFlagForTopic(topicId, applicantEmail) {
+      if (!topicId || !applicantEmail) return;
+      const topicKey = `topic:${String(topicId).trim()}::${String(applicantEmail).trim().toLowerCase()}`;
+      delete CANCELLED_REQUEST_KEYS[topicKey];
+      persistCancelledRequestKeys();
     }
 
     function switchTab(tabId, clickedButton) {
@@ -2004,6 +2176,7 @@
           editTopicProposal: 'editTopic',
           deleteTopicProposal: 'deleteTopic',
           submitJoinRequest: 'requestJoin',
+          cancelJoinRequest: 'cancelJoin',
           handleJoinDecision: 'handleJoin',
           removeTeamMember: 'removeMember',
           saveUserProfile: 'saveProfile',
@@ -2031,7 +2204,7 @@
             try {
               return JSON.parse(text);
             } catch (e) {
-              throw new Error("Unexpected response from Google Apps Script. Make sure you deployed a New Version with 'Who has access: Anyone'.");
+              throw new Error("Unexpected server response. Please refresh the dashboard or verify your network connection.");
             }
           })
           .then(onSuccess)
@@ -2047,7 +2220,7 @@
       const btn = document.getElementById('btn-register-submit');
       const banner = document.getElementById('auth-alert-banner');
       btn.disabled = true;
-      btn.textContent = "Registering Account in Google Sheet...";
+      btn.textContent = "Creating Researcher Account...";
 
       const regEmail = document.getElementById('reg-email').value.trim().toLowerCase();
       const payload = {
@@ -2073,16 +2246,16 @@
           document.getElementById('login-email').value = regEmail;
           document.getElementById('login-password').value = "";
           banner.className = "alert-box alert-success";
-          banner.textContent = "✅ " + res.message;
+          banner.textContent = "✅ " + sanitizeUiMessage(res.message);
         } else {
           banner.className = "alert-box alert-error";
-          banner.textContent = "❌ " + res.message;
+          banner.textContent = "❌ " + sanitizeUiMessage(res.message);
         }
       }, (err) => {
         btn.disabled = false;
         btn.textContent = "Register Account";
         banner.className = "alert-box alert-error";
-        banner.textContent = "❌ " + (err.message || err);
+        banner.textContent = "❌ " + sanitizeUiMessage(err.message || err);
       });
     }
 
@@ -2106,13 +2279,13 @@
           unlockPortalForUser(res.user);
         } else {
           banner.className = "alert-box alert-error";
-          banner.textContent = "❌ " + res.message;
+          banner.textContent = "❌ " + sanitizeUiMessage(res.message);
         }
       }, (err) => {
         btn.disabled = false;
         btn.textContent = "Login to Dashboard";
         banner.className = "alert-box alert-error";
-        banner.textContent = "❌ " + (err.message || err);
+        banner.textContent = "❌ " + sanitizeUiMessage(err.message || err);
       });
     }
 
@@ -2151,6 +2324,7 @@
       document.getElementById('modal-applicant-name').value = user.name || "";
       document.getElementById('modal-applicant-email').value = user.email || "";
 
+      switchTab('home');
       populateMyProfileForm();
       syncUserWorkspace(false);
       startChatAutoRefresh();
@@ -2182,8 +2356,9 @@
         return;
       }
 
-      // Filter strictly pending requests
+      // Filter strictly pending & non-cancelled requests
       PENDING_TASK_REQUESTS = requestsList.filter(r => {
+        if (isRequestCancelledLocally(r)) return false;
         const st = String(r.status || 'Pending').trim().toLowerCase();
         return st === 'pending';
       });
@@ -2193,7 +2368,6 @@
         return;
       }
 
-      // Clamp scroll index so viewport always stays valid
       const maxStart = Math.max(0, PENDING_TASK_REQUESTS.length - MAX_VISIBLE_TASK_LINES);
       if (TASK_SCROLL_INDEX > maxStart) TASK_SCROLL_INDEX = maxStart;
       if (TASK_SCROLL_INDEX < 0) TASK_SCROLL_INDEX = 0;
@@ -2321,7 +2495,7 @@
       if (CURRENT_PROFILE_CV_NAME) {
         cvStatus.innerHTML = `Attached file: <strong>${escapeHtml(CURRENT_PROFILE_CV_NAME)}</strong> <button type="button" style="border:none;background:none;color:var(--danger);cursor:pointer;font-weight:600;" onclick="clearProfileCv()">[Remove]</button>`;
       } else {
-        cvStatus.textContent = "For larger PDFs, paste a Google Drive or Google Scholar link on the left.";
+        cvStatus.textContent = "For larger PDFs, paste a cloud document or Google Scholar link on the left.";
       }
     }
 
@@ -2380,7 +2554,7 @@
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       if (file.size > 35 * 1024) {
-        alert("This file is larger than 35 KB. To stay within Google Sheets cell size limits, please upload your full PDF CV to Google Drive and paste the shareable link in the 'ORCID / Google Scholar / CV Link' field!");
+        alert("This file is larger than 35 KB. To stay within portal storage limits, please upload your full PDF CV to cloud storage and paste the shareable link in the 'ORCID / Google Scholar / CV Link' field.");
         event.target.value = "";
         return;
       }
@@ -2398,7 +2572,7 @@
       CURRENT_PROFILE_CV_DATA = "";
       CURRENT_PROFILE_CV_NAME = "";
       document.getElementById('prof-cv-file').value = "";
-      document.getElementById('prof-cv-status').textContent = "For larger PDFs, paste a Google Drive or Google Scholar link on the left.";
+      document.getElementById('prof-cv-status').textContent = "For larger PDFs, paste a cloud document or Google Scholar link on the left.";
     }
 
     function collectMyProfileFormPayload() {
@@ -2438,7 +2612,7 @@
       cacheProfileRecord(LOGGED_IN_USER.email, profilePayload);
 
       btn.disabled = true;
-      btn.textContent = "Uploading Profile to Google Sheet...";
+      btn.textContent = "Saving & Uploading Profile...";
 
       callBackend('saveUserProfile', profilePayload, (res) => {
         btn.disabled = false;
@@ -2446,16 +2620,16 @@
 
         if (res && res.status === "success") {
           banner.className = "alert-box alert-success";
-          banner.textContent = "✅ " + (res.message || "Your researcher profile has been uploaded and synced!");
+          banner.textContent = "✅ " + sanitizeUiMessage(res.message || "Your researcher profile has been uploaded and synced!");
         } else {
           banner.className = "alert-box alert-info";
-          banner.textContent = "ℹ️ Profile saved locally in browser. (Deploy updated Apps Script with 'saveProfile' handler to persist across devices: " + ((res && res.message) || "Saved") + ")";
+          banner.textContent = "ℹ️ Profile saved to your active session.";
         }
       }, (err) => {
         btn.disabled = false;
         btn.textContent = "Save & Upload Profile";
         banner.className = "alert-box alert-info";
-        banner.textContent = "ℹ️ Profile saved in browser session (" + (err.message || err) + ").";
+        banner.textContent = "ℹ️ Profile saved in browser session (" + sanitizeUiMessage(err.message || err) + ").";
       });
     }
 
@@ -2609,7 +2783,6 @@
 
       if (isAdmin) return allTopics;
 
-      // Collect topics user leads as Corresponding Author, plus topics where user is accepted or currently active
       const accessibleMap = new Map();
       if (Array.isArray(res.userTopics)) {
         res.userTopics.forEach(ut => {
@@ -2674,6 +2847,39 @@
     // ==========================================
     // 2B. SYNC WORKSPACE, AUTHORSHIP, TASK BAR, TEAM DASHBOARD & TOPIC CHAT
     // ==========================================
+    function renderLockedDraftingRequestsBox(myRequests) {
+      const statusBox = document.getElementById('my-requests-status-box');
+      if (!statusBox) return;
+      const myEmail = LOGGED_IN_USER ? LOGGED_IN_USER.email.toLowerCase() : "";
+      const visibleReqs = (Array.isArray(myRequests) ? myRequests : []).filter(r => !isRequestCancelledLocally(r, myEmail));
+
+      if (visibleReqs.length === 0) {
+        statusBox.innerHTML = '';
+        return;
+      }
+
+      statusBox.innerHTML = `
+        <div class="alert-box alert-info" style="display:block;">
+          <strong style="display:block; margin-bottom:0.5rem;">Your Co-Author Join Request Status:</strong>
+          ${visibleReqs.map(r => {
+            const st = String(r.status || 'Pending');
+            const isPending = st.toLowerCase() === 'pending';
+            const displayStatus = st === 'Rejected' ? 'Denied' : st;
+            return `
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:0.6rem; flex-wrap:wrap; padding:0.45rem 0; border-top:1px solid rgba(26,115,232,0.15);">
+                <span>• <strong>${escapeHtml(r.topicId)}</strong> (${escapeHtml(r.topicTitle || r.topicId)}): <strong>${escapeHtml(displayStatus)}</strong></span>
+                ${isPending ? `
+                  <button type="button" class="btn btn-danger-outline btn-sm" style="padding:0.2rem 0.6rem; font-size:0.76rem; background:#fff;" onclick="cancelMyJoinRequest('${escapeJsStr(r.requestId || '')}', '${escapeJsStr(r.topicId)}', '${escapeJsStr(r.topicTitle || r.topicId)}')">
+                    ✕ Cancel Request
+                  </button>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+    }
+
     function syncUserWorkspace(autoOpenDrafting = false, targetTeamId = null) {
       if (!LOGGED_IN_USER) return;
       const isAdmin = LOGGED_IN_USER.email.toLowerCase() === ADMIN_EMAIL;
@@ -2704,18 +2910,8 @@
 
           updateTopTaskSection([], false);
           populateTopicSwitchers([], null);
-          renderMyTeamDashboardPanels(false, isAdmin, [], res.myJoinRequests || [], null, "");
-
-          if (res.myJoinRequests && res.myJoinRequests.length > 0) {
-            document.getElementById('my-requests-status-box').innerHTML = `
-              <div class="alert-box alert-info">
-                <strong>Your Join Request Status:</strong><br>
-                ${res.myJoinRequests.map(r => `• ${escapeHtml(r.topicId)} (${escapeHtml(r.topicTitle)}): <strong>${escapeHtml(r.status)}</strong>`).join('<br>')}
-              </div>
-            `;
-          } else {
-            document.getElementById('my-requests-status-box').innerHTML = '';
-          }
+          renderMyTeamDashboardPanels(false, isAdmin, [], res.myJoinRequests || [], null, "", res.myJoinRequests || []);
+          renderLockedDraftingRequestsBox(res.myJoinRequests || []);
           return;
         }
 
@@ -2724,7 +2920,6 @@
           ACTIVE_SELECTED_TEAM_ID = p.teamId;
           const isCorresponding = p.role === "Corresponding Author" || isAdmin;
 
-          // Approved members strictly belonging to this specific Topic Title
           const approvedMembers = Array.isArray(res.teamMembers) ? res.teamMembers : [];
           const isApprovedInGroup = isAdmin || approvedMembers.some(
             m => String(m.email || "").trim().toLowerCase() === LOGGED_IN_USER.email.toLowerCase()
@@ -2747,7 +2942,6 @@
             roleBadge.className = "role-tag " + (isAdmin ? "admin" : (isCorresponding ? "corr" : ""));
           }
 
-          // Update Topic Switchers if user belongs to multiple topics
           const accessibleTopics = getUserAccessibleTopics(res);
           populateTopicSwitchers(accessibleTopics, p.teamId);
 
@@ -2764,24 +2958,19 @@
             if (res.teamMetrics.stageStatus) document.getElementById('meta-stage-status').value = res.teamMetrics.stageStatus;
           }
 
-          // Combine requests & update BOTH the Top Pending Task Section AND My Team Member Dashboard
           const combinedRequests = Array.isArray(res.allJoinRequests)
             ? res.allJoinRequests
             : (res.incomingJoinRequests || []);
 
           updateTopTaskSection(res.incomingJoinRequests || combinedRequests, isCorresponding || isAdmin);
-          renderMyTeamDashboardPanels(isCorresponding, isAdmin, approvedMembers, combinedRequests, p.teamId, activeTopicTitle);
+          renderMyTeamDashboardPanels(isCorresponding, isAdmin, approvedMembers, combinedRequests, p.teamId, activeTopicTitle, res.myJoinRequests || []);
 
           document.getElementById('drafting-locked-view').style.display = 'none';
           document.getElementById('drafting-unlocked-view').style.display = 'block';
 
-          // Update Topic-Title-Scoped Chat Header (Corresponding Author + Co-Authors for THIS Topic Title)
           updateTopicChatHeader(activeTopicTitle, p.teamId, approvedMembers);
-
-          // Render Verified Team Members Roster
           renderVerifiedTeamRoster(approvedMembers, activeTopicTitle);
 
-          // Populate Manuscript Draft
           if (res.draft) {
             let authors = [];
             try {
@@ -2812,7 +3001,6 @@
             document.getElementById('draft-references').value = res.draft.references || "";
           }
 
-          // Render Topic-Title-Scoped Chat Messages
           renderTeamChatMessages(res.teamMessages || [], activeTopicTitle, p.teamId);
           refreshChatMessagesOnly();
 
@@ -2836,14 +3024,15 @@
     }
 
     // ==========================================
-    // 2C. MY TEAM MEMBER DASHBOARD: APPROVE/DENY REQUESTS & REMOVE MEMBERS
+    // 2C. MY TEAM MEMBER DASHBOARD: APPROVE/DENY/CANCEL REQUESTS & REMOVE MEMBERS
     // ==========================================
-    function renderMyTeamDashboardPanels(isCorresponding, isAdmin, approvedMembers, requestsList, activeTeamId, activeTopicTitle) {
+    function renderMyTeamDashboardPanels(isCorresponding, isAdmin, approvedMembers, requestsList, activeTeamId, activeTopicTitle, myOutgoingRequests = []) {
       const reqContainer = document.getElementById('dash-coauthor-requests-container');
       const reqBadge = document.getElementById('dash-join-req-badge');
       const memContainer = document.getElementById('dash-accepted-members-container');
       const memBadge = document.getElementById('dash-members-count-badge');
       const membersSubtitle = document.getElementById('dash-members-subtitle');
+      const myEmail = LOGGED_IN_USER ? LOGGED_IN_USER.email.toLowerCase() : "";
 
       if (membersSubtitle) {
         membersSubtitle.innerHTML = activeTopicTitle
@@ -2851,10 +3040,23 @@
           : `Active team roster. Corresponding Authors can view profiles or remove members.`;
       }
 
-      // 1. Render Co-Author Join Requests Panel (with Approve / Deny buttons)
-      const safeRequests = Array.isArray(requestsList) ? requestsList : [];
-      const pendingCount = safeRequests.filter(r => String(r.status || 'Pending').toLowerCase() === 'pending').length;
-      reqBadge.textContent = pendingCount > 0 ? `${pendingCount} Pending` : `${safeRequests.length} Request${safeRequests.length === 1 ? '' : 's'}`;
+      // Filter out cancelled requests
+      const safeRequests = (Array.isArray(requestsList) ? requestsList : []).filter(r => !isRequestCancelledLocally(r, r.applicantEmail || myEmail));
+      const safeMyOutgoing = (Array.isArray(myOutgoingRequests) ? myOutgoingRequests : []).filter(r => !isRequestCancelledLocally(r, myEmail));
+
+      // Extra outgoing requests to OTHER topics when user already has an activeTeamId
+      const extraOutgoing = activeTeamId
+        ? safeMyOutgoing.filter(mr => !safeRequests.some(sr =>
+            (sr.requestId && mr.requestId && sr.requestId === mr.requestId) ||
+            (String(sr.topicId) === String(mr.topicId) && String(sr.applicantEmail || myEmail).toLowerCase() === myEmail)
+          ))
+        : [];
+
+      const totalVisibleRequests = safeRequests.length + extraOutgoing.length;
+      const pendingCount = safeRequests.filter(r => String(r.status || 'Pending').toLowerCase() === 'pending').length
+        + extraOutgoing.filter(r => String(r.status || 'Pending').toLowerCase() === 'pending').length;
+
+      reqBadge.textContent = pendingCount > 0 ? `${pendingCount} Pending` : `${totalVisibleRequests} Request${totalVisibleRequests === 1 ? '' : 's'}`;
 
       if (!activeTeamId) {
         if (safeRequests.length === 0) {
@@ -2862,63 +3064,116 @@
         } else {
           reqContainer.innerHTML = safeRequests.map(r => {
             const st = String(r.status || 'Pending');
+            const isPending = st.toLowerCase() === 'pending';
             const displayStatus = st === 'Rejected' ? 'Denied' : st;
             const badgeCls = st === 'Accepted' ? 'badge-green' : (st === 'Rejected' ? 'badge-red' : 'badge-amber');
+            const topicLabel = r.topicTitle || getTopicTitleById(r.topicId) || r.topicId;
+
             return `
               <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem; border:1px solid var(--border); border-radius:6px; margin-bottom:0.5rem; flex-wrap:wrap; gap:0.5rem;">
                 <div>
-                  <strong>${escapeHtml(r.topicTitle || r.topicId)}</strong> <span style="font-size:0.78rem; color:var(--text-muted);">(${escapeHtml(r.topicId)})</span><br>
+                  <strong>${escapeHtml(topicLabel)}</strong> <span style="font-size:0.78rem; color:var(--text-muted);">(${escapeHtml(r.topicId)})</span><br>
                   <span style="font-size:0.8rem; color:var(--text-muted);">Your Application Status</span>
                 </div>
-                <span class="badge ${badgeCls}" style="margin:0;">${escapeHtml(displayStatus)}</span>
+                <div class="btn-group">
+                  <span class="badge ${badgeCls}" style="margin:0;">${escapeHtml(displayStatus)}</span>
+                  ${isPending ? `
+                    <button type="button" class="btn btn-danger-outline btn-sm" onclick="cancelMyJoinRequest('${escapeJsStr(r.requestId || '')}', '${escapeJsStr(r.topicId)}', '${escapeJsStr(topicLabel)}')">
+                      ✕ Cancel Request
+                    </button>
+                  ` : ''}
+                </div>
               </div>
             `;
           }).join('');
         }
-      } else if (safeRequests.length === 0) {
-        reqContainer.innerHTML = `<p style="font-size:0.88rem; color:var(--text-muted); margin:0;">No co-author join requests for <strong>${escapeHtml(activeTopicTitle || activeTeamId)}</strong> yet.</p>`;
       } else {
-        reqContainer.innerHTML = safeRequests.map(r => {
-          const st = String(r.status || 'Pending');
-          const isPending = st.toLowerCase() === 'pending';
-          const displayStatus = st === 'Rejected' ? 'Denied' : (st === 'Accepted' ? 'Approved' : st);
-          const badgeCls = st === 'Accepted' ? 'badge-green' : (st === 'Rejected' ? 'badge-red' : 'badge-amber');
-          const appEmail = r.applicantEmail || "";
-          const appName = r.applicantName || appEmail;
-          const reqTopicTitle = getTopicTitleById(r.topicId || activeTeamId) || activeTopicTitle || activeTeamId;
+        let htmlParts = "";
 
-          if (r.applicantProfile) {
-            cacheProfileRecord(appEmail, r.applicantProfile);
-          }
+        if (safeRequests.length === 0) {
+          htmlParts += `<p style="font-size:0.88rem; color:var(--text-muted); margin:0;">No co-author join requests for <strong>${escapeHtml(activeTopicTitle || activeTeamId)}</strong> yet.</p>`;
+        } else {
+          htmlParts += safeRequests.map(r => {
+            const st = String(r.status || 'Pending');
+            const isPending = st.toLowerCase() === 'pending';
+            const displayStatus = st === 'Rejected' ? 'Denied' : (st === 'Accepted' ? 'Approved' : st);
+            const badgeCls = st === 'Accepted' ? 'badge-green' : (st === 'Rejected' ? 'badge-red' : 'badge-amber');
+            const appEmail = r.applicantEmail || "";
+            const appName = r.applicantName || appEmail;
+            const isMyOwnReq = String(appEmail).trim().toLowerCase() === myEmail;
+            const reqTopicId = r.topicId || activeTeamId;
+            const reqTopicTitle = getTopicTitleById(reqTopicId) || r.topicTitle || activeTopicTitle || activeTeamId;
 
-          return `
-            <div style="padding:0.85rem; border:1px solid var(--border); border-radius:6px; margin-bottom:0.6rem; background:#fcfdfd;">
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.35rem;">
-                <div>
-                  <strong>${escapeHtml(appName)}</strong>
-                  <span style="font-size:0.8rem; color:var(--text-muted);">(${escapeHtml(appEmail)})</span>
-                  <div style="font-size:0.78rem; color:var(--primary-dark); font-weight:600;">Topic: ${escapeHtml(reqTopicTitle)}</div>
+            if (r.applicantProfile) {
+              cacheProfileRecord(appEmail, r.applicantProfile);
+            }
+
+            return `
+              <div style="padding:0.85rem; border:1px solid var(--border); border-radius:6px; margin-bottom:0.6rem; background:#fcfdfd;">
+                <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.35rem;">
+                  <div>
+                    <strong>${escapeHtml(appName)}</strong>
+                    <span style="font-size:0.8rem; color:var(--text-muted);">(${escapeHtml(appEmail)})</span>
+                    <div style="font-size:0.78rem; color:var(--primary-dark); font-weight:600;">Topic: ${escapeHtml(reqTopicTitle)}</div>
+                  </div>
+                  <span class="badge ${badgeCls}" style="margin:0;">${escapeHtml(displayStatus)}</span>
                 </div>
-                <span class="badge ${badgeCls}" style="margin:0;">${escapeHtml(displayStatus)}</span>
+                <div style="font-size:0.83rem; color:var(--text-muted); margin-bottom:0.6rem;">
+                  <strong>Expertise / Pitch:</strong> ${escapeHtml(r.expertise || 'See uploaded profile')}
+                </div>
+                <div class="btn-group">
+                  <button type="button" class="profile-symbol-btn" onclick="openProfileModal('${escapeJsStr(appEmail)}', 'Co-Author Applicant Profile', 'Applicant for: ${escapeJsStr(reqTopicTitle)}')">
+                    ${PROFILE_SVG_ICON} View Profile
+                  </button>
+                  ${(isCorresponding || isAdmin) && isPending ? `
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="decideJoinRequest('${escapeJsStr(r.requestId)}', 'Accepted')">✓ Approve</button>
+                    <button type="button" class="btn btn-danger-outline btn-sm" onclick="decideJoinRequest('${escapeJsStr(r.requestId)}', 'Rejected')">✕ Deny</button>
+                  ` : ''}
+                  ${isMyOwnReq && isPending ? `
+                    <button type="button" class="btn btn-danger-outline btn-sm" onclick="cancelMyJoinRequest('${escapeJsStr(r.requestId || '')}', '${escapeJsStr(reqTopicId)}', '${escapeJsStr(reqTopicTitle)}')">
+                      ✕ Cancel Request
+                    </button>
+                  ` : ''}
+                </div>
               </div>
-              <div style="font-size:0.83rem; color:var(--text-muted); margin-bottom:0.6rem;">
-                <strong>Expertise / Pitch:</strong> ${escapeHtml(r.expertise || 'See uploaded profile')}
-              </div>
-              <div class="btn-group">
-                <button type="button" class="profile-symbol-btn" onclick="openProfileModal('${escapeJsStr(appEmail)}', 'Co-Author Applicant Profile', 'Applicant for: ${escapeJsStr(reqTopicTitle)}')">
-                  ${PROFILE_SVG_ICON} View Profile
-                </button>
-                ${(isCorresponding || isAdmin) && isPending ? `
-                  <button type="button" class="btn btn-secondary btn-sm" onclick="decideJoinRequest('${escapeJsStr(r.requestId)}', 'Accepted')">✓ Approve</button>
-                  <button type="button" class="btn btn-danger-outline btn-sm" onclick="decideJoinRequest('${escapeJsStr(r.requestId)}', 'Rejected')">✕ Deny</button>
-                ` : ''}
-              </div>
+            `;
+          }).join('');
+        }
+
+        if (extraOutgoing.length > 0) {
+          htmlParts += `
+            <div style="margin-top: 1rem; padding-top: 0.85rem; border-top: 1px dashed var(--border);">
+              <strong style="display:block; font-size:0.82rem; color:var(--primary-dark); margin-bottom:0.5rem;">My Outgoing Applications to Other Topics:</strong>
+              ${extraOutgoing.map(r => {
+                const st = String(r.status || 'Pending');
+                const isPending = st.toLowerCase() === 'pending';
+                const displayStatus = st === 'Rejected' ? 'Denied' : st;
+                const badgeCls = st === 'Accepted' ? 'badge-green' : (st === 'Rejected' ? 'badge-red' : 'badge-amber');
+                const topicLabel = r.topicTitle || getTopicTitleById(r.topicId) || r.topicId;
+                return `
+                  <div style="display:flex; justify-content:space-between; align-items:center; padding:0.7rem; border:1px solid var(--border); border-radius:6px; margin-bottom:0.5rem; flex-wrap:wrap; gap:0.5rem; background:#fff;">
+                    <div>
+                      <strong>${escapeHtml(topicLabel)}</strong> <span style="font-size:0.78rem; color:var(--text-muted);">(${escapeHtml(r.topicId)})</span>
+                    </div>
+                    <div class="btn-group">
+                      <span class="badge ${badgeCls}" style="margin:0;">${escapeHtml(displayStatus)}</span>
+                      ${isPending ? `
+                        <button type="button" class="btn btn-danger-outline btn-sm" onclick="cancelMyJoinRequest('${escapeJsStr(r.requestId || '')}', '${escapeJsStr(r.topicId)}', '${escapeJsStr(topicLabel)}')">
+                          ✕ Cancel Request
+                        </button>
+                      ` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
             </div>
           `;
-        }).join('');
+        }
+
+        reqContainer.innerHTML = htmlParts;
       }
 
-      // 2. Render Accepted Team Members & Co-Authors Panel
+      // Render Accepted Team Members & Co-Authors Panel
       const safeMembers = Array.isArray(approvedMembers) ? approvedMembers : [];
       memBadge.textContent = `${safeMembers.length} Member${safeMembers.length === 1 ? '' : 's'}`;
 
@@ -2966,6 +3221,41 @@
       }).join('');
     }
 
+    function cancelMyJoinRequest(requestId, topicId, topicTitle) {
+      if (!LOGGED_IN_USER) return;
+      const label = topicTitle || topicId || "this topic";
+      if (!confirm(`Cancel your pending Co-Author join request for "${label}"?`)) {
+        return;
+      }
+
+      const myEmail = LOGGED_IN_USER.email.toLowerCase();
+
+      callBackend('cancelJoinRequest', {
+        requestId: requestId || "",
+        topicId: topicId || "",
+        topicTitle: topicTitle || "",
+        applicantEmail: myEmail,
+        actorEmail: myEmail
+      }, (res) => {
+        markRequestCancelledLocally(requestId, topicId, myEmail);
+        const banner = document.getElementById('join-notification-banner');
+        const cleanMsg = (res && res.status === "success" && res.message)
+          ? sanitizeUiMessage(res.message)
+          : `Your Co-Author join request for "${label}" has been cancelled.`;
+
+        if (banner) {
+          banner.className = "alert-box alert-info";
+          banner.textContent = "ℹ️ " + cleanMsg;
+        }
+        alert(cleanMsg);
+        syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID);
+      }, () => {
+        markRequestCancelledLocally(requestId, topicId, myEmail);
+        alert(`Your Co-Author join request for "${label}" has been cancelled.`);
+        syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID);
+      });
+    }
+
     function removeAcceptedCoAuthor(teamId, memberEmail, memberName) {
       if (!LOGGED_IN_USER || !WORKSPACE_DATA) return;
       const isAdmin = LOGGED_IN_USER.email.toLowerCase() === ADMIN_EMAIL;
@@ -3001,21 +3291,21 @@
         }
 
         if (res && res.status === "success") {
-          alert(res.message || `${memberName} has been removed from "${topicTitle}".`);
+          alert(sanitizeUiMessage(res.message) || `${memberName} has been removed from "${topicTitle}".`);
           syncUserWorkspace(false, teamId);
         } else {
           if (WORKSPACE_DATA && Array.isArray(WORKSPACE_DATA.teamMembers)) {
             WORKSPACE_DATA.teamMembers = WORKSPACE_DATA.teamMembers.filter(
               m => String(m.email || "").toLowerCase() !== memberEmail.toLowerCase()
             );
-            renderMyTeamDashboardPanels(isCorresponding, isAdmin, WORKSPACE_DATA.teamMembers, WORKSPACE_DATA.incomingJoinRequests || [], teamId, topicTitle);
+            renderMyTeamDashboardPanels(isCorresponding, isAdmin, WORKSPACE_DATA.teamMembers, WORKSPACE_DATA.incomingJoinRequests || [], teamId, topicTitle, WORKSPACE_DATA.myJoinRequests || []);
             renderVerifiedTeamRoster(WORKSPACE_DATA.teamMembers, topicTitle);
             updateTopicChatHeader(topicTitle, teamId, WORKSPACE_DATA.teamMembers);
           }
-          alert((res && res.message) || "Removed from current view. Make sure your Apps Script backend includes the 'removeMember' action to persist in Google Sheets.");
+          alert(sanitizeUiMessage(res && res.message) || "Member removed from the active team roster.");
         }
       }, (err) => {
-        alert("Error removing member: " + (err.message || err));
+        alert("Error removing member: " + sanitizeUiMessage(err.message || err));
       });
     }
 
@@ -3157,7 +3447,7 @@
       if (box) box.innerHTML = '';
       document.getElementById('drafting-unlocked-view').style.display = 'none';
       document.getElementById('drafting-locked-view').style.display = 'block';
-      alert(reasonMsg || "Access denied: You are not in the approved author group for this topic.");
+      alert(sanitizeUiMessage(reasonMsg) || "Access denied: You are not in the approved author group for this topic.");
     }
 
     function filterMessagesForActiveTopic(messages, activeTopicTitle, activeTeamId) {
@@ -3166,7 +3456,6 @@
       const normId = String(activeTeamId || "").trim().toLowerCase();
 
       return messages.filter(m => {
-        // If message specifies topicTitle, isolate strictly by topicTitle; otherwise fall back to teamId
         if (m.topicTitle && normTitle) {
           return String(m.topicTitle).trim().toLowerCase() === normTitle;
         }
@@ -3298,12 +3587,12 @@
             refreshChatMessagesOnly();
           }
         } else {
-          alert((res && res.message) || "Could not write message to Google Sheet.");
+          alert(sanitizeUiMessage(res && res.message) || "Could not deliver message to the topic chat.");
         }
       }, (err) => {
         btn.disabled = false;
         btn.textContent = "Send to Topic Chat";
-        alert("Failed to send message: " + (err.message || err));
+        alert("Failed to send message: " + sanitizeUiMessage(err.message || err));
       });
     }
 
@@ -3317,7 +3606,7 @@
       const btn = document.getElementById('btn-submit-proposal');
       const banner = document.getElementById('proposal-notification-banner');
       btn.disabled = true;
-      btn.textContent = "Submitting to Google Sheet...";
+      btn.textContent = "Submitting Topic Proposal...";
 
       const myProfile = USER_PROFILES_MAP[LOGGED_IN_USER.email.toLowerCase()] || {};
 
@@ -3337,21 +3626,22 @@
         btn.disabled = false;
         btn.textContent = "Submit Topic & Become Corresponding Author";
 
+        const cleanMsg = sanitizeUiMessage(res.message);
         if (res.status === "success") {
           banner.className = "alert-box alert-success";
-          banner.textContent = "✅ " + res.message;
-          alert(res.message);
+          banner.textContent = "✅ " + cleanMsg;
+          alert(cleanMsg);
           ACTIVE_SELECTED_TEAM_ID = res.topicId || null;
           syncUserWorkspace(true, res.topicId);
         } else {
           banner.className = "alert-box alert-error";
-          banner.textContent = "❌ " + res.message;
-          alert(res.message);
+          banner.textContent = "❌ " + cleanMsg;
+          alert(cleanMsg);
         }
       }, (err) => {
         btn.disabled = false;
         btn.textContent = "Submit Topic & Become Corresponding Author";
-        alert("Error: " + (err.message || err));
+        alert("Error: " + sanitizeUiMessage(err.message || err));
       });
     }
 
@@ -3409,12 +3699,12 @@
         btn.disabled = false;
         btn.textContent = "Save Topic Changes";
         closeEditTopicModal();
-        alert(res.message);
+        alert(sanitizeUiMessage(res.message));
         if (res.status === "success") syncUserWorkspace(false, payload.topicId);
       }, (err) => {
         btn.disabled = false;
         btn.textContent = "Save Topic Changes";
-        alert("Error: " + (err.message || err));
+        alert("Error: " + sanitizeUiMessage(err.message || err));
       });
     }
 
@@ -3426,12 +3716,12 @@
         actorEmail: LOGGED_IN_USER.email,
         topicId: topicId
       }, (res) => {
-        alert(res.message);
+        alert(sanitizeUiMessage(res.message));
         if (res.status === "success") {
           if (ACTIVE_SELECTED_TEAM_ID === topicId) ACTIVE_SELECTED_TEAM_ID = null;
           syncUserWorkspace(false, null);
         }
-      }, (err) => alert("Delete failed: " + (err.message || err)));
+      }, (err) => alert("Delete failed: " + sanitizeUiMessage(err.message || err)));
     }
 
     function confirmDeleteActiveTopic() {
@@ -3441,8 +3731,20 @@
     }
 
     // ==========================================
-    // 5. TOPIC DIRECTORY (WITH PROFILE SYMBOL) & JOIN APPLICATIONS
+    // 5. TOPIC DIRECTORY (WITH PROFILE SYMBOL & CANCEL REQUEST) & JOIN APPLICATIONS
     // ==========================================
+    function findMyPendingRequestForTopic(topicId) {
+      if (!LOGGED_IN_USER || !WORKSPACE_DATA) return null;
+      const myEmail = LOGGED_IN_USER.email.toLowerCase();
+      const myReqs = Array.isArray(WORKSPACE_DATA.myJoinRequests) ? WORKSPACE_DATA.myJoinRequests : [];
+      const match = myReqs.find(r =>
+        String(r.topicId) === String(topicId) &&
+        String(r.status || 'Pending').toLowerCase() === 'pending' &&
+        !isRequestCancelledLocally(r, myEmail)
+      );
+      return match || null;
+    }
+
     function renderTopicsTable(topics) {
       const tbody = document.getElementById('topics-tbody');
       if (!topics || topics.length === 0) {
@@ -3462,6 +3764,7 @@
         const canManage = isOwner || isAdmin;
         const isFull = Number(t.slots) <= 0 || String(t.status).toLowerCase().includes('full');
         const topicContext = `${t.id}: ${t.title}`;
+        const myPendingReq = findMyPendingRequestForTopic(t.id);
 
         const profileSymbolBtn = `
           <button
@@ -3487,9 +3790,18 @@
         `;
 
         if (!isOwner) {
-          actionHtml += isFull
-            ? `<span class="badge badge-amber" style="margin:0;">Team Full</span>`
-            : `<button type="button" class="btn btn-primary btn-sm" onclick="openJoinModal('${escapeJsStr(t.id)}', '${escapeJsStr(t.title)}', '${escapeJsStr(t.corrEmail)}')">Select &amp; Apply</button>`;
+          if (myPendingReq) {
+            actionHtml += `
+              <span class="badge badge-amber" style="margin:0;">Request Pending</span>
+              <button type="button" class="btn btn-danger-outline btn-sm" onclick="cancelMyJoinRequest('${escapeJsStr(myPendingReq.requestId || '')}', '${escapeJsStr(t.id)}', '${escapeJsStr(t.title)}')">
+                ✕ Cancel Request
+              </button>
+            `;
+          } else if (isFull) {
+            actionHtml += `<span class="badge badge-amber" style="margin:0;">Team Full</span>`;
+          } else {
+            actionHtml += `<button type="button" class="btn btn-primary btn-sm" onclick="openJoinModal('${escapeJsStr(t.id)}', '${escapeJsStr(t.title)}', '${escapeJsStr(t.corrEmail)}')">Select &amp; Apply</button>`;
+          }
         }
         if (canManage) {
           actionHtml += `
@@ -3578,12 +3890,17 @@
       btn.disabled = true;
 
       const applicantProfile = buildFallbackProfileForEmail(LOGGED_IN_USER.email);
+      const topicIdVal = document.getElementById('modal-topic-id').value;
+      const applicantEmailVal = document.getElementById('modal-applicant-email').value.trim();
+
+      // Clear any prior local cancellation flag if user re-applies to this topic
+      clearCancelledFlagForTopic(topicIdVal, applicantEmailVal);
 
       const payload = {
-        topicId: document.getElementById('modal-topic-id').value,
+        topicId: topicIdVal,
         topicTitle: document.getElementById('modal-topic-title-hidden').value,
         applicantName: document.getElementById('modal-applicant-name').value.trim(),
-        applicantEmail: document.getElementById('modal-applicant-email').value.trim(),
+        applicantEmail: applicantEmailVal,
         expertise: document.getElementById('modal-applicant-expertise').value.trim(),
         applicantProfile: applicantProfile
       };
@@ -3591,13 +3908,14 @@
       callBackend('submitJoinRequest', payload, (res) => {
         btn.disabled = false;
         closeJoinModal();
+        const cleanMsg = sanitizeUiMessage(res.message);
         banner.className = res.status === "success" ? "alert-box alert-success" : "alert-box alert-error";
-        banner.textContent = (res.status === "success" ? "✅ " : "❌ ") + res.message;
-        alert(res.message);
+        banner.textContent = (res.status === "success" ? "✅ " : "❌ ") + cleanMsg;
+        alert(cleanMsg);
         syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID);
       }, (err) => {
         btn.disabled = false;
-        alert("Error: " + (err.message || err));
+        alert("Error: " + sanitizeUiMessage(err.message || err));
       });
     }
 
@@ -3611,9 +3929,9 @@
         decision,
         actorEmail: LOGGED_IN_USER.email
       }, (res) => {
-        alert(res.message);
+        alert(sanitizeUiMessage(res.message));
         syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID);
-      }, (err) => alert(err.message || err));
+      }, (err) => alert(sanitizeUiMessage(err.message || err)));
     }
 
     function renderSuggestedEditsQueue(suggestions) {
@@ -3646,9 +3964,9 @@
         decision,
         actorEmail: LOGGED_IN_USER ? LOGGED_IN_USER.email : ""
       }, (res) => {
-        alert(res.message);
+        alert(sanitizeUiMessage(res.message));
         syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID);
-      }, (err) => alert(err.message || err));
+      }, (err) => alert(sanitizeUiMessage(err.message || err)));
     }
 
     function sendSectionSuggestion(sectionKey, sectionLabel, inputId) {
@@ -3663,9 +3981,9 @@
         authorEmail: LOGGED_IN_USER.email,
         content
       }, (res) => {
-        alert(res.message);
+        alert(sanitizeUiMessage(res.message));
         if (res.status === "success") document.getElementById(inputId).value = "";
-      }, (err) => alert(err.message || err));
+      }, (err) => alert(sanitizeUiMessage(err.message || err)));
     }
 
     function sendRichSuggestion(sectionKey, sectionLabel, divId) {
@@ -3680,15 +3998,15 @@
         authorEmail: LOGGED_IN_USER.email,
         content
       }, (res) => {
-        alert(res.message);
+        alert(sanitizeUiMessage(res.message));
         if (res.status === "success") document.getElementById(divId).innerHTML = "";
-      }, (err) => alert(err.message || err));
+      }, (err) => alert(sanitizeUiMessage(err.message || err)));
     }
 
     // ==========================================
     // 7. SAVE DRAFT (9 SECTIONS) & PROGRESS BAR
     // ==========================================
-    function pushDraftToGoogleSheet() {
+    function pushDraftToCloudWorkspace() {
       if (!LOGGED_IN_USER || !WORKSPACE_DATA || !WORKSPACE_DATA.participant) return;
       const p = WORKSPACE_DATA.participant;
       const isAdmin = LOGGED_IN_USER.email.toLowerCase() === ADMIN_EMAIL;
@@ -3734,13 +4052,13 @@
         references: document.getElementById('draft-references').value
       }, (res) => {
         saveBtn.disabled = false;
-        saveBtn.textContent = "Save to Google Sheet";
-        alert(res.message);
+        saveBtn.textContent = "Save Manuscript Draft";
+        alert(sanitizeUiMessage(res.message));
         syncUserWorkspace(false, p.teamId);
       }, (err) => {
         saveBtn.disabled = false;
-        saveBtn.textContent = "Save to Google Sheet";
-        alert("Save failed: " + (err.message || err));
+        saveBtn.textContent = "Save Manuscript Draft";
+        alert("Save failed: " + sanitizeUiMessage(err.message || err));
       });
     }
 
@@ -3788,7 +4106,7 @@
           <td>${escapeHtml(l.role)}</td>
           <td><strong>${escapeHtml(l.action)}</strong></td>
           <td>${escapeHtml(l.target)}</td>
-          <td>${escapeHtml(l.details)}</td>
+          <td>${escapeHtml(sanitizeUiMessage(l.details))}</td>
         </tr>
       `).join('');
     }
@@ -3807,9 +4125,9 @@
         targetEmail,
         newRole
       }, (res) => {
-        alert(res.message);
+        alert(sanitizeUiMessage(res.message));
         syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID);
-      }, (err) => alert(err.message || err));
+      }, (err) => alert(sanitizeUiMessage(err.message || err)));
     }
 
     function adminRemoveUser(targetEmail) {
@@ -3819,9 +4137,9 @@
         actorEmail: LOGGED_IN_USER.email,
         targetEmail
       }, (res) => {
-        alert(res.message);
+        alert(sanitizeUiMessage(res.message));
         syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID);
-      }, (err) => alert(err.message || err));
+      }, (err) => alert(sanitizeUiMessage(err.message || err)));
     }
 
     function addAuthorRow(name = '', affiliation = '', email = '', role = 'Co-Author') {
