@@ -186,6 +186,139 @@
     .role-tag.admin { background: var(--danger); }
     .role-tag.corr { background: var(--secondary); }
 
+    /* =======================================================
+       COMPACT 1-2 LINE TASK SECTION BELOW USER PROFILE BAR
+       ======================================================= */
+    .task-bar-wrapper {
+      background: #fffdf5;
+      border-bottom: 1px solid #fde293;
+      padding: 0.55rem 1.5rem;
+      display: none;
+    }
+
+    .task-bar-container {
+      max-width: 1360px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .task-bar-label {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #b06000;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .task-bar-count {
+      background: #f9ab00;
+      color: #202124;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 0.1rem 0.5rem;
+      border-radius: 999px;
+    }
+
+    .task-rows-viewport {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .task-single-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+      background: #ffffff;
+      border: 1px solid #fce8b2;
+      border-radius: 6px;
+      padding: 0.3rem 0.65rem;
+      height: 34px;
+      min-width: 0;
+    }
+
+    .task-line-info {
+      font-size: 0.82rem;
+      color: var(--text-main);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .task-line-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      flex-shrink: 0;
+    }
+
+    .task-btn-xs {
+      padding: 0.18rem 0.55rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      white-space: nowrap;
+    }
+    .task-btn-approve { background: var(--secondary); color: #fff; }
+    .task-btn-approve:hover { background: #2d8e47; }
+    .task-btn-deny { background: #fce8e6; color: var(--danger); border: 1px solid #f5c2c0; }
+    .task-btn-deny:hover { background: var(--danger); color: #fff; }
+
+    .task-arrows-box {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      flex-shrink: 0;
+    }
+
+    .task-arrow-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 5px;
+      border: 1px solid #e6c068;
+      background: #ffffff;
+      color: #8a4b00;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .task-arrow-btn:hover:not(:disabled) {
+      background: #f9ab00;
+      color: #202124;
+    }
+    .task-arrow-btn:disabled {
+      opacity: 0.38;
+      cursor: not-allowed;
+    }
+
+    .task-page-indicator {
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: #8a4b00;
+      white-space: nowrap;
+      min-width: 44px;
+      text-align: center;
+    }
+
     main {
       max-width: 1360px;
       margin: 1.75rem auto;
@@ -512,11 +645,11 @@
     }
 
     /* =======================================================
-       SLR DRAFTING + SIDE-BY-SIDE TEAM CHAT LAYOUT
+       SLR DRAFTING + TOPIC-TITLE-SCOPED TEAM CHAT LAYOUT
        ======================================================= */
     .drafting-split-layout {
       display: grid;
-      grid-template-columns: 1fr 370px;
+      grid-template-columns: 1fr 390px;
       gap: 1.5rem;
       align-items: start;
     }
@@ -531,22 +664,45 @@
       display: flex;
       flex-direction: column;
       height: calc(100vh - 105px);
-      min-height: 520px;
-      max-height: 780px;
+      min-height: 540px;
+      max-height: 800px;
     }
 
     .chat-header {
-      padding: 0.95rem 1.15rem;
+      padding: 0.9rem 1.05rem;
       border-bottom: 1px solid var(--border);
       background: #f8f9fa;
       border-radius: var(--radius) var(--radius) 0 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+
+    .chat-header-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 0.5rem;
     }
 
-    .chat-header h3 { font-size: 1rem; color: var(--text-main); }
+    .chat-header h3 { font-size: 0.96rem; color: var(--text-main); }
+
+    .chat-topic-title-banner {
+      background: #e8f0fe;
+      border: 1px solid #d2e3fc;
+      border-radius: 6px;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.8rem;
+      color: var(--primary-dark);
+      line-height: 1.35;
+    }
+
+    .chat-topic-authors-meta {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+      line-height: 1.35;
+    }
 
     .chat-messages-box {
       flex: 1;
@@ -783,13 +939,14 @@
 
     @media (max-width: 1024px) {
       .drafting-split-layout { grid-template-columns: 1fr; }
-      .chat-sidebar { position: static; height: 480px; }
+      .chat-sidebar { position: static; height: 500px; }
       .grid-2 { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 768px) {
       .nav-container { flex-direction: column; height: auto; padding: 0.75rem 0; gap: 0.5rem; }
       .progress-sticky-bar { top: 0; }
+      .task-bar-container { flex-direction: column; align-items: stretch; gap: 0.45rem; }
     }
   </style>
 </head>
@@ -880,7 +1037,7 @@
       </div>
     </header>
 
-    <!-- USER PROFILE & SYNC BAR -->
+    <!-- USER PROFILE & UPDATE/REFRESH BAR -->
     <div class="sync-bar">
       <div class="sync-container">
         <div class="user-profile-pill" id="session-user-display"></div>
@@ -888,15 +1045,30 @@
           <button type="button" class="btn btn-white btn-sm" style="border: 1px solid #aecbfa;" onclick="switchTab('my-profile')">
             👤 Edit My Profile
           </button>
-          <button type="button" class="btn btn-white btn-sm" style="border: 1px solid #aecbfa;" onclick="syncUserWorkspace(false)">
-            ↻ Sync with Google Sheet
+          <button type="button" class="btn btn-white btn-sm" style="border: 1px solid #aecbfa;" onclick="syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID)">
+            ↻ Update/Refresh Dashboard
           </button>
-          <a href="https://docs.google.com/spreadsheets/d/1_G9Q2O9PX7QUd9iz7wW9OnUmAgJEWcE53Vuvcg2udSY/edit?usp=sharing" target="_blank" id="master-sheet-link" class="btn btn-white btn-sm" style="border: 1px solid #aecbfa; display:none;">
-            Open Master Sheet ↗
-          </a>
           <button type="button" class="btn btn-danger-outline btn-sm" onclick="logoutUser()">
             Logout
           </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- COMPACT TASK SECTION (MAX 2 SINGLE-LINE REQUESTS + UP/DOWN ARROWS) -->
+    <div id="pending-tasks-bar" class="task-bar-wrapper">
+      <div class="task-bar-container">
+        <div class="task-bar-label">
+          <span>📋 Pending Tasks</span>
+          <span class="task-bar-count" id="task-bar-total-badge">0</span>
+        </div>
+
+        <div class="task-rows-viewport" id="task-rows-viewport"></div>
+
+        <div class="task-arrows-box" id="task-arrows-box" style="display: none;">
+          <span class="task-page-indicator" id="task-page-indicator">1-2 / 2</span>
+          <button type="button" class="task-arrow-btn" id="task-arrow-up" title="Previous request" onclick="scrollTaskList(-1)">▲</button>
+          <button type="button" class="task-arrow-btn" id="task-arrow-down" title="Next request" onclick="scrollTaskList(1)">▼</button>
         </div>
       </div>
     </div>
@@ -906,7 +1078,7 @@
       <section id="overview" class="tab-content active">
         <div class="hero">
           <h1>Systematic Literature Review Workshop</h1>
-          <p>Upload your academic profile for matching, propose your systematic review topic as a Corresponding Author, select from the Topic Directory to join a research team, and draft your manuscript collaboratively with live team chat.</p>
+          <p>Upload your academic profile for matching, propose your systematic review topic as a Corresponding Author, select from the Topic Directory to join a research team, and draft your manuscript collaboratively with topic-specific live team chat.</p>
           <div class="btn-group">
             <button class="btn btn-white" onclick="switchTab('my-profile')">Upload My Profile</button>
             <button class="btn btn-outline" onclick="switchTab('propose-topic')">Propose a Topic (Become Lead)</button>
@@ -929,7 +1101,7 @@
             <div>
               <span class="badge badge-green">Step 2 • Lead Author</span>
               <h3>Propose a Review Topic</h3>
-              <p>Submit your systematic review topic to become the <strong>Corresponding Author</strong> (with edit/delete &amp; team member control) and unlock <strong>5. SLR Drafting</strong>.</p>
+              <p>Submit your systematic review topic to become the <strong>Corresponding Author</strong> (approve/deny requests via Task Bar or My Team Dashboard) and unlock <strong>5. SLR Drafting</strong>.</p>
             </div>
             <button type="button" class="btn btn-primary" onclick="switchTab('propose-topic')">Submit Topic Proposal</button>
           </div>
@@ -965,7 +1137,7 @@
               Click the <strong>👤 Profile symbol</strong> on any topic to view the proposer's researcher profile for matching, apply as Co-Author, or manage your own topics.
             </p>
           </div>
-          <button class="btn btn-primary btn-sm" onclick="syncUserWorkspace(false)">↻ Refresh Topics</button>
+          <button class="btn btn-primary btn-sm" onclick="syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID)">↻ Update/Refresh Dashboard</button>
         </div>
 
         <div id="join-notification-banner" class="alert-box"></div>
@@ -1000,7 +1172,7 @@
           <span class="badge badge-green">Corresponding Author Registration</span>
           <h2 style="margin-bottom: 0.35rem;">Submit New Systematic Review Topic Proposal</h2>
           <p style="margin-bottom: 1.25rem;">
-            Submitting this proposal adds your topic to the Google Sheet, links your uploaded researcher profile, sets you as the <strong>Corresponding Author</strong>, and unlocks <strong>5. SLR Drafting</strong>.
+            Submitting this proposal adds your topic to the Google Sheet, links your uploaded researcher profile, sets you as the <strong>Corresponding Author</strong>, and creates a dedicated chat room &amp; team roster for your Topic Title.
           </p>
 
           <div id="proposal-notification-banner" class="alert-box"></div>
@@ -1056,18 +1228,19 @@
         </div>
       </section>
 
-      <!-- TAB 4: MY TEAM DASHBOARD -->
+      <!-- TAB 4: MY TEAM MEMBER DASHBOARD -->
       <section id="participant-dash" class="tab-content">
 
-        <!-- TEAM METRICS CARD -->
+        <!-- ACTIVE TOPIC SELECTOR (IF USER HAS MULTIPLE TOPICS) & TEAM METRICS CARD -->
         <div class="card" style="margin-bottom: 1.5rem;">
           <div class="dashboard-header" style="margin-bottom: 1rem;">
             <div>
-              <h3>My Team Metrics (<code>TEAMS_PIPELINE</code>)</h3>
-              <p style="margin: 0; font-size: 0.85rem;">Track your team's screening counts and milestone status.</p>
+              <h3>My Team Member Dashboard &amp; Metrics (<code>TEAMS_PIPELINE</code>)</h3>
+              <p style="margin: 0; font-size: 0.85rem;">Approve or deny co-author requests, manage accepted team members for your topic title, and update screening progress.</p>
             </div>
             <div class="btn-group">
-              <button type="button" class="btn btn-primary btn-sm" onclick="syncUserWorkspace(false)">↻ Refresh Team Data</button>
+              <select id="dash-topic-switcher" class="form-control" style="width:auto; min-width:250px; display:none;" onchange="handleSwitchActiveTopic(this.value)"></select>
+              <button type="button" class="btn btn-primary btn-sm" onclick="syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID)">↻ Update/Refresh Dashboard</button>
               <button type="button" id="btn-update-metrics" class="btn btn-secondary btn-sm" onclick="pushDraftToGoogleSheet()">
                 Update Metrics in Sheet
               </button>
@@ -1103,7 +1276,7 @@
           </div>
         </div>
 
-        <!-- CO-AUTHOR REQUESTS & ACCEPTED TEAM MEMBERS MANAGEMENT -->
+        <!-- CO-AUTHOR REQUESTS (APPROVE / DENY) & ACCEPTED TEAM MEMBERS MANAGEMENT -->
         <div class="grid-2">
           <!-- ALL CO-AUTHOR REQUESTS -->
           <div class="card" style="justify-content: flex-start;">
@@ -1111,7 +1284,7 @@
               <div>
                 <h3>Co-Author Join Requests</h3>
                 <p style="margin: 0; font-size: 0.84rem;" id="dash-requests-subtitle">
-                  Inspect applicant profiles and manage co-author requests for your topic.
+                  Corresponding Authors can inspect applicant profiles and Approve or Deny co-author requests here or in the top Task Section.
                 </p>
               </div>
               <span class="badge badge-amber" id="dash-join-req-badge" style="margin: 0;">0 Requests</span>
@@ -1127,7 +1300,7 @@
               <div>
                 <h3>Accepted Team Members &amp; Co-Authors</h3>
                 <p style="margin: 0; font-size: 0.84rem;" id="dash-members-subtitle">
-                  Active team roster. Corresponding Authors can view profiles or remove members.
+                  Active team roster for this Topic Title. Corresponding Authors can view profiles or remove members.
                 </p>
               </div>
               <span class="badge badge-green" id="dash-members-count-badge" style="margin: 0;">0 Members</span>
@@ -1151,17 +1324,17 @@
         </div>
       </section>
 
-      <!-- TAB 5: SLR DRAFTING WORKSPACE + TEAM MESSAGING SIDEBAR -->
+      <!-- TAB 5: SLR DRAFTING WORKSPACE + TOPIC-TITLE-BASED TEAM MESSAGING SIDEBAR -->
       <section id="slr-drafting" class="tab-content">
 
         <!-- LOCKED STATE -->
         <div id="drafting-locked-view" class="card" style="text-align: center; padding: 3rem 1.5rem;">
           <span class="badge badge-amber" style="margin: 0 auto 0.75rem auto;">Team Assignment Required</span>
-          <h2>SLR Drafting Workspace &amp; Team Chat Locked</h2>
+          <h2>SLR Drafting Workspace &amp; Topic Chat Locked</h2>
           <p style="max-width: 600px; margin: 0.5rem auto 1.5rem auto;">
-            For privacy, you can only view and reply to messages once you are accepted onto a team. To unlock <strong>5. SLR Drafting &amp; Team Chat</strong>:
+            For privacy, each Topic Title has its own private manuscript and chat room for its Corresponding Author and accepted Co-Authors. To unlock <strong>5. SLR Drafting &amp; Topic Chat</strong>:
             <br>1) Submit a Topic Proposal in <strong>Step 3</strong> to become a <strong>Corresponding Author</strong>, OR
-            <br>2) Select a topic in <strong>Step 2</strong> and be <strong>Accepted</strong> by its Corresponding Author as a Co-Author.
+            <br>2) Select a topic in <strong>Step 2</strong> and be <strong>Approved</strong> by its Corresponding Author as a Co-Author.
           </p>
           <div id="my-requests-status-box" style="max-width: 600px; margin: 0 auto 1.5rem auto; text-align: left;"></div>
           <div class="btn-group" style="justify-content: center;">
@@ -1170,11 +1343,11 @@
           </div>
         </div>
 
-        <!-- UNLOCKED WORKSPACE (TWO-COLUMN: LEFT = MANUSCRIPT, RIGHT = TEAM CHAT) -->
+        <!-- UNLOCKED WORKSPACE (TWO-COLUMN: LEFT = MANUSCRIPT, RIGHT = TOPIC-TITLE CHAT) -->
         <div id="drafting-unlocked-view" style="display: none;">
           <div class="drafting-split-layout">
 
-            <!-- LEFT COLUMN: MANUSCRIPT EDITOR & APPROVAL QUEUES -->
+            <!-- LEFT COLUMN: MANUSCRIPT EDITOR & SUGGESTED EDITS APPROVAL QUEUE -->
             <div>
               <!-- ROLE BANNER -->
               <div id="role-mode-banner" class="alert-box alert-info"></div>
@@ -1183,34 +1356,25 @@
               <div id="corr-topic-manage-bar" class="draft-section" style="display:none; border-left: 4px solid var(--secondary);">
                 <div class="draft-section-header" style="margin-bottom:0;">
                   <div>
-                    <h3>Manage Your Submitted Topic (<span id="manage-topic-id-label"></span>)</h3>
+                    <h3>Manage Topic (<span id="manage-topic-id-label"></span>)</h3>
                     <p style="font-size:0.86rem; color:var(--text-muted);" id="manage-topic-title-label"></p>
                   </div>
                   <div class="btn-group">
-                    <button type="button" class="btn btn-white btn-sm" style="border: 1px solid var(--border);" onclick="switchTab('participant-dash')">Manage Members</button>
+                    <button type="button" class="btn btn-white btn-sm" style="border: 1px solid var(--border);" onclick="switchTab('participant-dash')">Requests &amp; Team Members</button>
                     <button type="button" class="btn btn-primary btn-sm" onclick="openEditActiveTopicModal()">Edit Your Topic</button>
                     <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteActiveTopic()">Delete Topic</button>
                   </div>
                 </div>
               </div>
 
-              <!-- CORRESPONDING AUTHOR / ADMIN APPROVAL QUEUES -->
+              <!-- CORRESPONDING AUTHOR / ADMIN SUGGESTED EDITS QUEUE (JOIN REQUESTS REMOVED FROM HERE) -->
               <div id="corresponding-author-panels" style="display: none;">
-                <div class="draft-section" style="border-left: 4px solid var(--warning);">
-                  <div class="draft-section-header">
-                    <h3>Incoming Co-Author Join Requests</h3>
-                    <span class="badge badge-amber" id="join-req-count">0 Pending</span>
-                  </div>
-                  <p class="section-hint">Click <strong>👤 View Profile</strong> to inspect an applicant's uploaded profile before accepting them onto your team.</p>
-                  <div id="incoming-join-requests-list"></div>
-                </div>
-
                 <div class="draft-section" style="border-left: 4px solid var(--primary);">
                   <div class="draft-section-header">
                     <h3>Co-Author Suggested Edits (Approval Queue)</h3>
                     <span class="badge badge-blue" id="suggested-edits-count">0 Pending</span>
                   </div>
-                  <p class="section-hint">Review suggested edits from accepted co-authors. Clicking <strong>Accept &amp; Merge</strong> appends their text directly into your manuscript.</p>
+                  <p class="section-hint">Review suggested edits from accepted co-authors on this topic. Clicking <strong>Accept &amp; Merge</strong> appends their text directly into your manuscript.</p>
                   <div id="incoming-suggestions-list"></div>
                 </div>
               </div>
@@ -1221,7 +1385,7 @@
                   <div>
                     <h2 style="font-size: 1.15rem;">SLR Manuscript Drafting (<span id="active-team-badge"></span>)</h2>
                     <p style="font-size: 0.83rem; color: var(--text-muted);">
-                      Completion tracker (<span id="completed-count">0</span>/9 sections filled).
+                      Topic: <strong id="drafting-topic-title-display" style="color: var(--text-main);">—</strong> • (<span id="completed-count">0</span>/9 sections filled)
                     </p>
                   </div>
                   <div class="progress-stats">
@@ -1246,7 +1410,7 @@
                   <h3>1. Manuscript Authorship</h3>
                   <span class="status-pill" id="status-authorship">Pending</span>
                 </div>
-                <p class="section-hint">Corresponding Author and accepted Co-Authors with their institutional affiliations and roles.</p>
+                <p class="section-hint">Corresponding Author and accepted Co-Authors specifically assigned to this Topic Title.</p>
 
                 <div id="verified-team-roster" class="coauthor-roster-box"></div>
 
@@ -1395,19 +1559,27 @@
               </div>
             </div>
 
-            <!-- RIGHT COLUMN: AUTHOR & ACCEPTED CO-AUTHOR TEAM MESSAGING BOX -->
+            <!-- RIGHT COLUMN: TOPIC-TITLE-BASED TEAM MESSAGING BOX -->
             <aside class="chat-sidebar">
               <div class="chat-header">
-                <div>
-                  <h3>Team Discussion Chat</h3>
-                  <span id="chat-participants-count" style="font-size: 0.76rem; color: var(--secondary); font-weight: 600;">Approved Team Members Only</span>
+                <div class="chat-header-top">
+                  <h3>Topic Discussion Chat</h3>
+                  <button type="button" class="btn btn-white btn-sm" style="border: 1px solid var(--border); padding: 0.25rem 0.6rem; font-size: 0.76rem;" onclick="refreshChatMessagesOnly()">↻ Refresh</button>
                 </div>
-                <button type="button" class="btn btn-white btn-sm" style="border: 1px solid var(--border);" onclick="refreshChatMessagesOnly()">↻ Refresh</button>
+
+                <!-- TOPIC TITLE SWITCHER (VISIBLE WHEN USER HAS MULTIPLE TOPICS) -->
+                <select id="chat-topic-switcher" class="form-control" style="font-size: 0.8rem; padding: 0.35rem 0.5rem; display: none;" onchange="handleSwitchActiveTopic(this.value)"></select>
+
+                <!-- ACTIVE TOPIC TITLE & SPECIFIC AUTHORS FOR THIS TOPIC -->
+                <div class="chat-topic-title-banner">
+                  <div style="font-weight: 700;" id="chat-topic-title-heading">Topic: Loading...</div>
+                  <div class="chat-topic-authors-meta" id="chat-topic-authors-summary">Corresponding Author &amp; Co-Authors</div>
+                </div>
               </div>
 
               <div class="chat-messages-box" id="team-chat-messages">
                 <p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-top: 1rem;">
-                  No messages yet. Start coordinating with your approved team!
+                  No messages for this topic title yet. Start coordinating with your topic's authors!
                 </p>
               </div>
 
@@ -1416,13 +1588,13 @@
                   id="team-chat-input"
                   class="form-control"
                   rows="2"
-                  placeholder="Write a message... (Enter to send, Shift+Enter for new line)"
+                  placeholder="Message authors of this topic... (Enter to send)"
                   required
                   style="resize: none; font-size: 0.88rem;"
                   onkeydown="handleChatKeydown(event)"
                 ></textarea>
                 <button type="submit" id="btn-send-chat" class="btn btn-primary btn-sm" style="width: 100%; justify-content: center;">
-                  Send Message
+                  Send to Topic Chat
                 </button>
               </form>
             </aside>
@@ -1557,12 +1729,12 @@
         <div class="card" style="margin-bottom: 1.5rem;">
           <div class="dashboard-header" style="margin-bottom:0.5rem;">
             <div>
-              <h3>Full Access: Inspect &amp; Edit Any User's SLR Manuscript Draft</h3>
-              <p style="font-size:0.85rem; margin:0;">Select any topic below to view/edit its manuscript, team members, and team chat.</p>
+              <h3>Full Access: Inspect &amp; Edit Any Topic's Manuscript, Members &amp; Topic Chat</h3>
+              <p style="font-size:0.85rem; margin:0;">Select any topic title below to inspect/edit its manuscript, co-authors, and topic-specific chat room.</p>
             </div>
             <div class="btn-group">
               <select id="admin-team-selector" class="form-control" style="width:auto; min-width:260px;"></select>
-              <button type="button" class="btn btn-primary btn-sm" onclick="adminLoadSelectedTeamDraft()">Open &amp; Edit Team Draft</button>
+              <button type="button" class="btn btn-primary btn-sm" onclick="adminLoadSelectedTeamDraft()">Open &amp; Edit Topic Draft</button>
             </div>
           </div>
         </div>
@@ -1641,6 +1813,7 @@
 
       <form onsubmit="submitJoinApplication(event)">
         <input type="hidden" id="modal-topic-id">
+        <input type="hidden" id="modal-topic-title-hidden">
         <div class="form-group">
           <label>Your Full Name *</label>
           <input type="text" id="modal-applicant-name" class="form-control" required>
@@ -1718,7 +1891,7 @@
       </div>
 
       <div id="view-prof-topic-box" class="profile-detail-block" style="display:none; background:#e8f0fe; border-color:#d2e3fc;">
-        <strong class="block-label" style="color:var(--primary-dark);">Proposed Topic Context</strong>
+        <strong class="block-label" style="color:var(--primary-dark);">Topic Context</strong>
         <div id="view-prof-topic-text" style="font-weight:600; color:var(--text-main);"></div>
       </div>
 
@@ -1752,7 +1925,13 @@
 
     let LOGGED_IN_USER = null;
     let WORKSPACE_DATA = null;
+    let ACTIVE_SELECTED_TEAM_ID = null;
     let chatPollInterval = null;
+
+    // Task bar pagination state (displays max 2 single-line requests at once; ▲ / ▼ arrows scroll)
+    let PENDING_TASK_REQUESTS = [];
+    let TASK_SCROLL_INDEX = 0;
+    const MAX_VISIBLE_TASK_LINES = 2;
 
     // In-memory + localStorage profile cache keyed by lowercase email
     let USER_PROFILES_MAP = loadCachedProfiles();
@@ -1939,6 +2118,7 @@
 
     function unlockPortalForUser(user) {
       LOGGED_IN_USER = user;
+      ACTIVE_SELECTED_TEAM_ID = null;
 
       if (user.profile) {
         cacheProfileRecord(user.email, user.profile);
@@ -1964,7 +2144,6 @@
       `;
 
       document.getElementById('nav-admin-btn').style.display = isAdmin ? 'inline-block' : 'none';
-      document.getElementById('master-sheet-link').style.display = isAdmin ? 'inline-flex' : 'none';
 
       document.getElementById('prop-name').value = user.name || "";
       document.getElementById('prop-email').value = user.email || "";
@@ -1981,6 +2160,10 @@
       stopChatAutoRefresh();
       LOGGED_IN_USER = null;
       WORKSPACE_DATA = null;
+      ACTIVE_SELECTED_TEAM_ID = null;
+      PENDING_TASK_REQUESTS = [];
+      TASK_SCROLL_INDEX = 0;
+      document.getElementById('pending-tasks-bar').style.display = 'none';
       document.getElementById('protected-app').style.display = 'none';
       document.getElementById('auth-gate').style.display = 'flex';
       document.getElementById('login-password').value = '';
@@ -1989,7 +2172,106 @@
     }
 
     // ==========================================
-    // 1B. MY PROFILE UPLOAD, PREVIEW & MATCHING MODAL
+    // 1B. COMPACT TOP TASK SECTION (1-2 LINES + UP/DOWN ARROWS)
+    // ==========================================
+    function updateTopTaskSection(requestsList, canApprove) {
+      const bar = document.getElementById('pending-tasks-bar');
+      if (!canApprove || !Array.isArray(requestsList)) {
+        PENDING_TASK_REQUESTS = [];
+        bar.style.display = 'none';
+        return;
+      }
+
+      // Filter strictly pending requests
+      PENDING_TASK_REQUESTS = requestsList.filter(r => {
+        const st = String(r.status || 'Pending').trim().toLowerCase();
+        return st === 'pending';
+      });
+
+      if (PENDING_TASK_REQUESTS.length === 0) {
+        bar.style.display = 'none';
+        return;
+      }
+
+      // Clamp scroll index so viewport always stays valid
+      const maxStart = Math.max(0, PENDING_TASK_REQUESTS.length - MAX_VISIBLE_TASK_LINES);
+      if (TASK_SCROLL_INDEX > maxStart) TASK_SCROLL_INDEX = maxStart;
+      if (TASK_SCROLL_INDEX < 0) TASK_SCROLL_INDEX = 0;
+
+      renderTopTaskViewport();
+    }
+
+    function scrollTaskList(direction) {
+      const maxStart = Math.max(0, PENDING_TASK_REQUESTS.length - MAX_VISIBLE_TASK_LINES);
+      TASK_SCROLL_INDEX = Math.min(maxStart, Math.max(0, TASK_SCROLL_INDEX + direction));
+      renderTopTaskViewport();
+    }
+
+    function renderTopTaskViewport() {
+      const bar = document.getElementById('pending-tasks-bar');
+      const viewport = document.getElementById('task-rows-viewport');
+      const totalBadge = document.getElementById('task-bar-total-badge');
+      const arrowsBox = document.getElementById('task-arrows-box');
+      const indicator = document.getElementById('task-page-indicator');
+      const upBtn = document.getElementById('task-arrow-up');
+      const downBtn = document.getElementById('task-arrow-down');
+
+      const total = PENDING_TASK_REQUESTS.length;
+      if (total === 0) {
+        bar.style.display = 'none';
+        return;
+      }
+
+      bar.style.display = 'block';
+      totalBadge.textContent = total;
+
+      const slice = PENDING_TASK_REQUESTS.slice(TASK_SCROLL_INDEX, TASK_SCROLL_INDEX + MAX_VISIBLE_TASK_LINES);
+
+      viewport.innerHTML = slice.map(r => {
+        const appName = r.applicantName || r.applicantEmail || "Applicant";
+        const appEmail = r.applicantEmail || "";
+        const topicId = r.topicId || (WORKSPACE_DATA && WORKSPACE_DATA.participant ? WORKSPACE_DATA.participant.teamId : "");
+        const topicTitle = getTopicTitleById(topicId) || r.topicTitle || topicId;
+
+        if (r.applicantProfile) {
+          cacheProfileRecord(appEmail, r.applicantProfile);
+        }
+
+        return `
+          <div class="task-single-line">
+            <div class="task-line-info" title="${escapeHtml(appName)} (${escapeHtml(appEmail)}) requested to join &quot;${escapeHtml(topicTitle)}&quot; — Skills: ${escapeHtml(r.expertise || '')}">
+              <strong>Co-Author Request:</strong> ${escapeHtml(appName)} (${escapeHtml(appEmail)}) → <em>${escapeHtml(topicTitle)}</em>
+              ${r.expertise ? ` • <span style="color:var(--text-muted);">${escapeHtml(r.expertise)}</span>` : ''}
+            </div>
+            <div class="task-line-actions">
+              <button type="button" class="profile-symbol-btn" style="padding:0.12rem 0.5rem; font-size:0.72rem;" onclick="openProfileModal('${escapeJsStr(appEmail)}', 'Co-Author Applicant Profile', 'Requesting to join: ${escapeJsStr(topicTitle)}')">
+                ${PROFILE_SVG_ICON} Profile
+              </button>
+              <button type="button" class="task-btn-xs task-btn-approve" onclick="decideJoinRequest('${escapeJsStr(r.requestId)}', 'Accepted')">
+                ✓ Approve
+              </button>
+              <button type="button" class="task-btn-xs task-btn-deny" onclick="decideJoinRequest('${escapeJsStr(r.requestId)}', 'Rejected')">
+                ✕ Deny
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (total > MAX_VISIBLE_TASK_LINES) {
+        arrowsBox.style.display = 'flex';
+        const startNum = TASK_SCROLL_INDEX + 1;
+        const endNum = Math.min(total, TASK_SCROLL_INDEX + MAX_VISIBLE_TASK_LINES);
+        indicator.textContent = `${startNum}–${endNum} of ${total}`;
+        upBtn.disabled = TASK_SCROLL_INDEX <= 0;
+        downBtn.disabled = TASK_SCROLL_INDEX + MAX_VISIBLE_TASK_LINES >= total;
+      } else {
+        arrowsBox.style.display = 'none';
+      }
+    }
+
+    // ==========================================
+    // 1C. MY PROFILE UPLOAD, PREVIEW & MATCHING MODAL
     // ==========================================
     function getInitials(name) {
       const parts = String(name || "?").trim().split(/\s+/).filter(Boolean);
@@ -2097,7 +2379,6 @@
     function handleProfileCvUpload(event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      // Keep cell payload safe for Google Sheets (50k char cell limit)
       if (file.size > 35 * 1024) {
         alert("This file is larger than 35 KB. To stay within Google Sheets cell size limits, please upload your full PDF CV to Google Drive and paste the shareable link in the 'ORCID / Google Scholar / CV Link' field!");
         event.target.value = "";
@@ -2152,7 +2433,6 @@
       const banner = document.getElementById('profile-save-banner');
       const profilePayload = collectMyProfileFormPayload();
 
-      // Update local user session & cache immediately
       LOGGED_IN_USER.name = profilePayload.name || LOGGED_IN_USER.name;
       LOGGED_IN_USER.affiliation = profilePayload.affiliation || LOGGED_IN_USER.affiliation;
       cacheProfileRecord(LOGGED_IN_USER.email, profilePayload);
@@ -2290,7 +2570,6 @@
       renderProfileModalContents(initialProf, contextLabel, topicSummary);
       document.getElementById('profile-view-modal').classList.add('open');
 
-      // Also fetch latest profile from Google Sheet backend if available
       callBackend('getUserProfile', { email: targetEmail }, (res) => {
         if (res && res.status === "success" && res.profile) {
           cacheProfileRecord(targetEmail, res.profile);
@@ -2305,17 +2584,104 @@
     }
 
     // ==========================================
-    // 2. SYNC WORKSPACE, AUTHORSHIP, TEAM DASHBOARD & CHAT
+    // 2. TOPIC HELPERS & MULTI-TOPIC SWITCHING
+    // ==========================================
+    function getTopicTitleById(teamId) {
+      if (!teamId || !WORKSPACE_DATA) return "";
+      if (WORKSPACE_DATA.activeTopic && WORKSPACE_DATA.activeTopic.id === teamId && WORKSPACE_DATA.activeTopic.title) {
+        return WORKSPACE_DATA.activeTopic.title;
+      }
+      if (WORKSPACE_DATA.teamMetrics && WORKSPACE_DATA.participant && WORKSPACE_DATA.participant.teamId === teamId && WORKSPACE_DATA.teamMetrics.topicTitle) {
+        return WORKSPACE_DATA.teamMetrics.topicTitle;
+      }
+      if (Array.isArray(WORKSPACE_DATA.topics)) {
+        const found = WORKSPACE_DATA.topics.find(t => t.id === teamId);
+        if (found && found.title) return found.title;
+      }
+      return teamId;
+    }
+
+    function getUserAccessibleTopics(res) {
+      if (!LOGGED_IN_USER || !res) return [];
+      const myEmail = LOGGED_IN_USER.email.toLowerCase();
+      const isAdmin = myEmail === ADMIN_EMAIL;
+      const allTopics = Array.isArray(res.topics) ? res.topics : [];
+
+      if (isAdmin) return allTopics;
+
+      // Collect topics user leads as Corresponding Author, plus topics where user is accepted or currently active
+      const accessibleMap = new Map();
+      if (Array.isArray(res.userTopics)) {
+        res.userTopics.forEach(ut => {
+          if (ut && ut.id) accessibleMap.set(ut.id, ut);
+        });
+      }
+      allTopics.forEach(t => {
+        if (String(t.corrEmail || "").toLowerCase() === myEmail) {
+          accessibleMap.set(t.id, t);
+        }
+      });
+      if (Array.isArray(res.myJoinRequests)) {
+        res.myJoinRequests.forEach(jr => {
+          if (String(jr.status || "").toLowerCase() === "accepted" && jr.topicId) {
+            const match = allTopics.find(t => t.id === jr.topicId) || { id: jr.topicId, title: jr.topicTitle || jr.topicId };
+            accessibleMap.set(jr.topicId, match);
+          }
+        });
+      }
+      if (res.participant && res.participant.teamId) {
+        const activeId = res.participant.teamId;
+        if (!accessibleMap.has(activeId)) {
+          const match = allTopics.find(t => t.id === activeId) || {
+            id: activeId,
+            title: (res.activeTopic && res.activeTopic.title) || (res.teamMetrics && res.teamMetrics.topicTitle) || activeId
+          };
+          accessibleMap.set(activeId, match);
+        }
+      }
+      return Array.from(accessibleMap.values());
+    }
+
+    function populateTopicSwitchers(accessibleTopics, currentTeamId) {
+      const dashSelect = document.getElementById('dash-topic-switcher');
+      const chatSelect = document.getElementById('chat-topic-switcher');
+
+      if (!accessibleTopics || accessibleTopics.length <= 1) {
+        if (dashSelect) dashSelect.style.display = 'none';
+        if (chatSelect) chatSelect.style.display = 'none';
+        return;
+      }
+
+      const optionsHtml = accessibleTopics.map(t => {
+        const selected = t.id === currentTeamId ? 'selected' : '';
+        return `<option value="${escapeHtml(t.id)}" ${selected}>Topic: ${escapeHtml(t.title)} (${escapeHtml(t.id)})</option>`;
+      }).join('');
+
+      [dashSelect, chatSelect].forEach(sel => {
+        if (sel) {
+          sel.innerHTML = optionsHtml;
+          sel.style.display = 'block';
+        }
+      });
+    }
+
+    function handleSwitchActiveTopic(newTeamId) {
+      if (!newTeamId) return;
+      ACTIVE_SELECTED_TEAM_ID = newTeamId;
+      syncUserWorkspace(false, newTeamId);
+    }
+
+    // ==========================================
+    // 2B. SYNC WORKSPACE, AUTHORSHIP, TASK BAR, TEAM DASHBOARD & TOPIC CHAT
     // ==========================================
     function syncUserWorkspace(autoOpenDrafting = false, targetTeamId = null) {
       if (!LOGGED_IN_USER) return;
       const isAdmin = LOGGED_IN_USER.email.toLowerCase() === ADMIN_EMAIL;
-      const requestedTeam = isAdmin ? targetTeamId : null;
+      const requestedTeam = targetTeamId || ACTIVE_SELECTED_TEAM_ID || null;
 
       callBackend('loadTeamWorkspace', { email: LOGGED_IN_USER.email, targetTeamId: requestedTeam }, (res) => {
         WORKSPACE_DATA = res;
 
-        // Hydrate any profiles returned by Google Sheets
         if (res.profiles && typeof res.profiles === 'object') {
           Object.keys(res.profiles).forEach(em => cacheProfileRecord(em, res.profiles[em]));
         }
@@ -2329,14 +2695,16 @@
         }
 
         if (res.status === "unassigned") {
+          ACTIVE_SELECTED_TEAM_ID = null;
           document.getElementById('meta-team-id').value = "";
           document.getElementById('meta-topic-title').value = "";
           document.getElementById('team-chat-messages').innerHTML = '';
           document.getElementById('drafting-locked-view').style.display = 'block';
           document.getElementById('drafting-unlocked-view').style.display = 'none';
 
-          // Render My Team Dashboard for unassigned users (shows their submitted requests)
-          renderMyTeamDashboardPanels(false, isAdmin, [], res.myJoinRequests || [], null);
+          updateTopTaskSection([], false);
+          populateTopicSwitchers([], null);
+          renderMyTeamDashboardPanels(false, isAdmin, [], res.myJoinRequests || [], null, "");
 
           if (res.myJoinRequests && res.myJoinRequests.length > 0) {
             document.getElementById('my-requests-status-box').innerHTML = `
@@ -2353,9 +2721,10 @@
 
         if (res.status === "success") {
           const p = res.participant;
+          ACTIVE_SELECTED_TEAM_ID = p.teamId;
           const isCorresponding = p.role === "Corresponding Author" || isAdmin;
 
-          // Verify user is actually in the approved team group
+          // Approved members strictly belonging to this specific Topic Title
           const approvedMembers = Array.isArray(res.teamMembers) ? res.teamMembers : [];
           const isApprovedInGroup = isAdmin || approvedMembers.some(
             m => String(m.email || "").trim().toLowerCase() === LOGGED_IN_USER.email.toLowerCase()
@@ -2366,35 +2735,51 @@
             return;
           }
 
+          const activeTopicTitle =
+            (res.activeTopic && res.activeTopic.title) ||
+            (res.teamMetrics && res.teamMetrics.topicTitle) ||
+            getTopicTitleById(p.teamId) ||
+            p.teamId;
+
           const roleBadge = document.querySelector('#session-user-display .role-tag');
           if (roleBadge) {
             roleBadge.textContent = isAdmin ? "SUPER ADMIN" : p.role.toUpperCase();
             roleBadge.className = "role-tag " + (isAdmin ? "admin" : (isCorresponding ? "corr" : ""));
           }
 
+          // Update Topic Switchers if user belongs to multiple topics
+          const accessibleTopics = getUserAccessibleTopics(res);
+          populateTopicSwitchers(accessibleTopics, p.teamId);
+
           document.getElementById('meta-team-id').value = p.teamId;
+          document.getElementById('meta-topic-title').value = activeTopicTitle;
           document.getElementById('active-team-badge').textContent = `${p.teamId} • ${p.role}`;
+          document.getElementById('drafting-topic-title-display').textContent = activeTopicTitle;
+
           if (res.teamMetrics) {
-            document.getElementById('meta-topic-title').value = res.teamMetrics.topicTitle || "";
+            if (res.teamMetrics.topicTitle) {
+              document.getElementById('meta-topic-title').value = res.teamMetrics.topicTitle;
+            }
             document.getElementById('meta-screened-count').value = res.teamMetrics.screenedCount || 0;
             if (res.teamMetrics.stageStatus) document.getElementById('meta-stage-status').value = res.teamMetrics.stageStatus;
           }
 
-          // Render My Team Dashboard: Co-Author Requests + Accepted Team Members (with Remove button)
+          // Combine requests & update BOTH the Top Pending Task Section AND My Team Member Dashboard
           const combinedRequests = Array.isArray(res.allJoinRequests)
             ? res.allJoinRequests
             : (res.incomingJoinRequests || []);
-          renderMyTeamDashboardPanels(isCorresponding, isAdmin, approvedMembers, combinedRequests, p.teamId);
+
+          updateTopTaskSection(res.incomingJoinRequests || combinedRequests, isCorresponding || isAdmin);
+          renderMyTeamDashboardPanels(isCorresponding, isAdmin, approvedMembers, combinedRequests, p.teamId, activeTopicTitle);
 
           document.getElementById('drafting-locked-view').style.display = 'none';
           document.getElementById('drafting-unlocked-view').style.display = 'block';
 
-          // Render Verified Team Members Roster & Update Chat Participant Count
-          renderVerifiedTeamRoster(approvedMembers);
-          const countEl = document.getElementById('chat-participants-count');
-          if (countEl) {
-            countEl.textContent = `${approvedMembers.length} Approved Author${approvedMembers.length === 1 ? '' : 's'} (${p.teamId})`;
-          }
+          // Update Topic-Title-Scoped Chat Header (Corresponding Author + Co-Authors for THIS Topic Title)
+          updateTopicChatHeader(activeTopicTitle, p.teamId, approvedMembers);
+
+          // Render Verified Team Members Roster
+          renderVerifiedTeamRoster(approvedMembers, activeTopicTitle);
 
           // Populate Manuscript Draft
           if (res.draft) {
@@ -2427,8 +2812,8 @@
             document.getElementById('draft-references').value = res.draft.references || "";
           }
 
-          // Render Team Chat Messages
-          renderTeamChatMessages(res.teamMessages || []);
+          // Render Topic-Title-Scoped Chat Messages
+          renderTeamChatMessages(res.teamMessages || [], activeTopicTitle, p.teamId);
           refreshChatMessagesOnly();
 
           const topicBar = document.getElementById('corr-topic-manage-bar');
@@ -2440,7 +2825,7 @@
             topicBar.style.display = 'none';
           }
 
-          applyRolePermissions(isCorresponding, isAdmin, res.incomingJoinRequests || [], res.pendingSuggestions || []);
+          applyRolePermissions(isCorresponding, isAdmin, res.pendingSuggestions || []);
           updateDraftProgress();
 
           if (autoOpenDrafting) {
@@ -2451,46 +2836,56 @@
     }
 
     // ==========================================
-    // 2B. MY TEAM DASHBOARD: REQUESTS & MEMBER REMOVAL
+    // 2C. MY TEAM MEMBER DASHBOARD: APPROVE/DENY REQUESTS & REMOVE MEMBERS
     // ==========================================
-    function renderMyTeamDashboardPanels(isCorresponding, isAdmin, approvedMembers, requestsList, activeTeamId) {
+    function renderMyTeamDashboardPanels(isCorresponding, isAdmin, approvedMembers, requestsList, activeTeamId, activeTopicTitle) {
       const reqContainer = document.getElementById('dash-coauthor-requests-container');
       const reqBadge = document.getElementById('dash-join-req-badge');
       const memContainer = document.getElementById('dash-accepted-members-container');
       const memBadge = document.getElementById('dash-members-count-badge');
+      const membersSubtitle = document.getElementById('dash-members-subtitle');
 
-      // 1. Render Co-Author Requests Panel
+      if (membersSubtitle) {
+        membersSubtitle.innerHTML = activeTopicTitle
+          ? `Topic: <strong>${escapeHtml(activeTopicTitle)}</strong>. Corresponding Author can view profiles or remove members.`
+          : `Active team roster. Corresponding Authors can view profiles or remove members.`;
+      }
+
+      // 1. Render Co-Author Join Requests Panel (with Approve / Deny buttons)
       const safeRequests = Array.isArray(requestsList) ? requestsList : [];
-      reqBadge.textContent = `${safeRequests.length} Request${safeRequests.length === 1 ? '' : 's'}`;
+      const pendingCount = safeRequests.filter(r => String(r.status || 'Pending').toLowerCase() === 'pending').length;
+      reqBadge.textContent = pendingCount > 0 ? `${pendingCount} Pending` : `${safeRequests.length} Request${safeRequests.length === 1 ? '' : 's'}`;
 
       if (!activeTeamId) {
-        // User has no assigned team yet — show their own outgoing requests if any
         if (safeRequests.length === 0) {
           reqContainer.innerHTML = `<p style="font-size:0.88rem; color:var(--text-muted); margin:0;">No co-author requests yet. Propose a topic to receive requests, or apply to join a topic in <strong>2. Topic Directory</strong>.</p>`;
         } else {
           reqContainer.innerHTML = safeRequests.map(r => {
             const st = String(r.status || 'Pending');
+            const displayStatus = st === 'Rejected' ? 'Denied' : st;
             const badgeCls = st === 'Accepted' ? 'badge-green' : (st === 'Rejected' ? 'badge-red' : 'badge-amber');
             return `
               <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem; border:1px solid var(--border); border-radius:6px; margin-bottom:0.5rem; flex-wrap:wrap; gap:0.5rem;">
                 <div>
-                  <strong>${escapeHtml(r.topicId)}</strong> — ${escapeHtml(r.topicTitle || '')}<br>
+                  <strong>${escapeHtml(r.topicTitle || r.topicId)}</strong> <span style="font-size:0.78rem; color:var(--text-muted);">(${escapeHtml(r.topicId)})</span><br>
                   <span style="font-size:0.8rem; color:var(--text-muted);">Your Application Status</span>
                 </div>
-                <span class="badge ${badgeCls}" style="margin:0;">${escapeHtml(st)}</span>
+                <span class="badge ${badgeCls}" style="margin:0;">${escapeHtml(displayStatus)}</span>
               </div>
             `;
           }).join('');
         }
       } else if (safeRequests.length === 0) {
-        reqContainer.innerHTML = `<p style="font-size:0.88rem; color:var(--text-muted); margin:0;">No pending or recorded co-author join requests for topic <strong>${escapeHtml(activeTeamId)}</strong>.</p>`;
+        reqContainer.innerHTML = `<p style="font-size:0.88rem; color:var(--text-muted); margin:0;">No co-author join requests for <strong>${escapeHtml(activeTopicTitle || activeTeamId)}</strong> yet.</p>`;
       } else {
         reqContainer.innerHTML = safeRequests.map(r => {
           const st = String(r.status || 'Pending');
           const isPending = st.toLowerCase() === 'pending';
+          const displayStatus = st === 'Rejected' ? 'Denied' : (st === 'Accepted' ? 'Approved' : st);
           const badgeCls = st === 'Accepted' ? 'badge-green' : (st === 'Rejected' ? 'badge-red' : 'badge-amber');
           const appEmail = r.applicantEmail || "";
           const appName = r.applicantName || appEmail;
+          const reqTopicTitle = getTopicTitleById(r.topicId || activeTeamId) || activeTopicTitle || activeTeamId;
 
           if (r.applicantProfile) {
             cacheProfileRecord(appEmail, r.applicantProfile);
@@ -2498,23 +2893,24 @@
 
           return `
             <div style="padding:0.85rem; border:1px solid var(--border); border-radius:6px; margin-bottom:0.6rem; background:#fcfdfd;">
-              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.4rem;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.35rem;">
                 <div>
                   <strong>${escapeHtml(appName)}</strong>
                   <span style="font-size:0.8rem; color:var(--text-muted);">(${escapeHtml(appEmail)})</span>
+                  <div style="font-size:0.78rem; color:var(--primary-dark); font-weight:600;">Topic: ${escapeHtml(reqTopicTitle)}</div>
                 </div>
-                <span class="badge ${badgeCls}" style="margin:0;">${escapeHtml(st)}</span>
+                <span class="badge ${badgeCls}" style="margin:0;">${escapeHtml(displayStatus)}</span>
               </div>
               <div style="font-size:0.83rem; color:var(--text-muted); margin-bottom:0.6rem;">
                 <strong>Expertise / Pitch:</strong> ${escapeHtml(r.expertise || 'See uploaded profile')}
               </div>
               <div class="btn-group">
-                <button type="button" class="profile-symbol-btn" onclick="openProfileModal('${escapeJsStr(appEmail)}', 'Co-Author Applicant Profile', 'Applicant for ${escapeJsStr(r.topicId || activeTeamId)}')">
+                <button type="button" class="profile-symbol-btn" onclick="openProfileModal('${escapeJsStr(appEmail)}', 'Co-Author Applicant Profile', 'Applicant for: ${escapeJsStr(reqTopicTitle)}')">
                   ${PROFILE_SVG_ICON} View Profile
                 </button>
                 ${(isCorresponding || isAdmin) && isPending ? `
-                  <button type="button" class="btn btn-secondary btn-sm" onclick="decideJoinRequest('${escapeJsStr(r.requestId)}', 'Accepted')">Accept as Co-Author</button>
-                  <button type="button" class="btn btn-danger-outline btn-sm" onclick="decideJoinRequest('${escapeJsStr(r.requestId)}', 'Rejected')">Reject</button>
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="decideJoinRequest('${escapeJsStr(r.requestId)}', 'Accepted')">✓ Approve</button>
+                  <button type="button" class="btn btn-danger-outline btn-sm" onclick="decideJoinRequest('${escapeJsStr(r.requestId)}', 'Rejected')">✕ Deny</button>
                 ` : ''}
               </div>
             </div>
@@ -2522,12 +2918,12 @@
         }).join('');
       }
 
-      // 2. Render Accepted Team Members & Co-Authors Panel (with Remove Member button for Corresponding Author / Admin)
+      // 2. Render Accepted Team Members & Co-Authors Panel
       const safeMembers = Array.isArray(approvedMembers) ? approvedMembers : [];
       memBadge.textContent = `${safeMembers.length} Member${safeMembers.length === 1 ? '' : 's'}`;
 
       if (!activeTeamId || safeMembers.length === 0) {
-        memContainer.innerHTML = `<p style="font-size:0.88rem; color:var(--text-muted); margin:0;">No active team members yet. Once you propose a topic or join a team, all accepted co-authors appear here.</p>`;
+        memContainer.innerHTML = `<p style="font-size:0.88rem; color:var(--text-muted); margin:0;">No active team members yet. Once you propose a topic or join a team, the Corresponding Author and accepted Co-Authors for that Topic Title appear here.</p>`;
         return;
       }
 
@@ -2556,7 +2952,7 @@
               </div>
             </div>
             <div class="btn-group">
-              <button type="button" class="profile-symbol-btn" onclick="openProfileModal('${escapeJsStr(memEmail)}', '${escapeJsStr(memRole)} Profile', 'Team ${escapeJsStr(activeTeamId)}')">
+              <button type="button" class="profile-symbol-btn" onclick="openProfileModal('${escapeJsStr(memEmail)}', '${escapeJsStr(memRole)} Profile', 'Topic: ${escapeJsStr(activeTopicTitle || activeTeamId)}')">
                 ${PROFILE_SVG_ICON} Profile
               </button>
               ${canRemoveThisMember ? `
@@ -2580,17 +2976,18 @@
         return;
       }
 
-      if (!confirm(`Remove ${memberName} (${memberEmail}) from team ${teamId}?\n\nThis will revoke their Co-Author status, remove them from Manuscript Authorship, and lock their access to the team draft & chat.`)) {
+      const topicTitle = getTopicTitleById(teamId) || teamId;
+      if (!confirm(`Remove ${memberName} (${memberEmail}) from topic "${topicTitle}"?\n\nThis revokes their Co-Author status, removes them from Manuscript Authorship, and locks their access to this topic's draft & chat.`)) {
         return;
       }
 
       callBackend('removeTeamMember', {
         teamId: teamId,
+        topicTitle: topicTitle,
         memberEmail: memberEmail,
         memberName: memberName,
         actorEmail: LOGGED_IN_USER.email
       }, (res) => {
-        // Also clean up the manuscript authorship table rows locally so saving draft reflects removal
         const tbody = document.getElementById('authors-tbody');
         if (tbody) {
           Array.from(tbody.rows).forEach(row => {
@@ -2604,16 +3001,16 @@
         }
 
         if (res && res.status === "success") {
-          alert(res.message || `${memberName} has been removed from ${teamId}.`);
+          alert(res.message || `${memberName} has been removed from "${topicTitle}".`);
           syncUserWorkspace(false, teamId);
         } else {
-          // Update local UI immediately if backend Apps Script needs redeployment
           if (WORKSPACE_DATA && Array.isArray(WORKSPACE_DATA.teamMembers)) {
             WORKSPACE_DATA.teamMembers = WORKSPACE_DATA.teamMembers.filter(
               m => String(m.email || "").toLowerCase() !== memberEmail.toLowerCase()
             );
-            renderMyTeamDashboardPanels(isCorresponding, isAdmin, WORKSPACE_DATA.teamMembers, WORKSPACE_DATA.incomingJoinRequests || [], teamId);
-            renderVerifiedTeamRoster(WORKSPACE_DATA.teamMembers);
+            renderMyTeamDashboardPanels(isCorresponding, isAdmin, WORKSPACE_DATA.teamMembers, WORKSPACE_DATA.incomingJoinRequests || [], teamId, topicTitle);
+            renderVerifiedTeamRoster(WORKSPACE_DATA.teamMembers, topicTitle);
+            updateTopicChatHeader(topicTitle, teamId, WORKSPACE_DATA.teamMembers);
           }
           alert((res && res.message) || "Removed from current view. Make sure your Apps Script backend includes the 'removeMember' action to persist in Google Sheets.");
         }
@@ -2622,7 +3019,7 @@
       });
     }
 
-    function renderVerifiedTeamRoster(members) {
+    function renderVerifiedTeamRoster(members, topicTitle) {
       const box = document.getElementById('verified-team-roster');
       if (!members || members.length === 0) {
         box.style.display = 'none';
@@ -2631,14 +3028,14 @@
       box.style.display = 'block';
       box.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.4rem;">
-          <strong style="color: var(--primary-dark);">Approved Research Team Members (${members.length}):</strong>
+          <strong style="color: var(--primary-dark);">Approved Authors for "${escapeHtml(topicTitle || 'Active Topic')}" (${members.length}):</strong>
           <button type="button" class="btn btn-white btn-sm" style="border:1px solid var(--border); padding:0.2rem 0.6rem; font-size:0.76rem;" onclick="switchTab('participant-dash')">Manage in My Team Dashboard ↗</button>
         </div>
         ${members.map(m => `
           <div style="margin-bottom:0.3rem; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
             <span>• <strong>${escapeHtml(m.name)}</strong> — <span style="color:var(--secondary); font-weight:600;">${escapeHtml(m.role)}</span>
             ${m.affiliation ? ` | ${escapeHtml(m.affiliation)}` : ''} (${escapeHtml(m.email)})</span>
-            <button type="button" class="profile-symbol-btn" style="padding:0.12rem 0.5rem; font-size:0.72rem;" onclick="openProfileModal('${escapeJsStr(m.email)}', '${escapeJsStr(m.role)} Profile')">
+            <button type="button" class="profile-symbol-btn" style="padding:0.12rem 0.5rem; font-size:0.72rem;" onclick="openProfileModal('${escapeJsStr(m.email)}', '${escapeJsStr(m.role)} Profile', 'Topic: ${escapeJsStr(topicTitle || '')}')">
               ${PROFILE_SVG_ICON} Profile
             </button>
           </div>
@@ -2646,7 +3043,7 @@
       `;
     }
 
-    function applyRolePermissions(isCorresponding, isAdmin, joinRequests, pendingSuggestions) {
+    function applyRolePermissions(isCorresponding, isAdmin, pendingSuggestions) {
       const roleBanner = document.getElementById('role-mode-banner');
       const corrPanels = document.getElementById('corresponding-author-panels');
       const saveBtn = document.getElementById('btn-save-sheet');
@@ -2658,8 +3055,8 @@
       if (isCorresponding) {
         roleBanner.className = isAdmin ? "alert-box alert-error" : "alert-box alert-success";
         roleBanner.innerHTML = isAdmin
-          ? `<strong>Super Admin Mode (${ADMIN_EMAIL}):</strong> Full authority active. You can view/edit/delete any user's topic, members, draft, or chat.`
-          : `<strong>Corresponding Author Mode:</strong> Full direct editing enabled. Manage co-author requests &amp; remove members anytime in <strong>4. My Team Dashboard</strong>.`;
+          ? `<strong>Super Admin Mode (${ADMIN_EMAIL}):</strong> Full authority active. You can view/edit/delete any user's topic, members, draft, or topic chat.`
+          : `<strong>Corresponding Author Mode:</strong> Full direct editing enabled. Approve or deny co-author requests via the <strong>Top Task Bar</strong> or <strong>4. My Team Dashboard</strong>.`;
         corrPanels.style.display = 'block';
         saveBtn.style.display = 'inline-flex';
         addAuthorBtn.style.display = 'inline-flex';
@@ -2670,11 +3067,10 @@
         document.querySelectorAll('.author-input').forEach(i => i.readOnly = false);
         document.querySelectorAll('.author-remove-btn').forEach(b => b.style.display = 'inline-block');
 
-        renderJoinRequestsQueue(joinRequests);
         renderSuggestedEditsQueue(pendingSuggestions);
       } else {
         roleBanner.className = "alert-box alert-info";
-        roleBanner.innerHTML = `<strong>Accepted Co-Author Mode:</strong> You are listed in Manuscript Authorship! Read the live draft, submit <strong>Suggested Edits</strong> under each section, or chat &amp; reply with your approved team on the right.`;
+        roleBanner.innerHTML = `<strong>Accepted Co-Author Mode:</strong> You are listed in Manuscript Authorship for this Topic Title! Read the live draft, submit <strong>Suggested Edits</strong> under each section, or chat with this topic's authors on the right.`;
         corrPanels.style.display = 'none';
         saveBtn.style.display = 'none';
         addAuthorBtn.style.display = 'none';
@@ -2688,8 +3084,34 @@
     }
 
     // ==========================================
-    // 3. TEAM CHAT MESSAGING (SHEET-BACKED & GROUP-ISOLATED)
+    // 3. TOPIC-TITLE-BASED TEAM CHAT MESSAGING
     // ==========================================
+    function updateTopicChatHeader(topicTitle, teamId, approvedMembers) {
+      const headingEl = document.getElementById('chat-topic-title-heading');
+      const authorsEl = document.getElementById('chat-topic-authors-summary');
+      const inputEl = document.getElementById('team-chat-input');
+
+      const cleanTitle = topicTitle || teamId || "Assigned Topic";
+      if (headingEl) {
+        headingEl.textContent = `Topic: "${cleanTitle}"`;
+      }
+
+      if (authorsEl) {
+        const members = Array.isArray(approvedMembers) ? approvedMembers : [];
+        const lead = members.find(m => m.role === "Corresponding Author");
+        const coAuthors = members.filter(m => m.role !== "Corresponding Author");
+        const leadText = lead ? `Lead: ${lead.name}` : `Team ID: ${teamId}`;
+        const coText = coAuthors.length > 0
+          ? `Co-Authors (${coAuthors.length}): ${coAuthors.map(c => c.name).join(', ')}`
+          : `No Co-Authors added yet`;
+        authorsEl.textContent = `${leadText} • ${coText}`;
+      }
+
+      if (inputEl) {
+        inputEl.placeholder = `Message "${cleanTitle.slice(0, 38)}${cleanTitle.length > 38 ? '...' : ''}" team...`;
+      }
+    }
+
     function handleChatKeydown(e) {
       if (e.key === 'Enter' && !e.shiftKey) {
         e.preventDefault();
@@ -2738,13 +3160,34 @@
       alert(reasonMsg || "Access denied: You are not in the approved author group for this topic.");
     }
 
+    function filterMessagesForActiveTopic(messages, activeTopicTitle, activeTeamId) {
+      if (!Array.isArray(messages)) return [];
+      const normTitle = String(activeTopicTitle || "").trim().toLowerCase();
+      const normId = String(activeTeamId || "").trim().toLowerCase();
+
+      return messages.filter(m => {
+        // If message specifies topicTitle, isolate strictly by topicTitle; otherwise fall back to teamId
+        if (m.topicTitle && normTitle) {
+          return String(m.topicTitle).trim().toLowerCase() === normTitle;
+        }
+        if (m.teamId && normId) {
+          return String(m.teamId).trim().toLowerCase() === normId;
+        }
+        return true;
+      });
+    }
+
     function refreshChatMessagesOnly() {
       if (!LOGGED_IN_USER || !WORKSPACE_DATA || !WORKSPACE_DATA.participant || !WORKSPACE_DATA.participant.teamId) {
         return;
       }
 
+      const activeTeamId = WORKSPACE_DATA.participant.teamId;
+      const activeTopicTitle = getTopicTitleById(activeTeamId);
+
       callBackend('getTeamMessages', {
-        teamId: WORKSPACE_DATA.participant.teamId,
+        teamId: activeTeamId,
+        topicTitle: activeTopicTitle,
         email: LOGGED_IN_USER.email
       }, (res) => {
         if (!res) return;
@@ -2757,24 +3200,28 @@
         const msgs = res.teamMessages || res.messages;
         if (res.status === "success" && Array.isArray(msgs)) {
           WORKSPACE_DATA.teamMessages = msgs;
-          renderTeamChatMessages(msgs);
+          renderTeamChatMessages(msgs, activeTopicTitle, activeTeamId);
         }
       }, (err) => console.warn("Chat sync skipped:", err));
     }
 
-    function renderTeamChatMessages(messages) {
+    function renderTeamChatMessages(messages, activeTopicTitle = "", activeTeamId = "") {
       const box = document.getElementById('team-chat-messages');
       if (!box) return;
 
-      if (!Array.isArray(messages) || messages.length === 0) {
-        box.innerHTML = `<p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-top: 1rem;">No messages in this team group yet. Start coordinating with your approved authors!</p>`;
+      const resolvedTeamId = activeTeamId || (WORKSPACE_DATA && WORKSPACE_DATA.participant ? WORKSPACE_DATA.participant.teamId : "");
+      const resolvedTitle = activeTopicTitle || getTopicTitleById(resolvedTeamId) || "this topic";
+      const scopedMessages = filterMessagesForActiveTopic(messages, resolvedTitle, resolvedTeamId);
+
+      if (scopedMessages.length === 0) {
+        box.innerHTML = `<p style="font-size: 0.84rem; color: var(--text-muted); text-align: center; margin-top: 1rem;">No messages yet for <strong>"${escapeHtml(resolvedTitle)}"</strong>.<br>Start discussing with this topic's Corresponding Author &amp; Co-Authors!</p>`;
         return;
       }
 
       const myEmail = LOGGED_IN_USER ? String(LOGGED_IN_USER.email).toLowerCase() : "";
       const wasNearBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 80;
 
-      box.innerHTML = messages.map(m => {
+      box.innerHTML = scopedMessages.map(m => {
         const senderEmail = String(m.senderEmail || m.email || "");
         const senderName = String(m.senderName || m.name || "Team Member");
         const senderRole = String(m.senderRole || m.role || "");
@@ -2806,7 +3253,7 @@
         return;
       }
       if (!WORKSPACE_DATA || !WORKSPACE_DATA.participant || !WORKSPACE_DATA.participant.teamId) {
-        alert("Only the Corresponding Author or approved Co-Authors can send team messages.");
+        alert("Only the Corresponding Author or approved Co-Authors of this topic can send messages.");
         return;
       }
 
@@ -2816,20 +3263,22 @@
       if (!text) return;
 
       const teamId = WORKSPACE_DATA.participant.teamId;
+      const topicTitle = getTopicTitleById(teamId);
       const senderRole = WORKSPACE_DATA.participant.role || "Co-Author";
 
       btn.disabled = true;
-      btn.textContent = "Saving to Sheet...";
+      btn.textContent = "Sending...";
 
       callBackend('sendTeamMessage', {
         teamId: teamId,
+        topicTitle: topicTitle,
         senderName: LOGGED_IN_USER.name,
         senderEmail: LOGGED_IN_USER.email,
         senderRole: senderRole,
         messageText: text
       }, (res) => {
         btn.disabled = false;
-        btn.textContent = "Send Message";
+        btn.textContent = "Send to Topic Chat";
 
         if (res && (res.status === "denied" || res.status === "unauthorized")) {
           input.value = "";
@@ -2842,7 +3291,7 @@
           const msgs = res.teamMessages || res.messages;
           if (Array.isArray(msgs)) {
             WORKSPACE_DATA.teamMessages = msgs;
-            renderTeamChatMessages(msgs);
+            renderTeamChatMessages(msgs, topicTitle, teamId);
             const box = document.getElementById('team-chat-messages');
             box.scrollTop = box.scrollHeight;
           } else {
@@ -2853,7 +3302,7 @@
         }
       }, (err) => {
         btn.disabled = false;
-        btn.textContent = "Send Message";
+        btn.textContent = "Send to Topic Chat";
         alert("Failed to send message: " + (err.message || err));
       });
     }
@@ -2892,6 +3341,7 @@
           banner.className = "alert-box alert-success";
           banner.textContent = "✅ " + res.message;
           alert(res.message);
+          ACTIVE_SELECTED_TEAM_ID = res.topicId || null;
           syncUserWorkspace(true, res.topicId);
         } else {
           banner.className = "alert-box alert-error";
@@ -2977,7 +3427,10 @@
         topicId: topicId
       }, (res) => {
         alert(res.message);
-        if (res.status === "success") syncUserWorkspace(false, null);
+        if (res.status === "success") {
+          if (ACTIVE_SELECTED_TEAM_ID === topicId) ACTIVE_SELECTED_TEAM_ID = null;
+          syncUserWorkspace(false, null);
+        }
       }, (err) => alert("Delete failed: " + (err.message || err)));
     }
 
@@ -3071,6 +3524,7 @@
     function openJoinModal(topicId, topicTitle, corrEmail = "") {
       if (!LOGGED_IN_USER) return;
       document.getElementById('modal-topic-id').value = topicId;
+      document.getElementById('modal-topic-title-hidden').value = topicTitle;
       document.getElementById('modal-topic-label').textContent = `${topicId}: ${topicTitle}`;
       document.getElementById('modal-applicant-name').value = LOGGED_IN_USER.name;
       document.getElementById('modal-applicant-email').value = LOGGED_IN_USER.email;
@@ -3083,7 +3537,6 @@
         viewLeadBtn.style.display = 'none';
       }
 
-      // Show Applicant's Attached Profile Summary inside Join Modal
       const myProf = buildFallbackProfileForEmail(LOGGED_IN_USER.email);
       const hasUploadedDetails = Boolean(myProf.bio || (Array.isArray(myProf.skills) && myProf.skills.length > 0) || myProf.scholarUrl);
       const skillsSummary = []
@@ -3128,6 +3581,7 @@
 
       const payload = {
         topicId: document.getElementById('modal-topic-id').value,
+        topicTitle: document.getElementById('modal-topic-title-hidden').value,
         applicantName: document.getElementById('modal-applicant-name').value.trim(),
         applicantEmail: document.getElementById('modal-applicant-email').value.trim(),
         expertise: document.getElementById('modal-applicant-expertise').value.trim(),
@@ -3140,7 +3594,7 @@
         banner.className = res.status === "success" ? "alert-box alert-success" : "alert-box alert-error";
         banner.textContent = (res.status === "success" ? "✅ " : "❌ ") + res.message;
         alert(res.message);
-        syncUserWorkspace(false);
+        syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID);
       }, (err) => {
         btn.disabled = false;
         alert("Error: " + (err.message || err));
@@ -3148,45 +3602,17 @@
     }
 
     // ==========================================
-    // 6. APPROVAL QUEUES & SUGGESTED EDITS
+    // 6. APPROVE / DENY CO-AUTHOR REQUESTS & SUGGESTED EDITS
     // ==========================================
-    function renderJoinRequestsQueue(requests) {
-      document.getElementById('join-req-count').textContent = `${requests.length} Pending`;
-      const container = document.getElementById('incoming-join-requests-list');
-      if (requests.length === 0) {
-        container.innerHTML = `<p style="font-size: 0.88rem; color: var(--text-muted);">No pending join requests.</p>`;
-        return;
-      }
-      container.innerHTML = requests.map(r => {
-        if (r.applicantProfile) {
-          cacheProfileRecord(r.applicantEmail, r.applicantProfile);
-        }
-        return `
-          <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem; border:1px solid var(--border); border-radius:6px; margin-bottom:0.5rem; flex-wrap:wrap; gap:0.5rem;">
-            <div>
-              <strong>${escapeHtml(r.applicantName)}</strong> (${escapeHtml(r.applicantEmail)}) • Topic: <strong>${escapeHtml(r.topicId)}</strong><br>
-              <span style="font-size:0.84rem; color:var(--text-muted);">Expertise: ${escapeHtml(r.expertise)}</span>
-            </div>
-            <div class="btn-group">
-              <button type="button" class="profile-symbol-btn" onclick="openProfileModal('${escapeJsStr(r.applicantEmail)}', 'Co-Author Applicant Profile', 'Requesting to join ${escapeJsStr(r.topicId)}')">
-                ${PROFILE_SVG_ICON} View Profile
-              </button>
-              <button type="button" class="btn btn-secondary btn-sm" onclick="decideJoinRequest('${escapeJsStr(r.requestId)}', 'Accepted')">Accept Author</button>
-              <button type="button" class="btn btn-danger-outline btn-sm" onclick="decideJoinRequest('${escapeJsStr(r.requestId)}', 'Rejected')">Reject</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
     function decideJoinRequest(requestId, decision) {
+      if (!LOGGED_IN_USER) return;
       callBackend('handleJoinDecision', {
         requestId,
         decision,
-        actorEmail: LOGGED_IN_USER ? LOGGED_IN_USER.email : ""
+        actorEmail: LOGGED_IN_USER.email
       }, (res) => {
         alert(res.message);
-        syncUserWorkspace(false);
+        syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID);
       }, (err) => alert(err.message || err));
     }
 
@@ -3221,7 +3647,7 @@
         actorEmail: LOGGED_IN_USER ? LOGGED_IN_USER.email : ""
       }, (res) => {
         alert(res.message);
-        syncUserWorkspace(false);
+        syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID);
       }, (err) => alert(err.message || err));
     }
 
@@ -3231,6 +3657,7 @@
       if (!content) { alert("Please enter your suggested text first."); return; }
       callBackend('submitEditSuggestion', {
         teamId: WORKSPACE_DATA.participant.teamId,
+        topicTitle: getTopicTitleById(WORKSPACE_DATA.participant.teamId),
         sectionKey, sectionLabel,
         authorName: LOGGED_IN_USER.name,
         authorEmail: LOGGED_IN_USER.email,
@@ -3247,6 +3674,7 @@
       if (!content) { alert("Please paste your suggested table first."); return; }
       callBackend('submitEditSuggestion', {
         teamId: WORKSPACE_DATA.participant.teamId,
+        topicTitle: getTopicTitleById(WORKSPACE_DATA.participant.teamId),
         sectionKey, sectionLabel,
         authorName: LOGGED_IN_USER.name,
         authorEmail: LOGGED_IN_USER.email,
@@ -3308,7 +3736,7 @@
         saveBtn.disabled = false;
         saveBtn.textContent = "Save to Google Sheet";
         alert(res.message);
-        syncUserWorkspace(false);
+        syncUserWorkspace(false, p.teamId);
       }, (err) => {
         saveBtn.disabled = false;
         saveBtn.textContent = "Save to Google Sheet";
@@ -3319,7 +3747,7 @@
     function renderAdminConsole(adminData, topics) {
       const selector = document.getElementById('admin-team-selector');
       selector.innerHTML = topics.length > 0
-        ? topics.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.id)} — ${escapeHtml(t.title)} (${escapeHtml(t.corrEmail)})</option>`).join('')
+        ? topics.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.title)} (${escapeHtml(t.id)} — ${escapeHtml(t.corrEmail)})</option>`).join('')
         : `<option value="">No topics available yet</option>`;
 
       document.getElementById('admin-users-tbody').innerHTML = adminData.users.map(u => {
@@ -3368,6 +3796,7 @@
     function adminLoadSelectedTeamDraft() {
       const selectedId = document.getElementById('admin-team-selector').value;
       if (!selectedId) { alert("No team selected."); return; }
+      ACTIVE_SELECTED_TEAM_ID = selectedId;
       syncUserWorkspace(true, selectedId);
     }
 
@@ -3379,7 +3808,7 @@
         newRole
       }, (res) => {
         alert(res.message);
-        syncUserWorkspace(false);
+        syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID);
       }, (err) => alert(err.message || err));
     }
 
@@ -3391,7 +3820,7 @@
         targetEmail
       }, (res) => {
         alert(res.message);
-        syncUserWorkspace(false);
+        syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID);
       }, (err) => alert(err.message || err));
     }
 
@@ -3473,6 +3902,7 @@
     }
 
     function exportManuscriptDoc() {
+      const topicTitle = document.getElementById('meta-topic-title').value.trim() || 'Systematic Literature Review — Manuscript Draft';
       const authorRows = document.getElementById('authors-tbody').rows;
       let authorsHtml = '<ul>';
       for (let i = 0; i < authorRows.length; i++) {
@@ -3486,10 +3916,10 @@
 
       const docContent = `
         <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
-        <head><meta charset='utf-8'><title>SLR Manuscript</title>
+        <head><meta charset='utf-8'><title>${escapeHtml(topicTitle)}</title>
         <style>body{font-family:Calibri,Arial,sans-serif;line-height:1.5}table{border-collapse:collapse;width:100%}th,td{border:1px solid #000;padding:6px}</style></head>
         <body>
-          <h1>Systematic Literature Review — Manuscript Draft</h1>
+          <h1>${escapeHtml(topicTitle)}</h1>
           <h2>1. Manuscript Authorship</h2>${authorsHtml}
           <h2>2. Abstract</h2><p>${fmt(document.getElementById('draft-abstract').value)}</p>
           <h2>3. Introduction</h2><p>${fmt(document.getElementById('draft-intro').value)}</p>
