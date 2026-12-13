@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -116,7 +115,9 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      height: 64px;
+      min-height: 64px;
+      gap: 1rem;
+      flex-wrap: wrap;
     }
 
     .logo {
@@ -135,7 +136,7 @@
       font-size: 0.85rem;
     }
 
-    nav { display: flex; gap: 1.15rem; flex-wrap: wrap; }
+    nav { display: flex; gap: 1.1rem; flex-wrap: wrap; }
 
     .nav-btn {
       background: none;
@@ -210,7 +211,7 @@
     .hero h1 { font-size: 1.85rem; margin-bottom: 0.5rem; }
     .hero p { opacity: 0.92; max-width: 780px; margin-bottom: 1.5rem; }
 
-    .btn-group { display: flex; gap: 0.65rem; flex-wrap: wrap; }
+    .btn-group { display: flex; gap: 0.65rem; flex-wrap: wrap; align-items: center; }
 
     .btn {
       display: inline-flex;
@@ -247,6 +248,13 @@
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
       gap: 1.25rem;
       margin-bottom: 2rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
     }
 
     .card {
@@ -327,7 +335,7 @@
     }
 
     table { width: 100%; border-collapse: collapse; text-align: left; }
-    th, td { padding: 0.8rem 0.9rem; border-bottom: 1px solid var(--border); font-size: 0.88rem; }
+    th, td { padding: 0.8rem 0.9rem; border-bottom: 1px solid var(--border); font-size: 0.88rem; vertical-align: middle; }
     th { background: #f8f9fa; font-weight: 600; color: var(--text-muted); }
 
     .dashboard-wrapper {
@@ -358,6 +366,150 @@
       overflow: hidden;
     }
     iframe { width: 100%; height: 100%; border: none; }
+
+    /* =======================================================
+       PROFILE SYMBOL, AVATAR & MY PROFILE TAB STYLES
+       ======================================================= */
+    .profile-symbol-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      background: #e8f0fe;
+      color: var(--primary);
+      border: 1px solid #aecbfa;
+      border-radius: 999px;
+      padding: 0.28rem 0.65rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .profile-symbol-btn:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+    .profile-symbol-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .profile-icon-only {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border-radius: 50%;
+    }
+
+    .corr-author-cell {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .avatar-circle {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      background: #e8f0fe;
+      color: var(--primary);
+      border: 2px solid #aecbfa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.75rem;
+      font-weight: 700;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .avatar-circle.sm {
+      width: 38px;
+      height: 38px;
+      font-size: 0.95rem;
+      border-width: 1px;
+    }
+    .avatar-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-upload-header {
+      display: flex;
+      align-items: center;
+      gap: 1.25rem;
+      padding: 1.15rem;
+      background: #f8fbff;
+      border: 1px solid #d2e3fc;
+      border-radius: var(--radius);
+      margin-bottom: 1.25rem;
+      flex-wrap: wrap;
+    }
+
+    .skill-chips-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.35rem;
+    }
+
+    .skill-chip {
+      padding: 0.32rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: #f8f9fa;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.15s;
+    }
+    .skill-chip.selected {
+      background: #e8f0fe;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .skill-tag-readonly {
+      display: inline-block;
+      padding: 0.22rem 0.65rem;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: #e8f0fe;
+      color: var(--primary);
+      margin: 0.15rem 0.25rem 0.15rem 0;
+    }
+
+    .profile-detail-block {
+      background: #f8f9fa;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.85rem;
+      font-size: 0.88rem;
+    }
+    .profile-detail-block strong.block-label {
+      display: block;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .applicant-profile-preview {
+      background: #f8fbff;
+      border: 1px solid #d2e3fc;
+      border-radius: 6px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.85rem;
+    }
 
     /* =======================================================
        SLR DRAFTING + SIDE-BY-SIDE TEAM CHAT LAYOUT
@@ -612,7 +764,7 @@
     .modal-card {
       background: white;
       border-radius: var(--radius);
-      max-width: 580px;
+      max-width: 620px;
       width: 100%;
       padding: 1.75rem;
       box-shadow: 0 10px 25px rgba(0,0,0,0.25);
@@ -632,6 +784,7 @@
     @media (max-width: 1024px) {
       .drafting-split-layout { grid-template-columns: 1fr; }
       .chat-sidebar { position: static; height: 480px; }
+      .grid-2 { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 768px) {
@@ -716,12 +869,13 @@
           <span>SLR</span> SLR-MATCH Portal
         </div>
         <nav>
-          <button class="nav-btn active" onclick="switchTab('overview', this)">1. Overview &amp; Steps</button>
-          <button class="nav-btn" onclick="switchTab('topics', this)">2. Topic Directory</button>
-          <button class="nav-btn" onclick="switchTab('propose-topic', this)">3. Propose Topic</button>
-          <button class="nav-btn" onclick="switchTab('participant-dash', this)">4. My Team Dashboard</button>
-          <button class="nav-btn" onclick="switchTab('slr-drafting', this)">5. SLR Drafting</button>
-          <button class="nav-btn admin-tab" onclick="switchTab('admin-dash', this)" id="nav-admin-btn" style="display:none;">Admin Console</button>
+          <button class="nav-btn active" data-tab="overview" onclick="switchTab('overview', this)">1. Overview &amp; Steps</button>
+          <button class="nav-btn" data-tab="topics" onclick="switchTab('topics', this)">2. Topic Directory</button>
+          <button class="nav-btn" data-tab="propose-topic" onclick="switchTab('propose-topic', this)">3. Propose Topic</button>
+          <button class="nav-btn" data-tab="participant-dash" onclick="switchTab('participant-dash', this)">4. My Team Dashboard</button>
+          <button class="nav-btn" data-tab="slr-drafting" onclick="switchTab('slr-drafting', this)">5. SLR Drafting</button>
+          <button class="nav-btn" data-tab="my-profile" onclick="switchTab('my-profile', this)">6. My Profile</button>
+          <button class="nav-btn admin-tab" data-tab="admin-dash" onclick="switchTab('admin-dash', this)" id="nav-admin-btn" style="display:none;">Admin Console</button>
         </nav>
       </div>
     </header>
@@ -731,6 +885,9 @@
       <div class="sync-container">
         <div class="user-profile-pill" id="session-user-display"></div>
         <div class="btn-group">
+          <button type="button" class="btn btn-white btn-sm" style="border: 1px solid #aecbfa;" onclick="switchTab('my-profile')">
+            👤 Edit My Profile
+          </button>
           <button type="button" class="btn btn-white btn-sm" style="border: 1px solid #aecbfa;" onclick="syncUserWorkspace(false)">
             ↻ Sync with Google Sheet
           </button>
@@ -749,40 +906,41 @@
       <section id="overview" class="tab-content active">
         <div class="hero">
           <h1>Systematic Literature Review Workshop</h1>
-          <p>Propose your systematic review topic as a Corresponding Author, select from the Topic Directory to join a research team, extract studies with ReviewAID, and draft your manuscript collaboratively with live team chat.</p>
+          <p>Upload your academic profile for matching, propose your systematic review topic as a Corresponding Author, select from the Topic Directory to join a research team, and draft your manuscript collaboratively with live team chat.</p>
           <div class="btn-group">
-            <button class="btn btn-white" onclick="switchTab('propose-topic', document.querySelectorAll('.nav-btn')[2])">Propose a Topic (Become Lead)</button>
-            <button class="btn btn-outline" onclick="switchTab('topics', document.querySelectorAll('.nav-btn')[1])">Select from Topic Directory</button>
-            <button class="btn btn-outline" onclick="switchTab('slr-drafting', document.querySelectorAll('.nav-btn')[4])">Open 5. SLR Drafting</button>
+            <button class="btn btn-white" onclick="switchTab('my-profile')">Upload My Profile</button>
+            <button class="btn btn-outline" onclick="switchTab('propose-topic')">Propose a Topic (Become Lead)</button>
+            <button class="btn btn-outline" onclick="switchTab('topics')">Select from Topic Directory</button>
+            <button class="btn btn-outline" onclick="switchTab('slr-drafting')">Open 5. SLR Drafting</button>
           </div>
         </div>
 
         <div class="grid-4">
           <div class="card">
             <div>
-              <span class="badge badge-blue">Step 1 • Profile Verified</span>
-              <h3>Researcher Account Active</h3>
-              <p>You are logged in. Your proposed topics and team workspace are isolated and protected under your account.</p>
+              <span class="badge badge-blue">Step 1 • Researcher Profile</span>
+              <h3>Upload Matching Profile</h3>
+              <p>Upload your photo, SLR skills, publications bio, and CV/Scholar link in <strong>6. My Profile</strong> so leads and collaborators can match with you.</p>
             </div>
-            <button type="button" class="btn btn-primary" onclick="switchTab('participant-dash', document.querySelectorAll('.nav-btn')[3])">View My Team Dashboard</button>
+            <button type="button" class="btn btn-primary" onclick="switchTab('my-profile')">Open My Profile</button>
           </div>
 
           <div class="card">
             <div>
               <span class="badge badge-green">Step 2 • Lead Author</span>
               <h3>Propose a Review Topic</h3>
-              <p>Submit your systematic review topic to become the <strong>Corresponding Author</strong> (with edit/delete control over your topic) and unlock <strong>5. SLR Drafting</strong>.</p>
+              <p>Submit your systematic review topic to become the <strong>Corresponding Author</strong> (with edit/delete &amp; team member control) and unlock <strong>5. SLR Drafting</strong>.</p>
             </div>
-            <button type="button" class="btn btn-primary" onclick="switchTab('propose-topic', document.querySelectorAll('.nav-btn')[2])">Submit Topic Proposal</button>
+            <button type="button" class="btn btn-primary" onclick="switchTab('propose-topic')">Submit Topic Proposal</button>
           </div>
 
           <div class="card">
             <div>
               <span class="badge badge-amber">Step 3 • Collaborators</span>
               <h3>Join a Research Team</h3>
-              <p>Select from the list of proposed topics and request to join as Co-Author. Once accepted, you are added to Manuscript Authorship and can message the team.</p>
+              <p>Click the profile icon on any proposed topic to inspect the lead author's profile, then apply as Co-Author with your uploaded profile attached.</p>
             </div>
-            <button type="button" class="btn btn-primary" onclick="switchTab('topics', document.querySelectorAll('.nav-btn')[1])">Browse Topic List</button>
+            <button type="button" class="btn btn-primary" onclick="switchTab('topics')">Browse Topic List</button>
           </div>
 
           <div class="card">
@@ -804,7 +962,7 @@
           <div>
             <h2>Available Research Topics Directory</h2>
             <p style="color: var(--text-muted); font-size: 0.9rem;">
-              Select a topic to apply as Co-Author, or <strong>Edit / Delete</strong> your own submitted topics.
+              Click the <strong>👤 Profile symbol</strong> on any topic to view the proposer's researcher profile for matching, apply as Co-Author, or manage your own topics.
             </p>
           </div>
           <button class="btn btn-primary btn-sm" onclick="syncUserWorkspace(false)">↻ Refresh Topics</button>
@@ -819,7 +977,7 @@
                 <th>Topic ID</th>
                 <th>Proposed Review Title</th>
                 <th>Research Area</th>
-                <th>Corresponding Author</th>
+                <th>Corresponding Author &amp; Profile</th>
                 <th>Expertise Needed</th>
                 <th>Slots</th>
                 <th>Actions</th>
@@ -842,7 +1000,7 @@
           <span class="badge badge-green">Corresponding Author Registration</span>
           <h2 style="margin-bottom: 0.35rem;">Submit New Systematic Review Topic Proposal</h2>
           <p style="margin-bottom: 1.25rem;">
-            Submitting this proposal adds your topic to the Google Sheet, sets you as the <strong>Corresponding Author</strong>, and unlocks <strong>5. SLR Drafting</strong> for your topic.
+            Submitting this proposal adds your topic to the Google Sheet, links your uploaded researcher profile, sets you as the <strong>Corresponding Author</strong>, and unlocks <strong>5. SLR Drafting</strong>.
           </p>
 
           <div id="proposal-notification-banner" class="alert-box"></div>
@@ -900,15 +1058,20 @@
 
       <!-- TAB 4: MY TEAM DASHBOARD -->
       <section id="participant-dash" class="tab-content">
+
+        <!-- TEAM METRICS CARD -->
         <div class="card" style="margin-bottom: 1.5rem;">
           <div class="dashboard-header" style="margin-bottom: 1rem;">
             <div>
               <h3>My Team Metrics (<code>TEAMS_PIPELINE</code>)</h3>
-              <p style="margin: 0; font-size: 0.85rem;">Track your own team's screening counts and milestone status.</p>
+              <p style="margin: 0; font-size: 0.85rem;">Track your team's screening counts and milestone status.</p>
             </div>
-            <button type="button" id="btn-update-metrics" class="btn btn-secondary btn-sm" onclick="pushDraftToGoogleSheet()">
-              Update Metrics in Sheet
-            </button>
+            <div class="btn-group">
+              <button type="button" class="btn btn-primary btn-sm" onclick="syncUserWorkspace(false)">↻ Refresh Team Data</button>
+              <button type="button" id="btn-update-metrics" class="btn btn-secondary btn-sm" onclick="pushDraftToGoogleSheet()">
+                Update Metrics in Sheet
+              </button>
+            </div>
           </div>
 
           <div class="form-grid">
@@ -940,6 +1103,41 @@
           </div>
         </div>
 
+        <!-- CO-AUTHOR REQUESTS & ACCEPTED TEAM MEMBERS MANAGEMENT -->
+        <div class="grid-2">
+          <!-- ALL CO-AUTHOR REQUESTS -->
+          <div class="card" style="justify-content: flex-start;">
+            <div class="dashboard-header" style="margin-bottom: 0.85rem;">
+              <div>
+                <h3>Co-Author Join Requests</h3>
+                <p style="margin: 0; font-size: 0.84rem;" id="dash-requests-subtitle">
+                  Inspect applicant profiles and manage co-author requests for your topic.
+                </p>
+              </div>
+              <span class="badge badge-amber" id="dash-join-req-badge" style="margin: 0;">0 Requests</span>
+            </div>
+            <div id="dash-coauthor-requests-container">
+              <p style="font-size: 0.88rem; color: var(--text-muted);">No co-author requests found yet.</p>
+            </div>
+          </div>
+
+          <!-- ACCEPTED TEAM MEMBERS & CO-AUTHORS (WITH REMOVE ABILITY FOR CORRESPONDING AUTHOR) -->
+          <div class="card" style="justify-content: flex-start;">
+            <div class="dashboard-header" style="margin-bottom: 0.85rem;">
+              <div>
+                <h3>Accepted Team Members &amp; Co-Authors</h3>
+                <p style="margin: 0; font-size: 0.84rem;" id="dash-members-subtitle">
+                  Active team roster. Corresponding Authors can view profiles or remove members.
+                </p>
+              </div>
+              <span class="badge badge-green" id="dash-members-count-badge" style="margin: 0;">0 Members</span>
+            </div>
+            <div id="dash-accepted-members-container">
+              <p style="font-size: 0.88rem; color: var(--text-muted);">You are not assigned to an active team yet.</p>
+            </div>
+          </div>
+        </div>
+
         <div class="dashboard-wrapper">
           <div class="dashboard-header">
             <div>
@@ -967,8 +1165,8 @@
           </p>
           <div id="my-requests-status-box" style="max-width: 600px; margin: 0 auto 1.5rem auto; text-align: left;"></div>
           <div class="btn-group" style="justify-content: center;">
-            <button class="btn btn-secondary" onclick="switchTab('propose-topic', document.querySelectorAll('.nav-btn')[2])">Propose a Topic</button>
-            <button class="btn btn-primary" onclick="switchTab('topics', document.querySelectorAll('.nav-btn')[1])">Select from Topic List</button>
+            <button class="btn btn-secondary" onclick="switchTab('propose-topic')">Propose a Topic</button>
+            <button class="btn btn-primary" onclick="switchTab('topics')">Select from Topic List</button>
           </div>
         </div>
 
@@ -989,6 +1187,7 @@
                     <p style="font-size:0.86rem; color:var(--text-muted);" id="manage-topic-title-label"></p>
                   </div>
                   <div class="btn-group">
+                    <button type="button" class="btn btn-white btn-sm" style="border: 1px solid var(--border);" onclick="switchTab('participant-dash')">Manage Members</button>
                     <button type="button" class="btn btn-primary btn-sm" onclick="openEditActiveTopicModal()">Edit Your Topic</button>
                     <button type="button" class="btn btn-danger btn-sm" onclick="confirmDeleteActiveTopic()">Delete Topic</button>
                   </div>
@@ -1002,7 +1201,7 @@
                     <h3>Incoming Co-Author Join Requests</h3>
                     <span class="badge badge-amber" id="join-req-count">0 Pending</span>
                   </div>
-                  <p class="section-hint">Accepting a participant automatically adds their name &amp; affiliation to <strong>1. Manuscript Authorship</strong> and unlocks their drafting view &amp; team chat.</p>
+                  <p class="section-hint">Click <strong>👤 View Profile</strong> to inspect an applicant's uploaded profile before accepting them onto your team.</p>
                   <div id="incoming-join-requests-list"></div>
                 </div>
 
@@ -1232,7 +1431,124 @@
         </div>
       </section>
 
-      <!-- TAB 6: SUPER ADMIN CONSOLE -->
+      <!-- TAB 6: MY PROFILE (UPLOAD & MATCHING PROFILE) -->
+      <section id="my-profile" class="tab-content">
+        <div class="card" style="max-width: 880px; margin: 0 auto;">
+          <div class="dashboard-header">
+            <div>
+              <span class="badge badge-blue" style="margin-bottom: 0.4rem;">Researcher Matching Profile</span>
+              <h2>My Academic &amp; SLR Matching Profile</h2>
+              <p style="margin: 0; font-size: 0.88rem; color: var(--text-muted);">
+                Upload your profile photo, CV/academic links, and systematic review skills. This profile is visible when you propose a topic or request to join a team as Co-Author.
+              </p>
+            </div>
+            <button type="button" class="btn btn-white btn-sm" style="border: 1px solid var(--primary);" onclick="previewMyOwnProfile()">
+              👤 Preview Public Profile
+            </button>
+          </div>
+
+          <div id="profile-save-banner" class="alert-box"></div>
+
+          <form onsubmit="handleSaveMyProfile(event)">
+            <!-- PHOTO & CV DOCUMENT UPLOAD HEADER -->
+            <div class="profile-upload-header">
+              <div class="avatar-circle" id="my-profile-avatar-preview">?</div>
+              <div style="flex: 1; min-width: 240px;">
+                <label style="display:block; font-weight:700; font-size:0.9rem; margin-bottom:0.35rem;">Upload Profile Photo</label>
+                <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:0.6rem;">
+                  Select a clear headshot (JPG/PNG). Automatically resized so it loads fast across all team views.
+                </p>
+                <div class="btn-group">
+                  <input type="file" id="profile-photo-input" accept="image/*" style="font-size: 0.82rem;" onchange="handleProfilePhotoUpload(event)">
+                  <button type="button" class="btn btn-danger-outline btn-sm" onclick="clearProfilePhoto()">Remove Photo</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Full Name (with Academic Title) *</label>
+                <input type="text" id="prof-name" class="form-control" required placeholder="e.g., Assoc. Prof. Dr. Aina Binti Ahmad">
+              </div>
+              <div class="form-group">
+                <label>Registered Email Address *</label>
+                <input type="email" id="prof-email" class="form-control" readonly>
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Institution / Affiliation *</label>
+                <input type="text" id="prof-affiliation" class="form-control" required placeholder="e.g., Universiti Sains Malaysia">
+              </div>
+              <div class="form-group">
+                <label>Department / Academic Position</label>
+                <input type="text" id="prof-position" class="form-control" placeholder="e.g., Senior Lecturer / PhD Candidate / Medical Officer">
+              </div>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Primary Research Areas &amp; Disciplines *</label>
+                <input type="text" id="prof-areas" class="form-control" required placeholder="e.g., Public Health, Oncology, Clinical AI">
+              </div>
+              <div class="form-group">
+                <label>Preferred Collaboration Availability</label>
+                <select id="prof-availability" class="form-control">
+                  <option value="Open to Join & Collaborate">Open to Join &amp; Collaborate</option>
+                  <option value="Leading a Topic (Seeking Co-Authors)">Leading a Topic (Seeking Co-Authors)</option>
+                  <option value="Open to Both Leading & Co-Authoring">Open to Both Leading &amp; Co-Authoring</option>
+                  <option value="Currently Assigned / Busy">Currently Assigned / Busy</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- INTERACTIVE SLR SKILL CHIPS -->
+            <div class="form-group">
+              <label>Systematic Review (SLR) Methodological Skills (Click to Select)</label>
+              <div class="skill-chips-wrap" id="prof-skill-chips">
+                <span class="skill-chip" onclick="toggleSkillChip(this)">PICO &amp; Protocol Design</span>
+                <span class="skill-chip" onclick="toggleSkillChip(this)">Database Search Strategy</span>
+                <span class="skill-chip" onclick="toggleSkillChip(this)">Title/Abstract Screening</span>
+                <span class="skill-chip" onclick="toggleSkillChip(this)">Full-Text Screening</span>
+                <span class="skill-chip" onclick="toggleSkillChip(this)">Data Extraction (ReviewAID)</span>
+                <span class="skill-chip" onclick="toggleSkillChip(this)">Risk of Bias / Quality Appraisal</span>
+                <span class="skill-chip" onclick="toggleSkillChip(this)">Meta-Analysis &amp; Statistics</span>
+                <span class="skill-chip" onclick="toggleSkillChip(this)">Manuscript Writing &amp; Editing</span>
+              </div>
+              <input type="text" id="prof-custom-skills" class="form-control" style="margin-top: 0.65rem;" placeholder="Additional skills or software (e.g., RevMan, R, Stata, Covidence, PRISMA)...">
+            </div>
+
+            <div class="form-group">
+              <label>Short Academic Bio &amp; Previous SLR / Publication Experience *</label>
+              <textarea id="prof-bio" class="form-control" rows="4" required placeholder="Summarize your research background, past systematic reviews or publications, and what you can contribute to a team..."></textarea>
+            </div>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label>ORCID / Google Scholar / ResearchGate / CV Link</label>
+                <input type="url" id="prof-scholar-url" class="form-control" placeholder="https://scholar.google.com/... or Google Drive CV link">
+              </div>
+              <div class="form-group">
+                <label>Upload Brief CV / Profile Summary File (Optional, PDF/TXT/DOC &le; 35KB)</label>
+                <input type="file" id="prof-cv-file" class="form-control" accept=".pdf,.txt,.doc,.docx" style="padding: 0.42rem;" onchange="handleProfileCvUpload(event)">
+                <div id="prof-cv-status" style="font-size: 0.78rem; color: var(--text-muted); margin-top: 0.25rem;">For larger PDFs, paste a Google Drive or Google Scholar link on the left.</div>
+              </div>
+            </div>
+
+            <div class="btn-group" style="margin-top: 0.75rem;">
+              <button type="submit" id="btn-save-profile" class="btn btn-primary">
+                Save &amp; Upload Profile
+              </button>
+              <button type="button" class="btn btn-secondary" onclick="previewMyOwnProfile()">
+                Preview How Others See Me
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 7: SUPER ADMIN CONSOLE -->
       <section id="admin-dash" class="tab-content">
         <div class="alert-box alert-error" style="display:block;">
           <strong>Super Admin Control Center (<code>codemastermadani@gmail.com</code>):</strong> Full system authority active. View/edit/delete any user's topic, inspect/edit any team's manuscript draft, manage user accounts, and review audit logs.
@@ -1242,7 +1558,7 @@
           <div class="dashboard-header" style="margin-bottom:0.5rem;">
             <div>
               <h3>Full Access: Inspect &amp; Edit Any User's SLR Manuscript Draft</h3>
-              <p style="font-size:0.85rem; margin:0;">Select any topic below to view/edit its manuscript and team chat.</p>
+              <p style="font-size:0.85rem; margin:0;">Select any topic below to view/edit its manuscript, team members, and team chat.</p>
             </div>
             <div class="btn-group">
               <select id="admin-team-selector" class="form-control" style="width:auto; min-width:260px;"></select>
@@ -1258,7 +1574,7 @@
               <thead>
                 <tr>
                   <th>User ID</th>
-                  <th>Name</th>
+                  <th>Name &amp; Profile</th>
                   <th>Email</th>
                   <th>Affiliation</th>
                   <th>System Role</th>
@@ -1306,11 +1622,22 @@
     </footer>
   </div>
 
-  <!-- MODAL 1: APPLY TO JOIN A TOPIC AS CO-AUTHOR -->
+  <!-- MODAL 1: APPLY TO JOIN A TOPIC AS CO-AUTHOR (WITH UPLOADED PROFILE PREVIEW) -->
   <div id="join-modal" class="modal-backdrop">
     <div class="modal-card">
-      <h3 style="margin-bottom: 0.35rem;">Apply to Join Research Team</h3>
-      <p id="modal-topic-label" style="font-size: 0.88rem; color: var(--primary); font-weight: 600; margin-bottom: 1rem;"></p>
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.5rem;">
+        <div>
+          <h3 style="margin-bottom: 0.2rem;">Apply to Join Research Team</h3>
+          <p id="modal-topic-label" style="font-size: 0.88rem; color: var(--primary); font-weight: 600; margin: 0;"></p>
+        </div>
+        <button type="button" id="modal-view-lead-profile-btn" class="profile-symbol-btn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          View Lead Profile
+        </button>
+      </div>
+
+      <!-- APPLICANT'S UPLOADED PROFILE ATTACHMENT PREVIEW -->
+      <div id="join-modal-profile-preview" class="applicant-profile-preview"></div>
 
       <form onsubmit="submitJoinApplication(event)">
         <input type="hidden" id="modal-topic-id">
@@ -1323,12 +1650,12 @@
           <input type="email" id="modal-applicant-email" class="form-control" required readonly placeholder="abcd@gmail.com">
         </div>
         <div class="form-group">
-          <label>Your Expertise &amp; Contribution Role *</label>
-          <textarea id="modal-applicant-expertise" class="form-control" rows="3" required placeholder="Describe your systematic review expertise..."></textarea>
+          <label>Your Specific Contribution Pitch &amp; SLR Expertise *</label>
+          <textarea id="modal-applicant-expertise" class="form-control" rows="3" required placeholder="Describe how your skills match this topic (your uploaded profile will also be visible to the Corresponding Author)..."></textarea>
         </div>
         <div class="btn-group" style="justify-content: flex-end; margin-top: 1.25rem;">
           <button type="button" class="btn btn-danger-outline" onclick="closeJoinModal()">Cancel</button>
-          <button type="submit" id="btn-confirm-join" class="btn btn-primary">Send Request</button>
+          <button type="submit" id="btn-confirm-join" class="btn btn-primary">Send Request with Profile</button>
         </div>
       </form>
     </div>
@@ -1372,22 +1699,107 @@
     </div>
   </div>
 
+  <!-- MODAL 3: VIEW RESEARCHER PROFILE (FOR MATCHING & CO-AUTHOR REVIEW) -->
+  <div id="profile-view-modal" class="modal-backdrop" onclick="if(event.target===this) closeProfileModal()">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:0.85rem; margin-bottom:1.15rem;">
+        <span class="badge badge-blue" style="margin:0;" id="view-prof-context-badge">Researcher Profile</span>
+        <button type="button" class="btn btn-danger-outline btn-sm" onclick="closeProfileModal()">✕ Close</button>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:1.1rem; margin-bottom:1.25rem; flex-wrap:wrap;">
+        <div class="avatar-circle" id="view-prof-avatar">?</div>
+        <div style="flex:1; min-width:200px;">
+          <h3 id="view-prof-name" style="font-size:1.2rem; margin-bottom:0.15rem;">Researcher Name</h3>
+          <div id="view-prof-position" style="font-size:0.88rem; font-weight:600; color:var(--primary);"></div>
+          <div id="view-prof-affiliation" style="font-size:0.86rem; color:var(--text-muted);"></div>
+          <div id="view-prof-email" style="font-size:0.82rem; color:var(--text-muted); margin-top:0.15rem;"></div>
+        </div>
+      </div>
+
+      <div id="view-prof-topic-box" class="profile-detail-block" style="display:none; background:#e8f0fe; border-color:#d2e3fc;">
+        <strong class="block-label" style="color:var(--primary-dark);">Proposed Topic Context</strong>
+        <div id="view-prof-topic-text" style="font-weight:600; color:var(--text-main);"></div>
+      </div>
+
+      <div class="profile-detail-block">
+        <strong class="block-label">Availability &amp; Research Areas</strong>
+        <div id="view-prof-areas">Not specified yet.</div>
+      </div>
+
+      <div class="profile-detail-block">
+        <strong class="block-label">SLR Methodological Skills &amp; Expertise</strong>
+        <div id="view-prof-skills">No skills listed yet.</div>
+      </div>
+
+      <div class="profile-detail-block">
+        <strong class="block-label">Academic Bio &amp; SLR Publication Experience</strong>
+        <div id="view-prof-bio" style="white-space: pre-wrap;">No bio uploaded yet.</div>
+      </div>
+
+      <div id="view-prof-links-box" class="profile-detail-block" style="display:none;">
+        <strong class="block-label">Academic Links &amp; Uploaded CV</strong>
+        <div id="view-prof-links" class="btn-group" style="margin-top:0.35rem;"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- JAVASCRIPT ENGINE -->
   <script>
     const APPS_SCRIPT_WEBAPP_URL = "https://script.google.com/macros/s/AKfycbxu021zl7YNTrb07mLvFBQCfgnvF6EOZQ56fpaS3Qgx6LowPpwHR2SugUgYD8ygIIO1/exec";
     const ADMIN_EMAIL = "codemastermadani@gmail.com";
+    const LOCAL_PROFILES_KEY = "slr_match_profiles_cache_v1";
 
     let LOGGED_IN_USER = null;
     let WORKSPACE_DATA = null;
     let chatPollInterval = null;
 
+    // In-memory + localStorage profile cache keyed by lowercase email
+    let USER_PROFILES_MAP = loadCachedProfiles();
+    let CURRENT_PROFILE_PHOTO_DATA = "";
+    let CURRENT_PROFILE_CV_DATA = "";
+    let CURRENT_PROFILE_CV_NAME = "";
+
+    const PROFILE_SVG_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
+
+    function loadCachedProfiles() {
+      try {
+        const raw = localStorage.getItem(LOCAL_PROFILES_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function persistCachedProfiles() {
+      try {
+        localStorage.setItem(LOCAL_PROFILES_KEY, JSON.stringify(USER_PROFILES_MAP));
+      } catch (e) {
+        console.warn("Local profile cache full:", e);
+      }
+    }
+
+    function cacheProfileRecord(email, profileObj) {
+      if (!email || !profileObj) return;
+      const key = String(email).trim().toLowerCase();
+      USER_PROFILES_MAP[key] = Object.assign({}, USER_PROFILES_MAP[key] || {}, profileObj, { email: key });
+      persistCachedProfiles();
+    }
+
     function switchTab(tabId, clickedButton) {
       document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById(tabId).classList.add('active');
-      if (clickedButton) clickedButton.classList.add('active');
+      const targetSection = document.getElementById(tabId);
+      if (targetSection) targetSection.classList.add('active');
+
+      const btnToActivate = clickedButton || document.querySelector(`.nav-btn[data-tab="${tabId}"]`);
+      if (btnToActivate) btnToActivate.classList.add('active');
+
       if (tabId === 'slr-drafting') {
         refreshChatMessagesOnly();
+      }
+      if (tabId === 'my-profile') {
+        populateMyProfileForm();
       }
     }
 
@@ -1414,6 +1826,9 @@
           deleteTopicProposal: 'deleteTopic',
           submitJoinRequest: 'requestJoin',
           handleJoinDecision: 'handleJoin',
+          removeTeamMember: 'removeMember',
+          saveUserProfile: 'saveProfile',
+          getUserProfile: 'getProfile',
           saveManuscriptDraft: 'saveDraft',
           submitEditSuggestion: 'submitSuggestion',
           handleSuggestionDecision: 'handleSuggestion',
@@ -1469,6 +1884,12 @@
         btn.textContent = "Register Account";
 
         if (res.status === "success") {
+          cacheProfileRecord(regEmail, {
+            name: payload.name,
+            email: regEmail,
+            affiliation: payload.affiliation,
+            customSkills: payload.expertise
+          });
           switchAuthForm('login');
           document.getElementById('login-email').value = regEmail;
           document.getElementById('login-password').value = "";
@@ -1519,6 +1940,17 @@
     function unlockPortalForUser(user) {
       LOGGED_IN_USER = user;
 
+      if (user.profile) {
+        cacheProfileRecord(user.email, user.profile);
+      } else {
+        cacheProfileRecord(user.email, {
+          name: user.name,
+          email: user.email,
+          affiliation: user.affiliation || "",
+          customSkills: user.expertise || ""
+        });
+      }
+
       document.getElementById('auth-gate').style.display = 'none';
       document.getElementById('protected-app').style.display = 'block';
 
@@ -1540,6 +1972,7 @@
       document.getElementById('modal-applicant-name').value = user.name || "";
       document.getElementById('modal-applicant-email').value = user.email || "";
 
+      populateMyProfileForm();
       syncUserWorkspace(false);
       startChatAutoRefresh();
     }
@@ -1556,7 +1989,323 @@
     }
 
     // ==========================================
-    // 2. SYNC WORKSPACE, AUTHORSHIP & CHAT
+    // 1B. MY PROFILE UPLOAD, PREVIEW & MATCHING MODAL
+    // ==========================================
+    function getInitials(name) {
+      const parts = String(name || "?").trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return "?";
+      if (parts.length === 1) return parts[0].charAt(0).toUpperCase();
+      return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+    }
+
+    function renderAvatarElement(containerEl, name, photoDataUrl) {
+      if (!containerEl) return;
+      if (photoDataUrl && String(photoDataUrl).startsWith("data:image/")) {
+        containerEl.innerHTML = `<img src="${photoDataUrl}" alt="${escapeHtml(name)}">`;
+      } else {
+        containerEl.textContent = getInitials(name);
+      }
+    }
+
+    function populateMyProfileForm() {
+      if (!LOGGED_IN_USER) return;
+      const emailKey = LOGGED_IN_USER.email.toLowerCase();
+      const saved = USER_PROFILES_MAP[emailKey] || {};
+
+      const name = saved.name || LOGGED_IN_USER.name || "";
+      const affiliation = saved.affiliation || LOGGED_IN_USER.affiliation || "";
+      CURRENT_PROFILE_PHOTO_DATA = saved.photoDataUrl || "";
+      CURRENT_PROFILE_CV_DATA = saved.cvDataUrl || "";
+      CURRENT_PROFILE_CV_NAME = saved.cvFileName || "";
+
+      document.getElementById('prof-name').value = name;
+      document.getElementById('prof-email').value = LOGGED_IN_USER.email;
+      document.getElementById('prof-affiliation').value = affiliation;
+      document.getElementById('prof-position').value = saved.position || "";
+      document.getElementById('prof-areas').value = saved.areas || "";
+      document.getElementById('prof-availability').value = saved.availability || "Open to Join & Collaborate";
+      document.getElementById('prof-custom-skills').value = saved.customSkills || LOGGED_IN_USER.expertise || "";
+      document.getElementById('prof-bio').value = saved.bio || "";
+      document.getElementById('prof-scholar-url').value = saved.scholarUrl || "";
+
+      const selectedSkills = Array.isArray(saved.skills) ? saved.skills : [];
+      document.querySelectorAll('#prof-skill-chips .skill-chip').forEach(chip => {
+        chip.classList.toggle('selected', selectedSkills.includes(chip.textContent.trim()));
+      });
+
+      renderAvatarElement(document.getElementById('my-profile-avatar-preview'), name, CURRENT_PROFILE_PHOTO_DATA);
+
+      const cvStatus = document.getElementById('prof-cv-status');
+      if (CURRENT_PROFILE_CV_NAME) {
+        cvStatus.innerHTML = `Attached file: <strong>${escapeHtml(CURRENT_PROFILE_CV_NAME)}</strong> <button type="button" style="border:none;background:none;color:var(--danger);cursor:pointer;font-weight:600;" onclick="clearProfileCv()">[Remove]</button>`;
+      } else {
+        cvStatus.textContent = "For larger PDFs, paste a Google Drive or Google Scholar link on the left.";
+      }
+    }
+
+    function toggleSkillChip(chipEl) {
+      chipEl.classList.toggle('selected');
+    }
+
+    function handleProfilePhotoUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith("image/")) {
+        alert("Please select a valid image file (JPG, PNG, WEBP).");
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          const maxDim = 180;
+          let w = img.width;
+          let h = img.height;
+          if (w > h) {
+            if (w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          } else {
+            if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          CURRENT_PROFILE_PHOTO_DATA = canvas.toDataURL('image/jpeg', 0.78);
+          renderAvatarElement(
+            document.getElementById('my-profile-avatar-preview'),
+            document.getElementById('prof-name').value || "?",
+            CURRENT_PROFILE_PHOTO_DATA
+          );
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearProfilePhoto() {
+      CURRENT_PROFILE_PHOTO_DATA = "";
+      document.getElementById('profile-photo-input').value = "";
+      renderAvatarElement(
+        document.getElementById('my-profile-avatar-preview'),
+        document.getElementById('prof-name').value || "?",
+        ""
+      );
+    }
+
+    function handleProfileCvUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      // Keep cell payload safe for Google Sheets (50k char cell limit)
+      if (file.size > 35 * 1024) {
+        alert("This file is larger than 35 KB. To stay within Google Sheets cell size limits, please upload your full PDF CV to Google Drive and paste the shareable link in the 'ORCID / Google Scholar / CV Link' field!");
+        event.target.value = "";
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        CURRENT_PROFILE_CV_DATA = e.target.result;
+        CURRENT_PROFILE_CV_NAME = file.name;
+        document.getElementById('prof-cv-status').innerHTML =
+          `Attached file: <strong>${escapeHtml(file.name)}</strong> <button type="button" style="border:none;background:none;color:var(--danger);cursor:pointer;font-weight:600;" onclick="clearProfileCv()">[Remove]</button>`;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearProfileCv() {
+      CURRENT_PROFILE_CV_DATA = "";
+      CURRENT_PROFILE_CV_NAME = "";
+      document.getElementById('prof-cv-file').value = "";
+      document.getElementById('prof-cv-status').textContent = "For larger PDFs, paste a Google Drive or Google Scholar link on the left.";
+    }
+
+    function collectMyProfileFormPayload() {
+      const selectedSkills = [];
+      document.querySelectorAll('#prof-skill-chips .skill-chip.selected').forEach(chip => {
+        selectedSkills.push(chip.textContent.trim());
+      });
+
+      return {
+        email: LOGGED_IN_USER ? LOGGED_IN_USER.email.toLowerCase() : "",
+        name: document.getElementById('prof-name').value.trim(),
+        affiliation: document.getElementById('prof-affiliation').value.trim(),
+        position: document.getElementById('prof-position').value.trim(),
+        areas: document.getElementById('prof-areas').value.trim(),
+        availability: document.getElementById('prof-availability').value,
+        skills: selectedSkills,
+        customSkills: document.getElementById('prof-custom-skills').value.trim(),
+        bio: document.getElementById('prof-bio').value.trim(),
+        scholarUrl: document.getElementById('prof-scholar-url').value.trim(),
+        photoDataUrl: CURRENT_PROFILE_PHOTO_DATA,
+        cvFileName: CURRENT_PROFILE_CV_NAME,
+        cvDataUrl: CURRENT_PROFILE_CV_DATA,
+        updatedAt: new Date().toLocaleString()
+      };
+    }
+
+    function handleSaveMyProfile(e) {
+      e.preventDefault();
+      if (!LOGGED_IN_USER) return;
+
+      const btn = document.getElementById('btn-save-profile');
+      const banner = document.getElementById('profile-save-banner');
+      const profilePayload = collectMyProfileFormPayload();
+
+      // Update local user session & cache immediately
+      LOGGED_IN_USER.name = profilePayload.name || LOGGED_IN_USER.name;
+      LOGGED_IN_USER.affiliation = profilePayload.affiliation || LOGGED_IN_USER.affiliation;
+      cacheProfileRecord(LOGGED_IN_USER.email, profilePayload);
+
+      btn.disabled = true;
+      btn.textContent = "Uploading Profile to Google Sheet...";
+
+      callBackend('saveUserProfile', profilePayload, (res) => {
+        btn.disabled = false;
+        btn.textContent = "Save & Upload Profile";
+
+        if (res && res.status === "success") {
+          banner.className = "alert-box alert-success";
+          banner.textContent = "✅ " + (res.message || "Your researcher profile has been uploaded and synced!");
+        } else {
+          banner.className = "alert-box alert-info";
+          banner.textContent = "ℹ️ Profile saved locally in browser. (Deploy updated Apps Script with 'saveProfile' handler to persist across devices: " + ((res && res.message) || "Saved") + ")";
+        }
+      }, (err) => {
+        btn.disabled = false;
+        btn.textContent = "Save & Upload Profile";
+        banner.className = "alert-box alert-info";
+        banner.textContent = "ℹ️ Profile saved in browser session (" + (err.message || err) + ").";
+      });
+    }
+
+    function previewMyOwnProfile() {
+      if (!LOGGED_IN_USER) return;
+      const draftProfile = collectMyProfileFormPayload();
+      cacheProfileRecord(LOGGED_IN_USER.email, draftProfile);
+      openProfileModal(LOGGED_IN_USER.email, "My Public Researcher Profile Preview", "");
+    }
+
+    function buildFallbackProfileForEmail(email) {
+      const target = String(email || "").trim().toLowerCase();
+      const base = Object.assign({}, USER_PROFILES_MAP[target] || { email: target });
+
+      if (WORKSPACE_DATA) {
+        if (Array.isArray(WORKSPACE_DATA.topics)) {
+          const topicMatch = WORKSPACE_DATA.topics.find(t => String(t.corrEmail || "").toLowerCase() === target);
+          if (topicMatch) {
+            base.name = base.name || topicMatch.corrName;
+            base.areas = base.areas || topicMatch.area;
+            if (topicMatch.corrProfile) Object.assign(base, topicMatch.corrProfile);
+          }
+        }
+        if (Array.isArray(WORKSPACE_DATA.teamMembers)) {
+          const memberMatch = WORKSPACE_DATA.teamMembers.find(m => String(m.email || "").toLowerCase() === target);
+          if (memberMatch) {
+            base.name = base.name || memberMatch.name;
+            base.affiliation = base.affiliation || memberMatch.affiliation;
+            if (memberMatch.profile) Object.assign(base, memberMatch.profile);
+          }
+        }
+        const allReqs = []
+          .concat(WORKSPACE_DATA.incomingJoinRequests || [])
+          .concat(WORKSPACE_DATA.allJoinRequests || [])
+          .concat(WORKSPACE_DATA.myJoinRequests || []);
+        const reqMatch = allReqs.find(r => String(r.applicantEmail || "").toLowerCase() === target);
+        if (reqMatch) {
+          base.name = base.name || reqMatch.applicantName;
+          base.customSkills = base.customSkills || reqMatch.expertise;
+          if (reqMatch.applicantProfile) Object.assign(base, reqMatch.applicantProfile);
+        }
+        if (WORKSPACE_DATA.adminData && Array.isArray(WORKSPACE_DATA.adminData.users)) {
+          const uMatch = WORKSPACE_DATA.adminData.users.find(u => String(u.email || "").toLowerCase() === target);
+          if (uMatch) {
+            base.name = base.name || uMatch.name;
+            base.affiliation = base.affiliation || uMatch.affiliation;
+          }
+        }
+      }
+      return base;
+    }
+
+    function renderProfileModalContents(prof, contextLabel, topicSummary) {
+      document.getElementById('view-prof-context-badge').textContent = contextLabel || "Researcher Matching Profile";
+      const displayName = prof.name || "Researcher";
+      document.getElementById('view-prof-name').textContent = displayName;
+      document.getElementById('view-prof-position').textContent = prof.position || prof.availability || "SLR Workshop Researcher";
+      document.getElementById('view-prof-affiliation').textContent = prof.affiliation || "Affiliation not specified yet";
+      document.getElementById('view-prof-email').textContent = prof.email || "";
+
+      renderAvatarElement(document.getElementById('view-prof-avatar'), displayName, prof.photoDataUrl);
+
+      const topicBox = document.getElementById('view-prof-topic-box');
+      if (topicSummary) {
+        topicBox.style.display = 'block';
+        document.getElementById('view-prof-topic-text').textContent = topicSummary;
+      } else {
+        topicBox.style.display = 'none';
+      }
+
+      const areaParts = [];
+      if (prof.availability) areaParts.push(`Status: ${prof.availability}`);
+      if (prof.areas) areaParts.push(`Research Areas: ${prof.areas}`);
+      document.getElementById('view-prof-areas').textContent = areaParts.length > 0 ? areaParts.join(" • ") : "Not specified yet.";
+
+      const skillsContainer = document.getElementById('view-prof-skills');
+      const chips = Array.isArray(prof.skills) ? prof.skills.slice() : [];
+      if (prof.customSkills) {
+        prof.customSkills.split(',').map(s => s.trim()).filter(Boolean).forEach(s => {
+          if (!chips.includes(s)) chips.push(s);
+        });
+      }
+      if (chips.length > 0) {
+        skillsContainer.innerHTML = chips.map(s => `<span class="skill-tag-readonly">${escapeHtml(s)}</span>`).join('');
+      } else {
+        skillsContainer.textContent = "No specific SLR skills uploaded yet.";
+      }
+
+      document.getElementById('view-prof-bio').textContent = prof.bio || "This researcher has not added a detailed biography yet.";
+
+      const linksBox = document.getElementById('view-prof-links-box');
+      const linksDiv = document.getElementById('view-prof-links');
+      let linksHtml = "";
+      if (prof.scholarUrl) {
+        linksHtml += `<a href="${escapeHtml(prof.scholarUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Open Academic / CV Link ↗</a>`;
+      }
+      if (prof.cvDataUrl && prof.cvFileName) {
+        linksHtml += `<a href="${prof.cvDataUrl}" download="${escapeHtml(prof.cvFileName)}" class="btn btn-secondary btn-sm">Download Attached CV (${escapeHtml(prof.cvFileName)})</a>`;
+      }
+      if (linksHtml) {
+        linksBox.style.display = 'block';
+        linksDiv.innerHTML = linksHtml;
+      } else {
+        linksBox.style.display = 'none';
+      }
+    }
+
+    function openProfileModal(email, contextLabel = "Researcher Matching Profile", topicSummary = "") {
+      if (!email) return;
+      const targetEmail = String(email).trim().toLowerCase();
+      const initialProf = buildFallbackProfileForEmail(targetEmail);
+      renderProfileModalContents(initialProf, contextLabel, topicSummary);
+      document.getElementById('profile-view-modal').classList.add('open');
+
+      // Also fetch latest profile from Google Sheet backend if available
+      callBackend('getUserProfile', { email: targetEmail }, (res) => {
+        if (res && res.status === "success" && res.profile) {
+          cacheProfileRecord(targetEmail, res.profile);
+          const merged = buildFallbackProfileForEmail(targetEmail);
+          renderProfileModalContents(merged, contextLabel, topicSummary);
+        }
+      }, () => {});
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profile-view-modal').classList.remove('open');
+    }
+
+    // ==========================================
+    // 2. SYNC WORKSPACE, AUTHORSHIP, TEAM DASHBOARD & CHAT
     // ==========================================
     function syncUserWorkspace(autoOpenDrafting = false, targetTeamId = null) {
       if (!LOGGED_IN_USER) return;
@@ -1565,6 +2314,11 @@
 
       callBackend('loadTeamWorkspace', { email: LOGGED_IN_USER.email, targetTeamId: requestedTeam }, (res) => {
         WORKSPACE_DATA = res;
+
+        // Hydrate any profiles returned by Google Sheets
+        if (res.profiles && typeof res.profiles === 'object') {
+          Object.keys(res.profiles).forEach(em => cacheProfileRecord(em, res.profiles[em]));
+        }
 
         if (res.topics) {
           renderTopicsTable(res.topics);
@@ -1575,9 +2329,15 @@
         }
 
         if (res.status === "unassigned") {
+          document.getElementById('meta-team-id').value = "";
+          document.getElementById('meta-topic-title').value = "";
           document.getElementById('team-chat-messages').innerHTML = '';
           document.getElementById('drafting-locked-view').style.display = 'block';
           document.getElementById('drafting-unlocked-view').style.display = 'none';
+
+          // Render My Team Dashboard for unassigned users (shows their submitted requests)
+          renderMyTeamDashboardPanels(false, isAdmin, [], res.myJoinRequests || [], null);
+
           if (res.myJoinRequests && res.myJoinRequests.length > 0) {
             document.getElementById('my-requests-status-box').innerHTML = `
               <div class="alert-box alert-info">
@@ -1585,6 +2345,8 @@
                 ${res.myJoinRequests.map(r => `• ${escapeHtml(r.topicId)} (${escapeHtml(r.topicTitle)}): <strong>${escapeHtml(r.status)}</strong>`).join('<br>')}
               </div>
             `;
+          } else {
+            document.getElementById('my-requests-status-box').innerHTML = '';
           }
           return;
         }
@@ -1593,7 +2355,7 @@
           const p = res.participant;
           const isCorresponding = p.role === "Corresponding Author" || isAdmin;
 
-          // Verify user is actually in the approved team group (Corresponding Author, Accepted Co-Author, or Admin)
+          // Verify user is actually in the approved team group
           const approvedMembers = Array.isArray(res.teamMembers) ? res.teamMembers : [];
           const isApprovedInGroup = isAdmin || approvedMembers.some(
             m => String(m.email || "").trim().toLowerCase() === LOGGED_IN_USER.email.toLowerCase()
@@ -1617,6 +2379,12 @@
             document.getElementById('meta-screened-count').value = res.teamMetrics.screenedCount || 0;
             if (res.teamMetrics.stageStatus) document.getElementById('meta-stage-status').value = res.teamMetrics.stageStatus;
           }
+
+          // Render My Team Dashboard: Co-Author Requests + Accepted Team Members (with Remove button)
+          const combinedRequests = Array.isArray(res.allJoinRequests)
+            ? res.allJoinRequests
+            : (res.incomingJoinRequests || []);
+          renderMyTeamDashboardPanels(isCorresponding, isAdmin, approvedMembers, combinedRequests, p.teamId);
 
           document.getElementById('drafting-locked-view').style.display = 'none';
           document.getElementById('drafting-unlocked-view').style.display = 'block';
@@ -1659,7 +2427,7 @@
             document.getElementById('draft-references').value = res.draft.references || "";
           }
 
-          // Render Team Chat Messages read directly from Google Sheet
+          // Render Team Chat Messages
           renderTeamChatMessages(res.teamMessages || []);
           refreshChatMessagesOnly();
 
@@ -1676,10 +2444,182 @@
           updateDraftProgress();
 
           if (autoOpenDrafting) {
-            switchTab('slr-drafting', document.querySelectorAll('.nav-btn')[4]);
+            switchTab('slr-drafting');
           }
         }
       }, (err) => console.error(err));
+    }
+
+    // ==========================================
+    // 2B. MY TEAM DASHBOARD: REQUESTS & MEMBER REMOVAL
+    // ==========================================
+    function renderMyTeamDashboardPanels(isCorresponding, isAdmin, approvedMembers, requestsList, activeTeamId) {
+      const reqContainer = document.getElementById('dash-coauthor-requests-container');
+      const reqBadge = document.getElementById('dash-join-req-badge');
+      const memContainer = document.getElementById('dash-accepted-members-container');
+      const memBadge = document.getElementById('dash-members-count-badge');
+
+      // 1. Render Co-Author Requests Panel
+      const safeRequests = Array.isArray(requestsList) ? requestsList : [];
+      reqBadge.textContent = `${safeRequests.length} Request${safeRequests.length === 1 ? '' : 's'}`;
+
+      if (!activeTeamId) {
+        // User has no assigned team yet — show their own outgoing requests if any
+        if (safeRequests.length === 0) {
+          reqContainer.innerHTML = `<p style="font-size:0.88rem; color:var(--text-muted); margin:0;">No co-author requests yet. Propose a topic to receive requests, or apply to join a topic in <strong>2. Topic Directory</strong>.</p>`;
+        } else {
+          reqContainer.innerHTML = safeRequests.map(r => {
+            const st = String(r.status || 'Pending');
+            const badgeCls = st === 'Accepted' ? 'badge-green' : (st === 'Rejected' ? 'badge-red' : 'badge-amber');
+            return `
+              <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem; border:1px solid var(--border); border-radius:6px; margin-bottom:0.5rem; flex-wrap:wrap; gap:0.5rem;">
+                <div>
+                  <strong>${escapeHtml(r.topicId)}</strong> — ${escapeHtml(r.topicTitle || '')}<br>
+                  <span style="font-size:0.8rem; color:var(--text-muted);">Your Application Status</span>
+                </div>
+                <span class="badge ${badgeCls}" style="margin:0;">${escapeHtml(st)}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      } else if (safeRequests.length === 0) {
+        reqContainer.innerHTML = `<p style="font-size:0.88rem; color:var(--text-muted); margin:0;">No pending or recorded co-author join requests for topic <strong>${escapeHtml(activeTeamId)}</strong>.</p>`;
+      } else {
+        reqContainer.innerHTML = safeRequests.map(r => {
+          const st = String(r.status || 'Pending');
+          const isPending = st.toLowerCase() === 'pending';
+          const badgeCls = st === 'Accepted' ? 'badge-green' : (st === 'Rejected' ? 'badge-red' : 'badge-amber');
+          const appEmail = r.applicantEmail || "";
+          const appName = r.applicantName || appEmail;
+
+          if (r.applicantProfile) {
+            cacheProfileRecord(appEmail, r.applicantProfile);
+          }
+
+          return `
+            <div style="padding:0.85rem; border:1px solid var(--border); border-radius:6px; margin-bottom:0.6rem; background:#fcfdfd;">
+              <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.4rem;">
+                <div>
+                  <strong>${escapeHtml(appName)}</strong>
+                  <span style="font-size:0.8rem; color:var(--text-muted);">(${escapeHtml(appEmail)})</span>
+                </div>
+                <span class="badge ${badgeCls}" style="margin:0;">${escapeHtml(st)}</span>
+              </div>
+              <div style="font-size:0.83rem; color:var(--text-muted); margin-bottom:0.6rem;">
+                <strong>Expertise / Pitch:</strong> ${escapeHtml(r.expertise || 'See uploaded profile')}
+              </div>
+              <div class="btn-group">
+                <button type="button" class="profile-symbol-btn" onclick="openProfileModal('${escapeJsStr(appEmail)}', 'Co-Author Applicant Profile', 'Applicant for ${escapeJsStr(r.topicId || activeTeamId)}')">
+                  ${PROFILE_SVG_ICON} View Profile
+                </button>
+                ${(isCorresponding || isAdmin) && isPending ? `
+                  <button type="button" class="btn btn-secondary btn-sm" onclick="decideJoinRequest('${escapeJsStr(r.requestId)}', 'Accepted')">Accept as Co-Author</button>
+                  <button type="button" class="btn btn-danger-outline btn-sm" onclick="decideJoinRequest('${escapeJsStr(r.requestId)}', 'Rejected')">Reject</button>
+                ` : ''}
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // 2. Render Accepted Team Members & Co-Authors Panel (with Remove Member button for Corresponding Author / Admin)
+      const safeMembers = Array.isArray(approvedMembers) ? approvedMembers : [];
+      memBadge.textContent = `${safeMembers.length} Member${safeMembers.length === 1 ? '' : 's'}`;
+
+      if (!activeTeamId || safeMembers.length === 0) {
+        memContainer.innerHTML = `<p style="font-size:0.88rem; color:var(--text-muted); margin:0;">No active team members yet. Once you propose a topic or join a team, all accepted co-authors appear here.</p>`;
+        return;
+      }
+
+      memContainer.innerHTML = safeMembers.map(m => {
+        const memEmail = String(m.email || "").trim();
+        const memRole = String(m.role || "Co-Author");
+        const isLeadRow = memRole === "Corresponding Author";
+        const canRemoveThisMember = (isCorresponding || isAdmin) && !isLeadRow;
+
+        if (m.profile) {
+          cacheProfileRecord(memEmail, m.profile);
+        }
+
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:0.8rem; border:1px solid var(--border); border-radius:6px; margin-bottom:0.6rem; gap:0.75rem; flex-wrap:wrap; background:${isLeadRow ? '#f8fbff' : '#ffffff'};">
+            <div style="display:flex; align-items:center; gap:0.7rem; min-width:200px; flex:1;">
+              <div class="avatar-circle sm">${escapeHtml(getInitials(m.name))}</div>
+              <div>
+                <div style="font-weight:700; font-size:0.9rem;">
+                  ${escapeHtml(m.name)}
+                  <span class="badge ${isLeadRow ? 'badge-green' : 'badge-blue'}" style="margin:0 0 0 0.35rem;">${escapeHtml(memRole)}</span>
+                </div>
+                <div style="font-size:0.8rem; color:var(--text-muted);">
+                  ${m.affiliation ? `${escapeHtml(m.affiliation)} • ` : ''}${escapeHtml(memEmail)}
+                </div>
+              </div>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="profile-symbol-btn" onclick="openProfileModal('${escapeJsStr(memEmail)}', '${escapeJsStr(memRole)} Profile', 'Team ${escapeJsStr(activeTeamId)}')">
+                ${PROFILE_SVG_ICON} Profile
+              </button>
+              ${canRemoveThisMember ? `
+                <button type="button" class="btn btn-danger btn-sm" onclick="removeAcceptedCoAuthor('${escapeJsStr(activeTeamId)}', '${escapeJsStr(memEmail)}', '${escapeJsStr(m.name)}')">
+                  Remove Member
+                </button>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function removeAcceptedCoAuthor(teamId, memberEmail, memberName) {
+      if (!LOGGED_IN_USER || !WORKSPACE_DATA) return;
+      const isAdmin = LOGGED_IN_USER.email.toLowerCase() === ADMIN_EMAIL;
+      const isCorresponding = WORKSPACE_DATA.participant && WORKSPACE_DATA.participant.role === "Corresponding Author";
+
+      if (!isCorresponding && !isAdmin) {
+        alert("Only the Corresponding Author (topic proposer) or Super Admin can remove team members.");
+        return;
+      }
+
+      if (!confirm(`Remove ${memberName} (${memberEmail}) from team ${teamId}?\n\nThis will revoke their Co-Author status, remove them from Manuscript Authorship, and lock their access to the team draft & chat.`)) {
+        return;
+      }
+
+      callBackend('removeTeamMember', {
+        teamId: teamId,
+        memberEmail: memberEmail,
+        memberName: memberName,
+        actorEmail: LOGGED_IN_USER.email
+      }, (res) => {
+        // Also clean up the manuscript authorship table rows locally so saving draft reflects removal
+        const tbody = document.getElementById('authors-tbody');
+        if (tbody) {
+          Array.from(tbody.rows).forEach(row => {
+            const inputs = row.querySelectorAll('input');
+            if (inputs[2] && inputs[2].value.trim().toLowerCase() === memberEmail.toLowerCase()) {
+              if (tbody.rows.length > 1) row.remove();
+            }
+          });
+          renumberAuthors();
+          updateDraftProgress();
+        }
+
+        if (res && res.status === "success") {
+          alert(res.message || `${memberName} has been removed from ${teamId}.`);
+          syncUserWorkspace(false, teamId);
+        } else {
+          // Update local UI immediately if backend Apps Script needs redeployment
+          if (WORKSPACE_DATA && Array.isArray(WORKSPACE_DATA.teamMembers)) {
+            WORKSPACE_DATA.teamMembers = WORKSPACE_DATA.teamMembers.filter(
+              m => String(m.email || "").toLowerCase() !== memberEmail.toLowerCase()
+            );
+            renderMyTeamDashboardPanels(isCorresponding, isAdmin, WORKSPACE_DATA.teamMembers, WORKSPACE_DATA.incomingJoinRequests || [], teamId);
+            renderVerifiedTeamRoster(WORKSPACE_DATA.teamMembers);
+          }
+          alert((res && res.message) || "Removed from current view. Make sure your Apps Script backend includes the 'removeMember' action to persist in Google Sheets.");
+        }
+      }, (err) => {
+        alert("Error removing member: " + (err.message || err));
+      });
     }
 
     function renderVerifiedTeamRoster(members) {
@@ -1690,11 +2630,17 @@
       }
       box.style.display = 'block';
       box.innerHTML = `
-        <strong style="color: var(--primary-dark); display:block; margin-bottom:0.35rem;">Approved Research Team Members (${members.length}):</strong>
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.4rem;">
+          <strong style="color: var(--primary-dark);">Approved Research Team Members (${members.length}):</strong>
+          <button type="button" class="btn btn-white btn-sm" style="border:1px solid var(--border); padding:0.2rem 0.6rem; font-size:0.76rem;" onclick="switchTab('participant-dash')">Manage in My Team Dashboard ↗</button>
+        </div>
         ${members.map(m => `
-          <div style="margin-bottom:0.2rem;">
-            • <strong>${escapeHtml(m.name)}</strong> — <span style="color:var(--secondary); font-weight:600;">${escapeHtml(m.role)}</span>
-            ${m.affiliation ? ` | ${escapeHtml(m.affiliation)}` : ''} (${escapeHtml(m.email)})
+          <div style="margin-bottom:0.3rem; display:flex; align-items:center; gap:0.5rem; flex-wrap:wrap;">
+            <span>• <strong>${escapeHtml(m.name)}</strong> — <span style="color:var(--secondary); font-weight:600;">${escapeHtml(m.role)}</span>
+            ${m.affiliation ? ` | ${escapeHtml(m.affiliation)}` : ''} (${escapeHtml(m.email)})</span>
+            <button type="button" class="profile-symbol-btn" style="padding:0.12rem 0.5rem; font-size:0.72rem;" onclick="openProfileModal('${escapeJsStr(m.email)}', '${escapeJsStr(m.role)} Profile')">
+              ${PROFILE_SVG_ICON} Profile
+            </button>
           </div>
         `).join('')}
       `;
@@ -1712,8 +2658,8 @@
       if (isCorresponding) {
         roleBanner.className = isAdmin ? "alert-box alert-error" : "alert-box alert-success";
         roleBanner.innerHTML = isAdmin
-          ? `<strong>Super Admin Mode (${ADMIN_EMAIL}):</strong> Full authority active. You can view/edit/delete any user's topic, draft, or chat.`
-          : `<strong>Corresponding Author Mode:</strong> Full direct editing enabled. Accept co-author join requests to add them to Authorship &amp; Team Chat.`;
+          ? `<strong>Super Admin Mode (${ADMIN_EMAIL}):</strong> Full authority active. You can view/edit/delete any user's topic, members, draft, or chat.`
+          : `<strong>Corresponding Author Mode:</strong> Full direct editing enabled. Manage co-author requests &amp; remove members anytime in <strong>4. My Team Dashboard</strong>.`;
         corrPanels.style.display = 'block';
         saveBtn.style.display = 'inline-flex';
         addAuthorBtn.style.display = 'inline-flex';
@@ -1803,7 +2749,6 @@
       }, (res) => {
         if (!res) return;
 
-        // Immediately revoke access & clear messages if user is not in the approved group
         if (res.status === "denied" || res.status === "unauthorized") {
           enforceChatRevokedLockout(res.message);
           return;
@@ -1844,7 +2789,7 @@
               <span class="chat-time">${escapeHtml(sentAt)}</span>
             </div>
             <div style="white-space: pre-wrap; word-break: break-word; color: var(--text-main);">${escapeHtml(bodyText)}</div>
-            ${!isMine ? `<button type="button" class="chat-reply-link" onclick="replyToChatMessage('${escapeHtml(senderName).replace(/'/g, "\\'")}')">↩ Reply</button>` : ''}
+            ${!isMine ? `<button type="button" class="chat-reply-link" onclick="replyToChatMessage('${escapeJsStr(senderName)}')">↩ Reply</button>` : ''}
           </div>
         `;
       }).join('');
@@ -1925,6 +2870,8 @@
       btn.disabled = true;
       btn.textContent = "Submitting to Google Sheet...";
 
+      const myProfile = USER_PROFILES_MAP[LOGGED_IN_USER.email.toLowerCase()] || {};
+
       const payload = {
         name: document.getElementById('prop-name').value.trim(),
         email: LOGGED_IN_USER.email,
@@ -1933,7 +2880,8 @@
         title: document.getElementById('prop-title').value.trim(),
         pico: document.getElementById('prop-pico').value.trim(),
         expertise: document.getElementById('prop-expertise').value.trim(),
-        slots: document.getElementById('prop-slots').value
+        slots: document.getElementById('prop-slots').value,
+        corrProfile: myProfile
       };
 
       callBackend('submitTopicProposal', payload, (res) => {
@@ -2040,7 +2988,7 @@
     }
 
     // ==========================================
-    // 5. TOPIC DIRECTORY & JOIN APPLICATIONS
+    // 5. TOPIC DIRECTORY (WITH PROFILE SYMBOL) & JOIN APPLICATIONS
     // ==========================================
     function renderTopicsTable(topics) {
       const tbody = document.getElementById('topics-tbody');
@@ -2053,20 +3001,47 @@
       const isAdmin = currentEmail === ADMIN_EMAIL;
 
       tbody.innerHTML = topics.map(t => {
-        const isOwner = currentEmail && t.corrEmail.toLowerCase() === currentEmail;
+        if (t.corrProfile) {
+          cacheProfileRecord(t.corrEmail, t.corrProfile);
+        }
+
+        const isOwner = currentEmail && String(t.corrEmail || "").toLowerCase() === currentEmail;
         const canManage = isOwner || isAdmin;
         const isFull = Number(t.slots) <= 0 || String(t.status).toLowerCase().includes('full');
+        const topicContext = `${t.id}: ${t.title}`;
+
+        const profileSymbolBtn = `
+          <button
+            type="button"
+            class="profile-symbol-btn profile-icon-only"
+            title="View ${escapeHtml(t.corrName)}'s Researcher Profile for Matching"
+            onclick="openProfileModal('${escapeJsStr(t.corrEmail)}', 'Corresponding Author Profile', '${escapeJsStr(topicContext)}')"
+          >
+            ${PROFILE_SVG_ICON}
+          </button>
+        `;
 
         let actionHtml = `<div class="btn-group">`;
+        actionHtml += `
+          <button
+            type="button"
+            class="profile-symbol-btn"
+            title="Inspect Corresponding Author Profile"
+            onclick="openProfileModal('${escapeJsStr(t.corrEmail)}', 'Corresponding Author Profile', '${escapeJsStr(topicContext)}')"
+          >
+            ${PROFILE_SVG_ICON} Profile
+          </button>
+        `;
+
         if (!isOwner) {
           actionHtml += isFull
             ? `<span class="badge badge-amber" style="margin:0;">Team Full</span>`
-            : `<button type="button" class="btn btn-primary btn-sm" onclick="openJoinModal('${escapeHtml(t.id)}', '${escapeHtml(t.title)}')">Select &amp; Apply</button>`;
+            : `<button type="button" class="btn btn-primary btn-sm" onclick="openJoinModal('${escapeJsStr(t.id)}', '${escapeJsStr(t.title)}', '${escapeJsStr(t.corrEmail)}')">Select &amp; Apply</button>`;
         }
         if (canManage) {
           actionHtml += `
-            <button type="button" class="btn btn-warning btn-sm" onclick="openEditTopicById('${escapeHtml(t.id)}')">Edit</button>
-            <button type="button" class="btn btn-danger btn-sm" onclick="deleteTopicById('${escapeHtml(t.id)}', '${escapeHtml(t.title)}')">Delete</button>
+            <button type="button" class="btn btn-warning btn-sm" onclick="openEditTopicById('${escapeJsStr(t.id)}')">Edit</button>
+            <button type="button" class="btn btn-danger btn-sm" onclick="deleteTopicById('${escapeJsStr(t.id)}', '${escapeJsStr(t.title)}')">Delete</button>
           `;
         }
         actionHtml += `</div>`;
@@ -2076,7 +3051,15 @@
             <td><strong>${escapeHtml(t.id)}</strong></td>
             <td>${escapeHtml(t.title)}</td>
             <td>${escapeHtml(t.area)}</td>
-            <td>${escapeHtml(t.corrName)}<br><span style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(t.corrEmail)}</span></td>
+            <td>
+              <div class="corr-author-cell">
+                ${profileSymbolBtn}
+                <div>
+                  <strong>${escapeHtml(t.corrName)}</strong><br>
+                  <span style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(t.corrEmail)}</span>
+                </div>
+              </div>
+            </td>
             <td>${escapeHtml(t.expertise)}</td>
             <td>${escapeHtml(t.slots)}</td>
             <td>${actionHtml}</td>
@@ -2085,12 +3068,47 @@
       }).join('');
     }
 
-    function openJoinModal(topicId, topicTitle) {
+    function openJoinModal(topicId, topicTitle, corrEmail = "") {
       if (!LOGGED_IN_USER) return;
       document.getElementById('modal-topic-id').value = topicId;
       document.getElementById('modal-topic-label').textContent = `${topicId}: ${topicTitle}`;
       document.getElementById('modal-applicant-name').value = LOGGED_IN_USER.name;
       document.getElementById('modal-applicant-email').value = LOGGED_IN_USER.email;
+
+      const viewLeadBtn = document.getElementById('modal-view-lead-profile-btn');
+      if (corrEmail) {
+        viewLeadBtn.style.display = 'inline-flex';
+        viewLeadBtn.onclick = () => openProfileModal(corrEmail, 'Corresponding Author Profile', `${topicId}: ${topicTitle}`);
+      } else {
+        viewLeadBtn.style.display = 'none';
+      }
+
+      // Show Applicant's Attached Profile Summary inside Join Modal
+      const myProf = buildFallbackProfileForEmail(LOGGED_IN_USER.email);
+      const hasUploadedDetails = Boolean(myProf.bio || (Array.isArray(myProf.skills) && myProf.skills.length > 0) || myProf.scholarUrl);
+      const skillsSummary = []
+        .concat(Array.isArray(myProf.skills) ? myProf.skills : [])
+        .concat(myProf.customSkills ? [myProf.customSkills] : [])
+        .join(', ');
+
+      document.getElementById('join-modal-profile-preview').innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; margin-bottom:0.35rem;">
+          <strong style="color:var(--primary-dark);">Your Attached Researcher Profile ${hasUploadedDetails ? '✓' : '(Basic)'}</strong>
+          <button type="button" class="btn btn-white btn-sm" style="border:1px solid #aecbfa; padding:0.2rem 0.55rem; font-size:0.75rem;" onclick="closeJoinModal(); switchTab('my-profile');">
+            ✎ Update My Profile
+          </button>
+        </div>
+        <div style="color:var(--text-muted); font-size:0.81rem;">
+          <strong>Affiliation:</strong> ${escapeHtml(myProf.affiliation || LOGGED_IN_USER.affiliation || 'Not set')}
+          ${skillsSummary ? `<br><strong>SLR Skills:</strong> ${escapeHtml(skillsSummary)}` : ''}
+          ${!hasUploadedDetails ? `<br><span style="color:#b06000;">Tip: Upload your full bio, photo &amp; SLR skills in <strong>6. My Profile</strong> to strengthen your co-author match!</span>` : ''}
+        </div>
+      `;
+
+      if (!document.getElementById('modal-applicant-expertise').value && skillsSummary) {
+        document.getElementById('modal-applicant-expertise').value = skillsSummary;
+      }
+
       document.getElementById('join-modal').classList.add('open');
     }
 
@@ -2100,15 +3118,20 @@
 
     function submitJoinApplication(e) {
       e.preventDefault();
+      if (!LOGGED_IN_USER) return;
+
       const btn = document.getElementById('btn-confirm-join');
       const banner = document.getElementById('join-notification-banner');
       btn.disabled = true;
+
+      const applicantProfile = buildFallbackProfileForEmail(LOGGED_IN_USER.email);
 
       const payload = {
         topicId: document.getElementById('modal-topic-id').value,
         applicantName: document.getElementById('modal-applicant-name').value.trim(),
         applicantEmail: document.getElementById('modal-applicant-email').value.trim(),
-        expertise: document.getElementById('modal-applicant-expertise').value.trim()
+        expertise: document.getElementById('modal-applicant-expertise').value.trim(),
+        applicantProfile: applicantProfile
       };
 
       callBackend('submitJoinRequest', payload, (res) => {
@@ -2117,6 +3140,7 @@
         banner.className = res.status === "success" ? "alert-box alert-success" : "alert-box alert-error";
         banner.textContent = (res.status === "success" ? "✅ " : "❌ ") + res.message;
         alert(res.message);
+        syncUserWorkspace(false);
       }, (err) => {
         btn.disabled = false;
         alert("Error: " + (err.message || err));
@@ -2133,18 +3157,26 @@
         container.innerHTML = `<p style="font-size: 0.88rem; color: var(--text-muted);">No pending join requests.</p>`;
         return;
       }
-      container.innerHTML = requests.map(r => `
-        <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem; border:1px solid var(--border); border-radius:6px; margin-bottom:0.5rem; flex-wrap:wrap; gap:0.5rem;">
-          <div>
-            <strong>${escapeHtml(r.applicantName)}</strong> (${escapeHtml(r.applicantEmail)}) • Topic: <strong>${escapeHtml(r.topicId)}</strong><br>
-            <span style="font-size:0.84rem; color:var(--text-muted);">Expertise: ${escapeHtml(r.expertise)}</span>
+      container.innerHTML = requests.map(r => {
+        if (r.applicantProfile) {
+          cacheProfileRecord(r.applicantEmail, r.applicantProfile);
+        }
+        return `
+          <div style="display:flex; justify-content:space-between; align-items:center; padding:0.75rem; border:1px solid var(--border); border-radius:6px; margin-bottom:0.5rem; flex-wrap:wrap; gap:0.5rem;">
+            <div>
+              <strong>${escapeHtml(r.applicantName)}</strong> (${escapeHtml(r.applicantEmail)}) • Topic: <strong>${escapeHtml(r.topicId)}</strong><br>
+              <span style="font-size:0.84rem; color:var(--text-muted);">Expertise: ${escapeHtml(r.expertise)}</span>
+            </div>
+            <div class="btn-group">
+              <button type="button" class="profile-symbol-btn" onclick="openProfileModal('${escapeJsStr(r.applicantEmail)}', 'Co-Author Applicant Profile', 'Requesting to join ${escapeJsStr(r.topicId)}')">
+                ${PROFILE_SVG_ICON} View Profile
+              </button>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="decideJoinRequest('${escapeJsStr(r.requestId)}', 'Accepted')">Accept Author</button>
+              <button type="button" class="btn btn-danger-outline btn-sm" onclick="decideJoinRequest('${escapeJsStr(r.requestId)}', 'Rejected')">Reject</button>
+            </div>
           </div>
-          <div class="btn-group">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="decideJoinRequest('${escapeHtml(r.requestId)}', 'Accepted')">Accept Author</button>
-            <button type="button" class="btn btn-danger-outline btn-sm" onclick="decideJoinRequest('${escapeHtml(r.requestId)}', 'Rejected')">Reject</button>
-          </div>
-        </div>
-      `).join('');
+        `;
+      }).join('');
     }
 
     function decideJoinRequest(requestId, decision) {
@@ -2175,8 +3207,8 @@
             ${s.sectionKey === 'summaryTableHtml' ? s.content : escapeHtml(s.content).replace(/\n/g, '<br>')}
           </div>
           <div class="btn-group">
-            <button type="button" class="btn btn-secondary btn-sm" onclick="decideSuggestion('${escapeHtml(s.suggestionId)}', 'Accepted')">Accept &amp; Merge into Draft</button>
-            <button type="button" class="btn btn-danger-outline btn-sm" onclick="decideSuggestion('${escapeHtml(s.suggestionId)}', 'Rejected')">Reject</button>
+            <button type="button" class="btn btn-secondary btn-sm" onclick="decideSuggestion('${escapeJsStr(s.suggestionId)}', 'Accepted')">Accept &amp; Merge into Draft</button>
+            <button type="button" class="btn btn-danger-outline btn-sm" onclick="decideSuggestion('${escapeJsStr(s.suggestionId)}', 'Rejected')">Reject</button>
           </div>
         </div>
       `).join('');
@@ -2295,16 +3327,23 @@
         const actionButtons = isPrimaryAdmin
           ? `<span class="badge badge-red" style="margin:0;">Primary Admin</span>`
           : `<div class="btn-group">
-               <button type="button" class="btn btn-primary btn-sm" onclick="adminChangeRole('${escapeHtml(u.email)}', '${u.role === 'Super Admin' ? 'Participant' : 'Super Admin'}')">
+               <button type="button" class="btn btn-primary btn-sm" onclick="adminChangeRole('${escapeJsStr(u.email)}', '${u.role === 'Super Admin' ? 'Participant' : 'Super Admin'}')">
                  ${u.role === 'Super Admin' ? 'Demote' : 'Make Admin'}
                </button>
-               <button type="button" class="btn btn-danger btn-sm" onclick="adminRemoveUser('${escapeHtml(u.email)}')">Remove</button>
+               <button type="button" class="btn btn-danger btn-sm" onclick="adminRemoveUser('${escapeJsStr(u.email)}')">Remove</button>
              </div>`;
 
         return `
           <tr>
             <td>${escapeHtml(u.userId)}</td>
-            <td><strong>${escapeHtml(u.name)}</strong></td>
+            <td>
+              <div style="display:flex; align-items:center; gap:0.5rem;">
+                <button type="button" class="profile-symbol-btn profile-icon-only" title="View Profile" onclick="openProfileModal('${escapeJsStr(u.email)}', 'Registered User Profile')">
+                  ${PROFILE_SVG_ICON}
+                </button>
+                <strong>${escapeHtml(u.name)}</strong>
+              </div>
+            </td>
             <td>${escapeHtml(u.email)}</td>
             <td>${escapeHtml(u.affiliation)}</td>
             <td><span class="badge ${u.role === 'Super Admin' ? 'badge-red' : 'badge-blue'}" style="margin:0;">${escapeHtml(u.role)}</span></td>
@@ -2471,8 +3510,15 @@
     function escapeHtml(str) {
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
+
+    function escapeJsStr(str) {
+      return String(str || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/'/g, "\\'")
+        .replace(/"/g, '&quot;')
+        .replace(/\n/g, ' ')
+        .replace(/\r/g, '');
+    }
   </script>
 </body>
 </html>
-
-```
