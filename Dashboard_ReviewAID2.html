@@ -444,6 +444,12 @@
       gap: 0.5rem;
     }
 
+    .chat-input-area textarea {
+      width: 100%;
+      resize: none;
+      font-size: 0.88rem;
+    }
+
     .progress-sticky-bar {
       position: sticky;
       top: 64px;
@@ -1063,7 +1069,7 @@
                 <button type="button" id="btn-add-author" class="btn btn-primary btn-sm" onclick="addAuthorRow()">+ Add Co-Author Manually</button>
               </div>
 
-              <!-- SECTION 2: ABSTRACT (NEW SECTION ABOVE INTRODUCTION) -->
+              <!-- SECTION 2: ABSTRACT -->
               <div class="draft-section">
                 <div class="draft-section-header">
                   <h3>2. Abstract</h3>
@@ -1188,7 +1194,7 @@
                   <h3>Team Discussion Chat</h3>
                   <span style="font-size: 0.76rem; color: var(--text-muted);">Corresponding Author &amp; Co-Authors</span>
                 </div>
-                <button type="button" class="btn btn-white btn-sm" style="border: 1px solid var(--border);" onclick="syncUserWorkspace(false)">↻ Refresh</button>
+                <button type="button" class="btn btn-white btn-sm" style="border: 1px solid var(--border);" onclick="refreshChatMessagesOnly()">↻ Refresh</button>
               </div>
 
               <div class="chat-messages-box" id="team-chat-messages">
@@ -1197,8 +1203,15 @@
                 </p>
               </div>
 
-              <form class="chat-input-area" onsubmit="handleSendTeamMessage(event)">
-                <textarea id="team-chat-input" class="form-control" rows="2" placeholder="Write a message to your team..." required style="resize: none; font-size: 0.88rem;"></textarea>
+              <form class="chat-input-area" id="team-chat-form" onsubmit="handleSendTeamMessage(event)">
+                <textarea
+                  id="team-chat-input"
+                  class="form-control"
+                  rows="2"
+                  placeholder="Write a message... (Enter to send, Shift+Enter for new line)"
+                  required
+                  onkeydown="handleChatKeydown(event)"
+                ></textarea>
                 <button type="submit" id="btn-send-chat" class="btn btn-primary btn-sm" style="width: 100%; justify-content: center;">
                   Send Message
                 </button>
@@ -1288,7 +1301,7 @@
     <div class="modal-card">
       <h3 style="margin-bottom: 0.35rem;">Apply to Join Research Team</h3>
       <p id="modal-topic-label" style="font-size: 0.88rem; color: var(--primary); font-weight: 600; margin-bottom: 1rem;"></p>
-      
+
       <form onsubmit="submitJoinApplication(event)">
         <input type="hidden" id="modal-topic-id">
         <div class="form-group">
@@ -1356,12 +1369,17 @@
 
     let LOGGED_IN_USER = null;
     let WORKSPACE_DATA = null;
+    let chatPollInterval = null;
 
     function switchTab(tabId, clickedButton) {
       document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
       document.getElementById(tabId).classList.add('active');
       if (clickedButton) clickedButton.classList.add('active');
+
+      if (tabId === 'slr-drafting') {
+        refreshChatMessagesOnly();
+      }
     }
 
     function switchAuthForm(mode) {
@@ -1513,9 +1531,11 @@
       document.getElementById('modal-applicant-email').value = user.email || "";
 
       syncUserWorkspace(false);
+      startChatAutoRefresh();
     }
 
     function logoutUser() {
+      stopChatAutoRefresh();
       LOGGED_IN_USER = null;
       WORKSPACE_DATA = null;
       document.getElementById('protected-app').style.display = 'none';
@@ -1697,151 +1717,145 @@
     // ==========================================
     // 3. TEAM CHAT MESSAGING FUNCTIONS
     // ==========================================
-// ==========================================
-// 3. TEAM CHAT MESSAGING FUNCTIONS
-// ==========================================
-let chatPollInterval = null;
-
-function handleChatKeydown(e) {
-  if (e.key === 'Enter' && !e.shiftKey) {
-    e.preventDefault();
-    document.getElementById('team-chat-form').requestSubmit();
-  }
-}
-
-function startChatAutoRefresh() {
-  stopChatAutoRefresh();
-  chatPollInterval = setInterval(() => {
-    const draftingActive = document.getElementById('slr-drafting').classList.contains('active');
-    const unlockedVisible = document.getElementById('drafting-unlocked-view').style.display !== 'none';
-    if (draftingActive && unlockedVisible && LOGGED_IN_USER && WORKSPACE_DATA && WORKSPACE_DATA.participant) {
-      refreshChatMessagesOnly();
+    function handleChatKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        document.getElementById('team-chat-form').requestSubmit();
+      }
     }
-  }, 8000); // Polls every 8 seconds while viewing SLR Drafting
-}
 
-function stopChatAutoRefresh() {
-  if (chatPollInterval) {
-    clearInterval(chatPollInterval);
-    chatPollInterval = null;
-  }
-}
-
-function refreshChatMessagesOnly() {
-  if (!LOGGED_IN_USER || !WORKSPACE_DATA || !WORKSPACE_DATA.participant) return;
-  const isAdmin = LOGGED_IN_USER.email.toLowerCase() === ADMIN_EMAIL;
-  const targetTeam = isAdmin ? WORKSPACE_DATA.participant.teamId : null;
-
-  callBackend('loadTeamWorkspace', { email: LOGGED_IN_USER.email, targetTeamId: targetTeam }, (res) => {
-    if (res && res.status === "success" && res.teamMessages) {
-      WORKSPACE_DATA.teamMessages = res.teamMessages;
-      renderTeamChatMessages(res.teamMessages);
+    function startChatAutoRefresh() {
+      stopChatAutoRefresh();
+      chatPollInterval = setInterval(() => {
+        const draftingActive = document.getElementById('slr-drafting').classList.contains('active');
+        const unlockedVisible = document.getElementById('drafting-unlocked-view').style.display !== 'none';
+        if (draftingActive && unlockedVisible && LOGGED_IN_USER && WORKSPACE_DATA && WORKSPACE_DATA.participant) {
+          refreshChatMessagesOnly();
+        }
+      }, 8000);
     }
-  }, (err) => console.warn("Chat sync skipped:", err));
-}
 
-function renderTeamChatMessages(messages) {
-  const box = document.getElementById('team-chat-messages');
-  if (!box) return;
+    function stopChatAutoRefresh() {
+      if (chatPollInterval) {
+        clearInterval(chatPollInterval);
+        chatPollInterval = null;
+      }
+    }
 
-  if (!Array.isArray(messages) || messages.length === 0) {
-    box.innerHTML = `<p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-top: 1rem;">No messages yet. Start coordinating with your team!</p>`;
-    return;
-  }
+    function refreshChatMessagesOnly() {
+      if (!LOGGED_IN_USER || !WORKSPACE_DATA || !WORKSPACE_DATA.participant) return;
+      const isAdmin = LOGGED_IN_USER.email.toLowerCase() === ADMIN_EMAIL;
+      const targetTeam = isAdmin ? WORKSPACE_DATA.participant.teamId : null;
 
-  const myEmail = LOGGED_IN_USER ? String(LOGGED_IN_USER.email).toLowerCase() : "";
-  const isAtBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 60;
+      callBackend('loadTeamWorkspace', { email: LOGGED_IN_USER.email, targetTeamId: targetTeam }, (res) => {
+        if (res && res.status === "success" && Array.isArray(res.teamMessages)) {
+          WORKSPACE_DATA.teamMessages = res.teamMessages;
+          renderTeamChatMessages(res.teamMessages);
+        }
+      }, (err) => console.warn("Chat sync skipped:", err));
+    }
 
-  box.innerHTML = messages.map(m => {
-    const senderEmail = m.senderEmail || m.email || "";
-    const senderName = m.senderName || m.name || "Team Member";
-    const senderRole = m.senderRole || m.role || "";
-    const sentAt = m.sentAt || m.timestamp || "";
-    const bodyText = m.text || m.messageText || m.message || "";
-    const isMine = senderEmail.toLowerCase() === myEmail;
+    function renderTeamChatMessages(messages) {
+      const box = document.getElementById('team-chat-messages');
+      if (!box) return;
 
-    return `
-      <div class="chat-bubble ${isMine ? 'mine' : ''}">
-        <div class="chat-meta">
-          <span>${escapeHtml(senderName)}${senderRole ? ` (${escapeHtml(senderRole)})` : ''}</span>
-          <span class="chat-time">${escapeHtml(sentAt)}</span>
-        </div>
-        <div style="white-space: pre-wrap; word-break: break-word; color: var(--text-main);">${escapeHtml(bodyText)}</div>
-      </div>
-    `;
-  }).join('');
+      if (!Array.isArray(messages) || messages.length === 0) {
+        box.innerHTML = `<p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-top: 1rem;">No messages yet. Start coordinating with your team!</p>`;
+        return;
+      }
 
-  if (isAtBottom) {
-    box.scrollTop = box.scrollHeight;
-  }
-}
+      const myEmail = LOGGED_IN_USER ? String(LOGGED_IN_USER.email).toLowerCase() : "";
+      const isAtBottom = box.scrollHeight - box.scrollTop <= box.clientHeight + 60;
 
-function handleSendTeamMessage(e) {
-  e.preventDefault();
-  if (!LOGGED_IN_USER) {
-    alert("You must be logged in to send messages.");
-    return;
-  }
-  if (!WORKSPACE_DATA || !WORKSPACE_DATA.participant || !WORKSPACE_DATA.participant.teamId) {
-    alert("Workspace is still syncing. Please wait a moment and try again.");
-    return;
-  }
+      box.innerHTML = messages.map(m => {
+        const senderEmail = m.senderEmail || m.email || "";
+        const senderName = m.senderName || m.name || "Team Member";
+        const senderRole = m.senderRole || m.role || "";
+        const sentAt = m.sentAt || m.timestamp || "";
+        const bodyText = m.text || m.messageText || m.message || "";
+        const isMine = senderEmail.toLowerCase() === myEmail;
 
-  const input = document.getElementById('team-chat-input');
-  const btn = document.getElementById('btn-send-chat');
-  const text = input.value.trim();
-  if (!text) return;
+        return `
+          <div class="chat-bubble ${isMine ? 'mine' : ''}">
+            <div class="chat-meta">
+              <span>${escapeHtml(senderName)}${senderRole ? ` (${escapeHtml(senderRole)})` : ''}</span>
+              <span class="chat-time">${escapeHtml(sentAt)}</span>
+            </div>
+            <div style="white-space: pre-wrap; word-break: break-word; color: var(--text-main);">${escapeHtml(bodyText)}</div>
+          </div>
+        `;
+      }).join('');
 
-  const teamId = WORKSPACE_DATA.participant.teamId;
-  const senderRole = WORKSPACE_DATA.participant.role || "Member";
+      if (isAtBottom) {
+        box.scrollTop = box.scrollHeight;
+      }
+    }
 
-  btn.disabled = true;
-  btn.textContent = "Sending...";
+    function handleSendTeamMessage(e) {
+      e.preventDefault();
+      if (!LOGGED_IN_USER) {
+        alert("You must be logged in to send messages.");
+        return;
+      }
+      if (!WORKSPACE_DATA || !WORKSPACE_DATA.participant || !WORKSPACE_DATA.participant.teamId) {
+        alert("Workspace is still syncing. Please wait a moment and try again.");
+        return;
+      }
 
-  // Optimistic UI: show the message immediately while saving to Google Sheet
-  if (!Array.isArray(WORKSPACE_DATA.teamMessages)) {
-    WORKSPACE_DATA.teamMessages = [];
-  }
-  const optimisticMsg = {
-    senderName: LOGGED_IN_USER.name,
-    senderEmail: LOGGED_IN_USER.email,
-    senderRole: senderRole,
-    sentAt: "Sending...",
-    text: text
-  };
-  WORKSPACE_DATA.teamMessages.push(optimisticMsg);
-  renderTeamChatMessages(WORKSPACE_DATA.teamMessages);
-  const box = document.getElementById('team-chat-messages');
-  box.scrollTop = box.scrollHeight;
-  input.value = "";
+      const input = document.getElementById('team-chat-input');
+      const btn = document.getElementById('btn-send-chat');
+      const text = input.value.trim();
+      if (!text) return;
 
-  callBackend('sendTeamMessage', {
-    teamId: teamId,
-    senderName: LOGGED_IN_USER.name,
-    senderEmail: LOGGED_IN_USER.email,
-    senderRole: senderRole,
-    messageText: text
-  }, (res) => {
-    btn.disabled = false;
-    btn.textContent = "Send Message";
+      const teamId = WORKSPACE_DATA.participant.teamId;
+      const senderRole = WORKSPACE_DATA.participant.role || "Member";
 
-    if (res && res.status === "success") {
-      refreshChatMessagesOnly();
-    } else {
-      WORKSPACE_DATA.teamMessages = WORKSPACE_DATA.teamMessages.filter(m => m !== optimisticMsg);
+      btn.disabled = true;
+      btn.textContent = "Sending...";
+
+      if (!Array.isArray(WORKSPACE_DATA.teamMessages)) {
+        WORKSPACE_DATA.teamMessages = [];
+      }
+      const optimisticMsg = {
+        senderName: LOGGED_IN_USER.name,
+        senderEmail: LOGGED_IN_USER.email,
+        senderRole: senderRole,
+        sentAt: "Sending...",
+        text: text
+      };
+      WORKSPACE_DATA.teamMessages.push(optimisticMsg);
       renderTeamChatMessages(WORKSPACE_DATA.teamMessages);
-      input.value = text;
-      alert((res && res.message) || "Could not send message.");
+      const box = document.getElementById('team-chat-messages');
+      box.scrollTop = box.scrollHeight;
+      input.value = "";
+
+      callBackend('sendTeamMessage', {
+        teamId: teamId,
+        senderName: LOGGED_IN_USER.name,
+        senderEmail: LOGGED_IN_USER.email,
+        senderRole: senderRole,
+        messageText: text
+      }, (res) => {
+        btn.disabled = false;
+        btn.textContent = "Send Message";
+
+        if (res && res.status === "success") {
+          refreshChatMessagesOnly();
+        } else {
+          WORKSPACE_DATA.teamMessages = WORKSPACE_DATA.teamMessages.filter(m => m !== optimisticMsg);
+          renderTeamChatMessages(WORKSPACE_DATA.teamMessages);
+          input.value = text;
+          alert((res && res.message) || "Could not send message.");
+        }
+      }, (err) => {
+        btn.disabled = false;
+        btn.textContent = "Send Message";
+        WORKSPACE_DATA.teamMessages = WORKSPACE_DATA.teamMessages.filter(m => m !== optimisticMsg);
+        renderTeamChatMessages(WORKSPACE_DATA.teamMessages);
+        input.value = text;
+        alert("Failed to send message: " + (err.message || err));
+      });
     }
-  }, (err) => {
-    btn.disabled = false;
-    btn.textContent = "Send Message";
-    WORKSPACE_DATA.teamMessages = WORKSPACE_DATA.teamMessages.filter(m => m !== optimisticMsg);
-    renderTeamChatMessages(WORKSPACE_DATA.teamMessages);
-    input.value = text;
-    alert("Failed to send message: " + (err.message || err));
-  });
-}
 
     // ==========================================
     // 4. PROPOSE, EDIT & DELETE OWN TOPICS
