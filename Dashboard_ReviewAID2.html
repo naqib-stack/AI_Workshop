@@ -1132,14 +1132,14 @@
     </div>
 
     <main>
-      <!-- TAB 0: HOME PAGE SECTION (WORKSHOP POSTER SHOWCASE) -->
+      <!-- TAB 0: HOME PAGE SECTION (WORKSHOP POSTER SHOWCASE FROM GITHUB) -->
       <section id="home" class="tab-content active">
         <div class="home-showcase">
           <div class="home-poster-card">
             <img
               id="home-workshop-poster"
               class="home-poster-img"
-              src="slr-match-poster.jpg"
+              src="https://github.com/naqib-stack/AI_Workshop/blob/main/image_38514925.jpg?raw=true"
               alt="SLR-MATCH Systematic Review Workshop — Mastering the Art & Science of Evidence Synthesis in Biomedical Research"
               onerror="handlePosterImageError(this)"
             >
@@ -1150,11 +1150,8 @@
               <p style="color: var(--text-main); font-weight: 500; margin-bottom: 1.25rem;">
                 Mastering the Art &amp; Science of Evidence Synthesis in Biomedical Research
               </p>
-              <p style="font-size: 0.88rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">
                 Developed by <strong>Dr. Ahmad Naqib bin Shuid</strong>
-              </p>
-              <p style="font-size: 0.78rem; color: var(--text-muted);">
-                (Place the workshop poster image in this folder as <code>slr-match-poster.jpg</code> or <code>image_38514925.jpg</code> to display the full graphic.)
               </p>
             </div>
           </div>
@@ -2045,11 +2042,18 @@
 
     const PROFILE_SVG_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
 
-    // Fallback handler for Home poster image
+    // Multi-mirror GitHub fallback chain for https://github.com/naqib-stack/AI_Workshop/blob/main/image_38514925.jpg
+    const POSTER_FALLBACK_URLS = [
+      "https://raw.githubusercontent.com/naqib-stack/AI_Workshop/main/image_38514925.jpg",
+      "https://naqib-stack.github.io/AI_Workshop/image_38514925.jpg",
+      "image_38514925.jpg"
+    ];
+
     function handlePosterImageError(imgEl) {
-      if (!imgEl.dataset.triedAlt) {
-        imgEl.dataset.triedAlt = "true";
-        imgEl.src = "image_38514925.jpg";
+      const idx = parseInt(imgEl.dataset.fallbackIdx || "0", 10);
+      if (idx < POSTER_FALLBACK_URLS.length) {
+        imgEl.dataset.fallbackIdx = String(idx + 1);
+        imgEl.src = POSTER_FALLBACK_URLS[idx];
       } else {
         imgEl.style.display = "none";
         const fallback = document.getElementById("home-poster-fallback");
@@ -2104,12 +2108,6 @@
       try {
         localStorage.setItem(LOCAL_CANCELLED_REQS_KEY, JSON.stringify(CANCELLED_REQUEST_KEYS));
       } catch (e) {}
-    }
-
-    function buildCancelKey(requestId, topicId, applicantEmail) {
-      const emailPart = String(applicantEmail || "").trim().toLowerCase();
-      if (requestId) return `req:${String(requestId).trim()}`;
-      return `topic:${String(topicId || "").trim()}::${emailPart}`;
     }
 
     function isRequestCancelledLocally(req, fallbackEmail = "") {
@@ -2356,7 +2354,6 @@
         return;
       }
 
-      // Filter strictly pending & non-cancelled requests
       PENDING_TASK_REQUESTS = requestsList.filter(r => {
         if (isRequestCancelledLocally(r)) return false;
         const st = String(r.status || 'Pending').trim().toLowerCase();
@@ -3040,11 +3037,9 @@
           : `Active team roster. Corresponding Authors can view profiles or remove members.`;
       }
 
-      // Filter out cancelled requests
       const safeRequests = (Array.isArray(requestsList) ? requestsList : []).filter(r => !isRequestCancelledLocally(r, r.applicantEmail || myEmail));
       const safeMyOutgoing = (Array.isArray(myOutgoingRequests) ? myOutgoingRequests : []).filter(r => !isRequestCancelledLocally(r, myEmail));
 
-      // Extra outgoing requests to OTHER topics when user already has an activeTeamId
       const extraOutgoing = activeTeamId
         ? safeMyOutgoing.filter(mr => !safeRequests.some(sr =>
             (sr.requestId && mr.requestId && sr.requestId === mr.requestId) ||
@@ -3173,7 +3168,6 @@
         reqContainer.innerHTML = htmlParts;
       }
 
-      // Render Accepted Team Members & Co-Authors Panel
       const safeMembers = Array.isArray(approvedMembers) ? approvedMembers : [];
       memBadge.textContent = `${safeMembers.length} Member${safeMembers.length === 1 ? '' : 's'}`;
 
@@ -3893,7 +3887,6 @@
       const topicIdVal = document.getElementById('modal-topic-id').value;
       const applicantEmailVal = document.getElementById('modal-applicant-email').value.trim();
 
-      // Clear any prior local cancellation flag if user re-applies to this topic
       clearCancelledFlagForTopic(topicIdVal, applicantEmailVal);
 
       const payload = {
