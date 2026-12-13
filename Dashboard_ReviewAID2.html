@@ -1862,7 +1862,14 @@
         btn.textContent = "Send Message";
 
         if (res && res.status === "success") {
-          refreshChatMessagesOnly();
+          // Replace optimistic bubble immediately with confirmed message from backend
+          const idx = WORKSPACE_DATA.teamMessages.indexOf(optimisticMsg);
+          if (res.chatMessage && idx !== -1) {
+            WORKSPACE_DATA.teamMessages[idx] = res.chatMessage;
+            renderTeamChatMessages(WORKSPACE_DATA.teamMessages);
+          } else {
+            refreshChatMessagesOnly();
+          }
         } else {
           WORKSPACE_DATA.teamMessages = WORKSPACE_DATA.teamMessages.filter(m => m !== optimisticMsg);
           renderTeamChatMessages(WORKSPACE_DATA.teamMessages);
