@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -1200,14 +1201,14 @@
               <div class="chat-header">
                 <div>
                   <h3>Team Discussion Chat</h3>
-                  <span id="chat-participants-count" style="font-size: 0.76rem; color: var(--secondary); font-weight: 600;">Active Team Members Only</span>
+                  <span id="chat-participants-count" style="font-size: 0.76rem; color: var(--secondary); font-weight: 600;">Approved Team Members Only</span>
                 </div>
                 <button type="button" class="btn btn-white btn-sm" style="border: 1px solid var(--border);" onclick="refreshChatMessagesOnly()">↻ Refresh</button>
               </div>
 
               <div class="chat-messages-box" id="team-chat-messages">
                 <p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-top: 1rem;">
-                  No messages yet. Start coordinating with your team!
+                  No messages yet. Start coordinating with your approved team!
                 </p>
               </div>
 
@@ -1417,6 +1418,7 @@
           submitEditSuggestion: 'submitSuggestion',
           handleSuggestionDecision: 'handleSuggestion',
           sendTeamMessage: 'sendMessage',
+          getTeamMessages: 'getMessages',
           adminUpdateUserRole: 'adminUpdateRole',
           adminDeleteUser: 'adminDeleteUser'
         };
@@ -1550,6 +1552,7 @@
       document.getElementById('auth-gate').style.display = 'flex';
       document.getElementById('login-password').value = '';
       document.getElementById('auth-alert-banner').style.display = 'none';
+      document.getElementById('team-chat-messages').innerHTML = '';
     }
 
     // ==========================================
@@ -1572,6 +1575,7 @@
         }
 
         if (res.status === "unassigned") {
+          document.getElementById('team-chat-messages').innerHTML = '';
           document.getElementById('drafting-locked-view').style.display = 'block';
           document.getElementById('drafting-unlocked-view').style.display = 'none';
           if (res.myJoinRequests && res.myJoinRequests.length > 0) {
@@ -1588,6 +1592,17 @@
         if (res.status === "success") {
           const p = res.participant;
           const isCorresponding = p.role === "Corresponding Author" || isAdmin;
+
+          // Verify user is actually in the approved team group (Corresponding Author, Accepted Co-Author, or Admin)
+          const approvedMembers = Array.isArray(res.teamMembers) ? res.teamMembers : [];
+          const isApprovedInGroup = isAdmin || approvedMembers.some(
+            m => String(m.email || "").trim().toLowerCase() === LOGGED_IN_USER.email.toLowerCase()
+          );
+
+          if (!isApprovedInGroup) {
+            enforceChatRevokedLockout("Access denied: You are not in the approved author group for this topic.");
+            return;
+          }
 
           const roleBadge = document.querySelector('#session-user-display .role-tag');
           if (roleBadge) {
@@ -1607,10 +1622,10 @@
           document.getElementById('drafting-unlocked-view').style.display = 'block';
 
           // Render Verified Team Members Roster & Update Chat Participant Count
-          renderVerifiedTeamRoster(res.teamMembers || []);
+          renderVerifiedTeamRoster(approvedMembers);
           const countEl = document.getElementById('chat-participants-count');
-          if (countEl && res.teamMembers) {
-            countEl.textContent = `${res.teamMembers.length} Verified Team Member${res.teamMembers.length === 1 ? '' : 's'}`;
+          if (countEl) {
+            countEl.textContent = `${approvedMembers.length} Approved Author${approvedMembers.length === 1 ? '' : 's'} (${p.teamId})`;
           }
 
           // Populate Manuscript Draft
@@ -1620,8 +1635,8 @@
               authors = JSON.parse(res.draft.authorsJson || "[]");
             } catch (e) {}
 
-            if (res.teamMembers && res.teamMembers.length > 0) {
-              res.teamMembers.forEach(m => {
+            if (approvedMembers.length > 0) {
+              approvedMembers.forEach(m => {
                 if (!authors.some(a => String(a.email).toLowerCase() === String(m.email).toLowerCase())) {
                   authors.push({ name: m.name, aff: m.affiliation, email: m.email, role: m.role });
                 }
@@ -1644,8 +1659,9 @@
             document.getElementById('draft-references').value = res.draft.references || "";
           }
 
-          // Render Team Chat Messages
+          // Render Team Chat Messages read directly from Google Sheet
           renderTeamChatMessages(res.teamMessages || []);
+          refreshChatMessagesOnly();
 
           const topicBar = document.getElementById('corr-topic-manage-bar');
           if (isCorresponding && res.activeTopic) {
@@ -1674,7 +1690,7 @@
       }
       box.style.display = 'block';
       box.innerHTML = `
-        <strong style="color: var(--primary-dark); display:block; margin-bottom:0.35rem;">Verified Research Team Members (${members.length}):</strong>
+        <strong style="color: var(--primary-dark); display:block; margin-bottom:0.35rem;">Approved Research Team Members (${members.length}):</strong>
         ${members.map(m => `
           <div style="margin-bottom:0.2rem;">
             • <strong>${escapeHtml(m.name)}</strong> — <span style="color:var(--secondary); font-weight:600;">${escapeHtml(m.role)}</span>
@@ -1712,7 +1728,7 @@
         renderSuggestedEditsQueue(pendingSuggestions);
       } else {
         roleBanner.className = "alert-box alert-info";
-        roleBanner.innerHTML = `<strong>Accepted Co-Author Mode:</strong> You are listed in Manuscript Authorship! Read the live draft, submit <strong>Suggested Edits</strong> under each section, or chat &amp; reply with your team on the right.`;
+        roleBanner.innerHTML = `<strong>Accepted Co-Author Mode:</strong> You are listed in Manuscript Authorship! Read the live draft, submit <strong>Suggested Edits</strong> under each section, or chat &amp; reply with your approved team on the right.`;
         corrPanels.style.display = 'none';
         saveBtn.style.display = 'none';
         addAuthorBtn.style.display = 'none';
@@ -1726,7 +1742,7 @@
     }
 
     // ==========================================
-    // 3. TEAM CHAT MESSAGING (WATCH, INSERT, REPLY)
+    // 3. TEAM CHAT MESSAGING (SHEET-BACKED & GROUP-ISOLATED)
     // ==========================================
     function handleChatKeydown(e) {
       if (e.key === 'Enter' && !e.shiftKey) {
@@ -1753,7 +1769,7 @@
         if (draftingActive && unlockedVisible && LOGGED_IN_USER && WORKSPACE_DATA && WORKSPACE_DATA.participant) {
           refreshChatMessagesOnly();
         }
-      }, 6000);
+      }, 5000);
     }
 
     function stopChatAutoRefresh() {
@@ -1763,15 +1779,40 @@
       }
     }
 
-    function refreshChatMessagesOnly() {
-      if (!LOGGED_IN_USER || !WORKSPACE_DATA || !WORKSPACE_DATA.participant) return;
-      const isAdmin = LOGGED_IN_USER.email.toLowerCase() === ADMIN_EMAIL;
-      const targetTeam = isAdmin ? WORKSPACE_DATA.participant.teamId : null;
+    function enforceChatRevokedLockout(reasonMsg) {
+      stopChatAutoRefresh();
+      if (WORKSPACE_DATA) {
+        WORKSPACE_DATA.teamMessages = [];
+        WORKSPACE_DATA.participant = null;
+      }
+      const box = document.getElementById('team-chat-messages');
+      if (box) box.innerHTML = '';
+      document.getElementById('drafting-unlocked-view').style.display = 'none';
+      document.getElementById('drafting-locked-view').style.display = 'block';
+      alert(reasonMsg || "Access denied: You are not in the approved author group for this topic.");
+    }
 
-      callBackend('loadTeamWorkspace', { email: LOGGED_IN_USER.email, targetTeamId: targetTeam }, (res) => {
-        if (res && res.status === "success" && res.teamMessages) {
-          WORKSPACE_DATA.teamMessages = res.teamMessages;
-          renderTeamChatMessages(res.teamMessages);
+    function refreshChatMessagesOnly() {
+      if (!LOGGED_IN_USER || !WORKSPACE_DATA || !WORKSPACE_DATA.participant || !WORKSPACE_DATA.participant.teamId) {
+        return;
+      }
+
+      callBackend('getTeamMessages', {
+        teamId: WORKSPACE_DATA.participant.teamId,
+        email: LOGGED_IN_USER.email
+      }, (res) => {
+        if (!res) return;
+
+        // Immediately revoke access & clear messages if user is not in the approved group
+        if (res.status === "denied" || res.status === "unauthorized") {
+          enforceChatRevokedLockout(res.message);
+          return;
+        }
+
+        const msgs = res.teamMessages || res.messages;
+        if (res.status === "success" && Array.isArray(msgs)) {
+          WORKSPACE_DATA.teamMessages = msgs;
+          renderTeamChatMessages(msgs);
         }
       }, (err) => console.warn("Chat sync skipped:", err));
     }
@@ -1781,7 +1822,7 @@
       if (!box) return;
 
       if (!Array.isArray(messages) || messages.length === 0) {
-        box.innerHTML = `<p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-top: 1rem;">No messages yet. Start coordinating with your team!</p>`;
+        box.innerHTML = `<p style="font-size: 0.85rem; color: var(--text-muted); text-align: center; margin-top: 1rem;">No messages in this team group yet. Start coordinating with your approved authors!</p>`;
         return;
       }
 
@@ -1820,7 +1861,7 @@
         return;
       }
       if (!WORKSPACE_DATA || !WORKSPACE_DATA.participant || !WORKSPACE_DATA.participant.teamId) {
-        alert("Only accepted Co-Authors or Corresponding Authors can send team messages.");
+        alert("Only the Corresponding Author or approved Co-Authors can send team messages.");
         return;
       }
 
@@ -1833,23 +1874,7 @@
       const senderRole = WORKSPACE_DATA.participant.role || "Co-Author";
 
       btn.disabled = true;
-      btn.textContent = "Sending...";
-
-      if (!Array.isArray(WORKSPACE_DATA.teamMessages)) {
-        WORKSPACE_DATA.teamMessages = [];
-      }
-      const optimisticMsg = {
-        senderName: LOGGED_IN_USER.name,
-        senderEmail: LOGGED_IN_USER.email,
-        senderRole: senderRole,
-        sentAt: "Sending...",
-        text: text
-      };
-      WORKSPACE_DATA.teamMessages.push(optimisticMsg);
-      renderTeamChatMessages(WORKSPACE_DATA.teamMessages);
-      const box = document.getElementById('team-chat-messages');
-      box.scrollTop = box.scrollHeight;
-      input.value = "";
+      btn.textContent = "Saving to Sheet...";
 
       callBackend('sendTeamMessage', {
         teamId: teamId,
@@ -1861,27 +1886,29 @@
         btn.disabled = false;
         btn.textContent = "Send Message";
 
+        if (res && (res.status === "denied" || res.status === "unauthorized")) {
+          input.value = "";
+          enforceChatRevokedLockout(res.message);
+          return;
+        }
+
         if (res && res.status === "success") {
-          // Replace optimistic bubble immediately with confirmed message from backend
-          const idx = WORKSPACE_DATA.teamMessages.indexOf(optimisticMsg);
-          if (res.chatMessage && idx !== -1) {
-            WORKSPACE_DATA.teamMessages[idx] = res.chatMessage;
-            renderTeamChatMessages(WORKSPACE_DATA.teamMessages);
+          input.value = "";
+          const msgs = res.teamMessages || res.messages;
+          if (Array.isArray(msgs)) {
+            WORKSPACE_DATA.teamMessages = msgs;
+            renderTeamChatMessages(msgs);
+            const box = document.getElementById('team-chat-messages');
+            box.scrollTop = box.scrollHeight;
           } else {
             refreshChatMessagesOnly();
           }
         } else {
-          WORKSPACE_DATA.teamMessages = WORKSPACE_DATA.teamMessages.filter(m => m !== optimisticMsg);
-          renderTeamChatMessages(WORKSPACE_DATA.teamMessages);
-          input.value = text;
-          alert((res && res.message) || "Could not send message.");
+          alert((res && res.message) || "Could not write message to Google Sheet.");
         }
       }, (err) => {
         btn.disabled = false;
         btn.textContent = "Send Message";
-        WORKSPACE_DATA.teamMessages = WORKSPACE_DATA.teamMessages.filter(m => m !== optimisticMsg);
-        renderTeamChatMessages(WORKSPACE_DATA.teamMessages);
-        input.value = text;
         alert("Failed to send message: " + (err.message || err));
       });
     }
@@ -2249,6 +2276,7 @@
         saveBtn.disabled = false;
         saveBtn.textContent = "Save to Google Sheet";
         alert(res.message);
+        syncUserWorkspace(false);
       }, (err) => {
         saveBtn.disabled = false;
         saveBtn.textContent = "Save to Google Sheet";
@@ -2446,3 +2474,5 @@
   </script>
 </body>
 </html>
+
+```
