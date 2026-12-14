@@ -351,7 +351,7 @@
       border-radius: 14px;
       padding: 1.25rem;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
-      max-width: 960px; /* Increase width (e.g., 960px, 1100px, or 100% for full width) */
+      max-width: 960px;
       width: 100%;
       text-align: center;
     }
@@ -359,7 +359,7 @@
     .home-poster-img {
       width: 100%;
       height: auto;
-      max-height: none; /* Removes vertical height cap so the image scales to the full card width */
+      max-height: none;
       border-radius: 8px;
       display: block;
       margin: 0 auto;
@@ -387,6 +387,165 @@
       align-items: center;
       text-align: center;
       gap: 0.85rem;
+    }
+
+    /* =======================================================
+       WORKSHOP LIVE SESSIONS, TELEGRAM QR & DOWNLOADS SECTION
+       ======================================================= */
+    .workshop-info-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      margin-bottom: 1.75rem;
+      box-shadow: var(--shadow);
+    }
+
+    .workshop-info-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .workshop-sessions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .meet-session-card {
+      background: #f8fbff;
+      border: 1px solid #d2e3fc;
+      border-left: 4px solid var(--primary);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .meet-session-card.day-two {
+      background: #f6fbf7;
+      border-color: #ceead6;
+      border-left-color: var(--secondary);
+    }
+
+    .meet-details-list {
+      font-size: 0.86rem;
+      color: var(--text-main);
+      line-height: 1.65;
+    }
+
+    .meet-details-list a {
+      color: var(--primary);
+      font-weight: 600;
+      word-break: break-all;
+      text-decoration: none;
+    }
+    .meet-details-list a:hover {
+      text-decoration: underline;
+    }
+
+    .telegram-join-card {
+      background: #f4f9ff;
+      border: 1px solid #bae0ff;
+      border-left: 4px solid #229ED9;
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+    }
+
+    .telegram-qr-frame {
+      background: #1c1c1e;
+      padding: 12px;
+      border-radius: 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+    }
+
+    .telegram-qr-inner {
+      position: relative;
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 14px;
+      width: 168px;
+      height: 168px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .telegram-qr-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      border-radius: 4px;
+    }
+
+    .telegram-qr-center-logo {
+      position: absolute;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #000000;
+      border: 3px solid #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .workshop-downloads-box {
+      background: #f8f9fa;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.15rem 1.25rem;
+    }
+
+    .downloads-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.85rem;
+    }
+
+    .download-resource-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.72rem 1rem;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 0.86rem;
+      text-decoration: none;
+      background: var(--surface);
+      color: var(--primary-dark);
+      border: 1.5px solid #aecbfa;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .download-resource-btn:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
     }
 
     .hero {
@@ -425,6 +584,8 @@
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-secondary { background: var(--secondary); color: white; }
     .btn-secondary:hover { background: #2d8e47; }
+    .btn-telegram { background: #229ED9; color: white; }
+    .btn-telegram:hover { background: #1b86b8; }
     .btn-warning { background: #f9ab00; color: #202124; }
     .btn-warning:hover { background: #e37400; color: white; }
     .btn-danger { background: var(--danger); color: white; }
@@ -1174,6 +1335,120 @@
 
       <!-- TAB 1: OVERVIEW & 4 WORKFLOW STEPS -->
       <section id="overview" class="tab-content">
+
+        <!-- WORKSHOP SESSIONS (DAY 1 & DAY 2), TELEGRAM GROUP + QR & DOWNLOADABLE TEMPLATES -->
+        <div class="workshop-info-section">
+          <div class="workshop-info-header">
+            <div>
+              <span class="badge badge-purple" style="margin-bottom: 0.35rem;">Live Online Workshop Schedule &amp; Resources</span>
+              <h2 style="font-size: 1.35rem; color: var(--text-main);">International Systematic Review With AI Online Workshop</h2>
+              <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">
+                Join the Google Meet live sessions below, connect via our official Telegram group, and download the workshop templates.
+              </p>
+            </div>
+          </div>
+
+          <div class="workshop-sessions-grid">
+            <!-- WORKSHOP DAY 1 -->
+            <div class="meet-session-card">
+              <div>
+                <span class="badge badge-blue">Workshop Day 1 (15/12/2026)</span>
+                <h3 style="font-size: 1.05rem; margin-bottom: 0.45rem;">International Systematic Review With AI Online Workshop</h3>
+                <div class="meet-details-list">
+                  <div><strong>📅 Tarikh &amp; Masa:</strong> Selasa, 15 Disember · 9:30 PG – 6:30 PTG</div>
+                  <div><strong>🌏 Zon masa:</strong> Waktu Piawai Singapura</div>
+                  <div style="margin-top: 0.5rem; font-weight: 700; color: var(--primary-dark);">Maklumat penyertaan Google Meet</div>
+                  <div><strong>🎥 Pautan panggilan video:</strong> <a href="https://meet.google.com/bam-xhmm-gpi" target="_blank" rel="noopener noreferrer">https://meet.google.com/bam-xhmm-gpi</a></div>
+                  <div><strong>📞 Atau dail:</strong> (US) +1 240-650-3052 &nbsp;|&nbsp; <strong>PIN:</strong> 583 702 344#</div>
+                  <div><strong>🔗 Lagi nombor telefon:</strong> <a href="https://tel.meet/bam-xhmm-gpi?pin=4162210303737" target="_blank" rel="noopener noreferrer">https://tel.meet/bam-xhmm-gpi?pin=4162210303737</a></div>
+                </div>
+              </div>
+              <a href="https://meet.google.com/bam-xhmm-gpi" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="justify-content: center;">
+                🎥 Join Day 1 Google Meet ↗
+              </a>
+            </div>
+
+            <!-- WORKSHOP DAY 2 -->
+            <div class="meet-session-card day-two">
+              <div>
+                <span class="badge badge-green">Workshop Day 2 (16/12/2026)</span>
+                <h3 style="font-size: 1.05rem; margin-bottom: 0.45rem;">International Systematic Review With AI Online Workshop</h3>
+                <div class="meet-details-list">
+                  <div><strong>📅 Tarikh &amp; Masa:</strong> Rabu, 16 Disember · 9:30 PG – 6:30 PTG</div>
+                  <div><strong>🌏 Zon masa:</strong> Waktu Piawai Singapura</div>
+                  <div style="margin-top: 0.5rem; font-weight: 700; color: #137333;">Maklumat penyertaan Google Meet</div>
+                  <div><strong>🎥 Pautan panggilan video:</strong> <a href="https://meet.google.com/cuh-iawk-bua" target="_blank" rel="noopener noreferrer">https://meet.google.com/cuh-iawk-bua</a></div>
+                  <div><strong>📞 Atau dail:</strong> (US) +1 419-901-8795 &nbsp;|&nbsp; <strong>PIN:</strong> 758 652 077#</div>
+                  <div><strong>🔗 Lagi nombor telefon:</strong> <a href="https://tel.meet/cuh-iawk-bua?pin=3434184162094" target="_blank" rel="noopener noreferrer">https://tel.meet/cuh-iawk-bua?pin=3434184162094</a></div>
+                </div>
+              </div>
+              <a href="https://meet.google.com/cuh-iawk-bua" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="justify-content: center;">
+                🎥 Join Day 2 Google Meet ↗
+              </a>
+            </div>
+
+            <!-- OFFICIAL TELEGRAM GROUP & QR CODE -->
+            <div class="telegram-join-card">
+              <div>
+                <span class="badge badge-blue" style="background: #e1f3fb; color: #0c6aa6;">Official Workshop Channel</span>
+                <h3 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Workshop Telegram Group</h3>
+                <p style="font-size: 0.83rem; color: var(--text-muted); margin-bottom: 0.65rem;">
+                  Scan the Telegram QR code or click below to join live updates &amp; Q&amp;A:
+                </p>
+
+                <a href="https://t.me/+jsg6-fA7y7xmYTE1" target="_blank" rel="noopener noreferrer" title="Scan or click to join Workshop Telegram Group">
+                  <div class="telegram-qr-frame">
+                    <div class="telegram-qr-inner">
+                      <img
+                        src="image_880fe0.png"
+                        alt="Telegram Group QR Code"
+                        onerror="this.onerror=null; this.src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&ecc=H&margin=0&data=https%3A%2F%2Ft.me%2F%2Bjsg6-fA7y7xmYTE1'; document.getElementById('tg-qr-overlay-badge').style.display='flex';"
+                      >
+                      <div id="tg-qr-overlay-badge" class="telegram-qr-center-logo" style="display: none;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff">
+                          <path d="M20.665 3.717l-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l.002.001-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/>
+                        </svg>
+                      </div>
+                    </div>
+                  </div>
+                </a>
+
+                <div style="font-size: 0.78rem; margin-top: 0.55rem; word-break: break-all;">
+                  <a href="https://t.me/+jsg6-fA7y7xmYTE1" target="_blank" rel="noopener noreferrer" style="color: #0c6aa6; font-weight: 600; text-decoration: none;">
+                    https://t.me/+jsg6-fA7y7xmYTE1
+                  </a>
+                </div>
+              </div>
+
+              <a href="https://t.me/+jsg6-fA7y7xmYTE1" target="_blank" rel="noopener noreferrer" class="btn btn-telegram" style="width: 100%; justify-content: center;">
+                ✈️ Join Telegram Group ↗
+              </a>
+            </div>
+          </div>
+
+          <!-- WORKSHOP DOWNLOADABLE MATERIALS & TEMPLATES -->
+          <div class="workshop-downloads-box">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
+              <strong style="font-size: 0.95rem; color: var(--text-main);">📥 Workshop Itinerary &amp; Templates (Click to Download):</strong>
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Microsoft Word (.docx) Resources</span>
+            </div>
+            <div class="downloads-grid">
+              <a href="https://github.com/naqib-stack/AI_Workshop/raw/refs/heads/main/ITINERARY%20WORSHOP%20USM%20UM.docx" target="_blank" rel="noopener noreferrer" class="download-resource-btn" download>
+                ⬇ Workshop Itinerary
+              </a>
+              <a href="https://github.com/naqib-stack/AI_Workshop/raw/refs/heads/main/DATA%20TEMPLATE.docx" target="_blank" rel="noopener noreferrer" class="download-resource-btn" download>
+                ⬇ Data Template
+              </a>
+              <a href="https://github.com/naqib-stack/AI_Workshop/raw/refs/heads/main/PROMPT%20DAY%201.docx" target="_blank" rel="noopener noreferrer" class="download-resource-btn" download>
+                ⬇ AI Prompt Template
+              </a>
+              <a href="https://github.com/naqib-stack/AI_Workshop/raw/refs/heads/main/PRISMA%20FLOW%20CHART.docx" target="_blank" rel="noopener noreferrer" class="download-resource-btn" download>
+                ⬇ PRISMA Flow Chart
+              </a>
+            </div>
+          </div>
+        </div>
+
         <div class="hero">
           <h1>Systematic Literature Review Workshop</h1>
           <p>Upload your academic profile for matching, propose your systematic review topic as a Corresponding Author, select from the Topic Directory to join a research team, and draft your manuscript collaboratively with topic-specific live team chat.</p>
