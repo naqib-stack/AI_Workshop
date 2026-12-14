@@ -991,6 +991,7 @@
       z-index: 90;
       background: var(--surface);
       border: 1px solid var(--border);
+      border-radius: 999px;
       border-radius: var(--radius);
       padding: 1.15rem 1.5rem;
       margin-bottom: 1.5rem;
@@ -2485,7 +2486,7 @@
     }
 
     // ==========================================
-    // 1. REGISTRATION -> LOGIN -> DASHBOARD FLOW
+    // 1. REGISTRATION -> POP-UP -> AUTO LOGIN PAGE FLOW
     // ==========================================
     function handleUserRegister(e) {
       e.preventDefault();
@@ -2507,27 +2508,66 @@
         btn.disabled = false;
         btn.textContent = "Register Account";
 
-        if (res.status === "success") {
+        if (res && res.status === "success") {
           cacheProfileRecord(regEmail, {
             name: payload.name,
             email: regEmail,
             affiliation: payload.affiliation,
             customSkills: payload.expertise
           });
+
+          // 1. Pop up confirmation message
+          alert("You have successfully registered your account.");
+
+          // 2. Automatically switch to Login page & pre-fill email
+          document.getElementById('register-form').reset();
           switchAuthForm('login');
           document.getElementById('login-email').value = regEmail;
           document.getElementById('login-password').value = "";
+          document.getElementById('login-password').focus();
+
+          // 3. Prompt user on Login page to log in
           banner.className = "alert-box alert-success";
-          banner.textContent = "✅ " + sanitizeUiMessage(res.message);
+          banner.style.display = "block";
+          banner.textContent = "✅ You have successfully registered your account. Please log in below.";
         } else {
-          banner.className = "alert-box alert-error";
-          banner.textContent = "❌ " + sanitizeUiMessage(res.message);
+          const rawMsg = String((res && res.message) || "").toLowerCase();
+          const isDuplicateEmail =
+            rawMsg.includes("already") ||
+            rawMsg.includes("exist") ||
+            rawMsg.includes("registered") ||
+            rawMsg.includes("duplicate") ||
+            rawMsg.includes("taken");
+
+          if (isDuplicateEmail) {
+            // Pop up informing user this email has already been registered, then redirect to Login
+            const duplicateMsg = "This email has already been registered. Please log in to your account.";
+            alert(duplicateMsg);
+
+            switchAuthForm('login');
+            document.getElementById('login-email').value = regEmail;
+            document.getElementById('login-password').value = "";
+            document.getElementById('login-password').focus();
+
+            banner.className = "alert-box alert-info";
+            banner.style.display = "block";
+            banner.textContent = "ℹ️ " + duplicateMsg;
+          } else {
+            const errMsg = sanitizeUiMessage((res && res.message) || "Registration could not be completed. Please try again.");
+            alert(errMsg);
+            banner.className = "alert-box alert-error";
+            banner.style.display = "block";
+            banner.textContent = "❌ " + errMsg;
+          }
         }
       }, (err) => {
         btn.disabled = false;
         btn.textContent = "Register Account";
+        const errMsg = sanitizeUiMessage(err.message || err);
+        alert("Registration error: " + errMsg);
         banner.className = "alert-box alert-error";
-        banner.textContent = "❌ " + sanitizeUiMessage(err.message || err);
+        banner.style.display = "block";
+        banner.textContent = "❌ " + errMsg;
       });
     }
 
@@ -2551,12 +2591,14 @@
           unlockPortalForUser(res.user);
         } else {
           banner.className = "alert-box alert-error";
+          banner.style.display = "block";
           banner.textContent = "❌ " + sanitizeUiMessage(res.message);
         }
       }, (err) => {
         btn.disabled = false;
         btn.textContent = "Login to Dashboard";
         banner.className = "alert-box alert-error";
+        banner.style.display = "block";
         banner.textContent = "❌ " + sanitizeUiMessage(err.message || err);
       });
     }
