@@ -1,11 +1,3 @@
-The revised `.html` file implements Admin multi-topic proposal permissions and dedicated topic tabs across **4. My Team Dashboard** and **5. SLR Drafting**:
-
-* **Admin Privilege for Multiple Topic Proposals:** Regular participants are restricted to 1 proposed topic (once they submit a topic, **3. Propose Topic** displays a notice and locks further submissions unless their existing topic is deleted). Users with **Admin privilege** (`systemRole === "Super Admin"` or `codemastermadani@gmail.com`) have unlimited proposal access, clear form fields after each submission so they can immediately propose additional topics, and an explicit `isAdmin: true` / `allowMultiple: true` flag sent to the backend.
-* **Dynamic Topic Tabs in `4. My Team Dashboard` & `5. SLR Drafting`:** Whenever an Admin proposes more than one topic, an interactive **Proposed Topic Tabs bar** automatically renders at the top of both **4. My Team Dashboard** and **5. SLR Drafting** (plus a `+ Propose New Topic` quick-action tab). Clicking any topic tab loads that topic's isolated metrics, pending co-author join requests, accepted team members, 9-section manuscript draft, suggested edits queue, and topic-scoped chat room.
-* **Larger Home Poster Applied:** Also includes the enlarged Home poster dimensions (`max-width: 960px`, `max-height: none`) matching the welcome bar underneath.
-
-### Complete Revised HTML Code
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
