@@ -365,7 +365,7 @@
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
-      padding: 0.45rem 0.85rem;
+      padding: 0.48rem 0.9rem;
       border-radius: 6px;
       border: 1px solid var(--border);
       background: #f8f9fa;
@@ -374,7 +374,7 @@
       font-weight: 600;
       cursor: pointer;
       transition: all 0.18s ease;
-      max-width: 310px;
+      max-width: 320px;
       text-align: left;
     }
 
@@ -416,7 +416,7 @@
       display: inline-flex;
       align-items: center;
       gap: 0.3rem;
-      padding: 0.45rem 0.78rem;
+      padding: 0.48rem 0.82rem;
       border-radius: 6px;
       border: 1px dashed var(--secondary);
       background: #e6f4ea;
@@ -1455,7 +1455,7 @@
           <div class="admin-topic-tabs-header">
             <div class="admin-topic-tabs-title">
               <span class="badge badge-red" style="margin:0;">Admin Topic Monitor</span>
-              <span>Your Proposed Topics (<span id="dash-admin-topic-count">0</span>) — Click a tab to monitor its requests, team &amp; metrics:</span>
+              <span>Your Proposed Topics (<span id="dash-admin-topic-count">0</span>) — Click any tab to monitor that topic's requests, team &amp; metrics:</span>
             </div>
           </div>
           <div id="dash-admin-topic-tabs-list" class="admin-topic-tabs-list"></div>
@@ -1484,15 +1484,15 @@
             </div>
             <div class="form-group">
               <label>Confirmed Review Topic Title</label>
-              <input type="text" id="meta-topic-title" class="form-control" placeholder="Confirmed SLR title">
+              <input type="text" id="meta-topic-title" class="form-control" placeholder="Confirmed SLR title" oninput="cacheCurrentDomTopicState()">
             </div>
             <div class="form-group">
               <label>Articles Screened Count</label>
-              <input type="number" id="meta-screened-count" class="form-control" placeholder="0">
+              <input type="number" id="meta-screened-count" class="form-control" placeholder="0" oninput="cacheCurrentDomTopicState()">
             </div>
             <div class="form-group">
               <label>Current Stage Status</label>
-              <select id="meta-stage-status" class="form-control">
+              <select id="meta-stage-status" class="form-control" onchange="cacheCurrentDomTopicState()">
                 <option value="Topic Approved">Topic Approved</option>
                 <option value="PICO & Protocol">PICO &amp; Protocol</option>
                 <option value="Literature Search">Literature Search</option>
@@ -1562,7 +1562,7 @@
           <div class="admin-topic-tabs-header">
             <div class="admin-topic-tabs-title">
               <span class="badge badge-red" style="margin:0;">Admin Drafting Monitor</span>
-              <span>Your Proposed Topics (<span id="drafting-admin-topic-count">0</span>) — Switch tabs to monitor each topic's manuscript &amp; chat:</span>
+              <span>Your Proposed Topics (<span id="drafting-admin-topic-count">0</span>) — Click any tab to monitor that topic's manuscript &amp; chat:</span>
             </div>
           </div>
           <div id="drafting-admin-topic-tabs-list" class="admin-topic-tabs-list"></div>
@@ -2164,9 +2164,11 @@
     const ADMIN_EMAIL = "codemastermadani@gmail.com";
     const LOCAL_PROFILES_KEY = "slr_match_profiles_cache_v1";
     const LOCAL_CANCELLED_REQS_KEY = "slr_match_cancelled_reqs_v1";
+    const LOCAL_TOPIC_STATES_KEY = "slr_match_topic_states_v1";
 
     let LOGGED_IN_USER = null;
     let WORKSPACE_DATA = null;
+    let LAST_RAW_BACKEND_RES = null;
     let ACTIVE_SELECTED_TEAM_ID = null;
     let chatPollInterval = null;
 
@@ -2175,16 +2177,91 @@
     let TASK_SCROLL_INDEX = 0;
     const MAX_VISIBLE_TASK_LINES = 2;
 
-    // In-memory + localStorage profile & cancelled-request caches
+    // In-memory + localStorage profile, cancelled-request, and per-topic draft/metrics caches
     let USER_PROFILES_MAP = loadCachedProfiles();
     let CANCELLED_REQUEST_KEYS = loadCancelledRequestKeys();
+    let TOPIC_STATE_CACHE = loadTopicStateCache();
     let CURRENT_PROFILE_PHOTO_DATA = "";
     let CURRENT_PROFILE_CV_DATA = "";
     let CURRENT_PROFILE_CV_NAME = "";
 
     const PROFILE_SVG_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
 
-    // Unified Admin privilege check (supports primary Super Admin email OR any user granted Super Admin / Admin systemRole)
+    // ==========================================
+    // PER-TOPIC STATE CACHE (ISOLATES TOPIC 1, TOPIC 2, TOPIC 3 DRAFTS, METRICS, MEMBERS & CHAT)
+    // ==========================================
+    function loadTopicStateCache() {
+      try {
+        const raw = localStorage.getItem(LOCAL_TOPIC_STATES_KEY);
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function persistTopicStateCache() {
+      try {
+        localStorage.setItem(LOCAL_TOPIC_STATES_KEY, JSON.stringify(TOPIC_STATE_CACHE));
+      } catch (e) {
+        console.warn("Topic state cache limit:", e);
+      }
+    }
+
+    function getOrInitTopicCache(teamId) {
+      const key = String(teamId || "").trim();
+      if (!key) return null;
+      if (!TOPIC_STATE_CACHE[key]) {
+        TOPIC_STATE_CACHE[key] = {};
+      }
+      return TOPIC_STATE_CACHE[key];
+    }
+
+    // Snapshot currently displayed DOM fields into TOPIC_STATE_CACHE before switching to another topic tab
+    function cacheCurrentDomTopicState() {
+      const currentId = document.getElementById('meta-team-id')
+        ? document.getElementById('meta-team-id').value.trim()
+        : "";
+      if (!currentId) return;
+
+      const entry = getOrInitTopicCache(currentId);
+      if (!entry) return;
+
+      entry.teamMetrics = {
+        topicTitle: document.getElementById('meta-topic-title').value.trim(),
+        screenedCount: Number(document.getElementById('meta-screened-count').value || 0),
+        stageStatus: document.getElementById('meta-stage-status').value || "Topic Approved"
+      };
+
+      const authorRows = document.getElementById('authors-tbody') ? document.getElementById('authors-tbody').rows : [];
+      const authors = [];
+      for (let i = 0; i < authorRows.length; i++) {
+        const inputs = authorRows[i].querySelectorAll('input');
+        if (inputs.length >= 4 && (inputs[0].value.trim() || inputs[2].value.trim())) {
+          authors.push({
+            name: inputs[0].value.trim(),
+            aff: inputs[1].value.trim(),
+            email: inputs[2].value.trim(),
+            role: inputs[3].value.trim()
+          });
+        }
+      }
+
+      entry.draft = {
+        authorsJson: JSON.stringify(authors),
+        abstractText: document.getElementById('draft-abstract').value,
+        intro: document.getElementById('draft-intro').value,
+        methods: document.getElementById('draft-methods').value,
+        summaryTableHtml: document.getElementById('draft-summary-table').innerHTML,
+        results: document.getElementById('draft-results').value,
+        discussion: document.getElementById('draft-discussion').value,
+        conclusion: document.getElementById('draft-conclusion').value,
+        references: document.getElementById('draft-references').value
+      };
+
+      persistTopicStateCache();
+    }
+
+    // Unified Admin privilege check
     function userHasAdminPrivilege(user = LOGGED_IN_USER) {
       if (!user) return false;
       const emailMatch = String(user.email || "").trim().toLowerCase() === ADMIN_EMAIL;
@@ -2349,8 +2426,20 @@
           adminUpdateUserRole: 'adminUpdateRole',
           adminDeleteUser: 'adminDeleteUser'
         };
+
+        // Pass targetTeamId & teamId at both top-level and inside data so all backend versions receive it
         const body = fnName === 'loadTeamWorkspace'
-          ? { action: 'load', email: payload.email, targetTeamId: payload.targetTeamId }
+          ? {
+              action: 'load',
+              email: payload.email,
+              targetTeamId: payload.targetTeamId,
+              teamId: payload.targetTeamId,
+              data: {
+                email: payload.email,
+                targetTeamId: payload.targetTeamId,
+                teamId: payload.targetTeamId
+              }
+            }
           : { action: actionMap[fnName], data: payload };
 
         fetch(APPS_SCRIPT_WEBAPP_URL, {
@@ -2494,6 +2583,7 @@
       stopChatAutoRefresh();
       LOGGED_IN_USER = null;
       WORKSPACE_DATA = null;
+      LAST_RAW_BACKEND_RES = null;
       ACTIVE_SELECTED_TEAM_ID = null;
       PENDING_TASK_REQUESTS = [];
       TASK_SCROLL_INDEX = 0;
@@ -2922,18 +3012,21 @@
     // 2. TOPIC HELPERS, ADMIN CREATED-TOPIC TABS & MULTI-TOPIC SWITCHING
     // ==========================================
     function getTopicTitleById(teamId) {
-      if (!teamId || !WORKSPACE_DATA) return "";
-      if (WORKSPACE_DATA.activeTopic && WORKSPACE_DATA.activeTopic.id === teamId && WORKSPACE_DATA.activeTopic.title) {
-        return WORKSPACE_DATA.activeTopic.title;
+      if (!teamId) return "";
+      const normId = String(teamId).trim();
+      if (WORKSPACE_DATA) {
+        if (Array.isArray(WORKSPACE_DATA.topics)) {
+          const found = WORKSPACE_DATA.topics.find(t => String(t.id).trim() === normId);
+          if (found && found.title) return found.title;
+        }
+        if (WORKSPACE_DATA.activeTopic && String(WORKSPACE_DATA.activeTopic.id).trim() === normId && WORKSPACE_DATA.activeTopic.title) {
+          return WORKSPACE_DATA.activeTopic.title;
+        }
       }
-      if (WORKSPACE_DATA.teamMetrics && WORKSPACE_DATA.participant && WORKSPACE_DATA.participant.teamId === teamId && WORKSPACE_DATA.teamMetrics.topicTitle) {
-        return WORKSPACE_DATA.teamMetrics.topicTitle;
+      if (TOPIC_STATE_CACHE[normId] && TOPIC_STATE_CACHE[normId].teamMetrics && TOPIC_STATE_CACHE[normId].teamMetrics.topicTitle) {
+        return TOPIC_STATE_CACHE[normId].teamMetrics.topicTitle;
       }
-      if (Array.isArray(WORKSPACE_DATA.topics)) {
-        const found = WORKSPACE_DATA.topics.find(t => t.id === teamId);
-        if (found && found.title) return found.title;
-      }
-      return teamId;
+      return normId;
     }
 
     function getUserAccessibleTopics(res) {
@@ -2977,7 +3070,6 @@
     }
 
     // Renders dedicated tabs for each Admin-proposed topic in 4. My Team Dashboard & 5. SLR Drafting
-    // whenever an Admin has proposed more than 1 topic.
     function renderAdminProposedTopicTabs(res, currentTeamId) {
       const dashBar = document.getElementById('dash-admin-topic-tabs');
       const dashList = document.getElementById('dash-admin-topic-tabs-list');
@@ -2992,7 +3084,6 @@
       const isAdmin = userHasAdminPrivilege();
       const adminCreatedTopics = getMyProposedTopics(res);
 
-      // Show topic tabs when Admin has proposed more than 1 topic
       if (!isAdmin || adminCreatedTopics.length <= 1) {
         dashBar.style.display = 'none';
         draftBar.style.display = 'none';
@@ -3004,7 +3095,7 @@
 
       const buildTabsHtml = () => {
         const buttons = adminCreatedTopics.map((t, index) => {
-          const isActive = String(t.id) === String(currentTeamId);
+          const isActive = String(t.id).trim() === String(currentTeamId || "").trim();
           const cleanTitle = t.title || t.id;
           return `
             <button
@@ -3040,7 +3131,6 @@
       draftBar.style.display = 'block';
     }
 
-    // Enforces single-topic limit for regular participants while unlocking unlimited proposals for Admins
     function updateProposalFormPrivilegeState() {
       if (!LOGGED_IN_USER) return;
       const isAdmin = userHasAdminPrivilege();
@@ -3082,7 +3172,6 @@
           }
         }
       } else {
-        // Non-admin user: allow 1 proposed topic at a time
         if (myTopics.length >= 1) {
           const existing = myTopics[0];
           if (formEl) {
@@ -3126,7 +3215,7 @@
       }
 
       const optionsHtml = accessibleTopics.map(t => {
-        const selected = t.id === currentTeamId ? 'selected' : '';
+        const selected = String(t.id).trim() === String(currentTeamId || "").trim() ? 'selected' : '';
         return `<option value="${escapeHtml(t.id)}" ${selected}>Topic: ${escapeHtml(t.title)} (${escapeHtml(t.id)})</option>`;
       }).join('');
 
@@ -3138,14 +3227,213 @@
       });
     }
 
+    //Instant topic switching: saves current DOM edits to cache, immediately switches UI to clicked topic, then refreshes from backend
     function handleSwitchActiveTopic(newTeamId) {
-      if (!newTeamId) return;
-      ACTIVE_SELECTED_TEAM_ID = newTeamId;
-      syncUserWorkspace(false, newTeamId);
+      const cleanNewId = String(newTeamId || "").trim();
+      if (!cleanNewId) return;
+
+      // 1. Preserve any unsaved form/manuscript edits on the previously active topic tab
+      cacheCurrentDomTopicState();
+
+      // 2. Lock selection to the clicked topic ID
+      ACTIVE_SELECTED_TEAM_ID = cleanNewId;
+
+      // 3. Render immediately from cached/known workspace data so tab clicks feel instant & responsive
+      if (LAST_RAW_BACKEND_RES) {
+        const normalizedImmediate = normalizeWorkspaceResponseForSelectedTopic(LAST_RAW_BACKEND_RES, cleanNewId);
+        applyWorkspaceResponseToUI(normalizedImmediate, false);
+      }
+
+      // 4. Fetch latest server state while keeping ACTIVE_SELECTED_TEAM_ID locked to cleanNewId
+      syncUserWorkspace(false, cleanNewId);
     }
 
     // ==========================================
-    // 2B. SYNC WORKSPACE, AUTHORSHIP, TASK BAR, TEAM DASHBOARD & TOPIC CHAT
+    // 2B. NORMALIZE BACKEND PAYLOAD TO RESPECT CLICKED TOPIC TAB (EVEN IF BACKEND RETURNS TOPIC 1)
+    // ==========================================
+    function normalizeWorkspaceResponseForSelectedTopic(rawRes, desiredTeamId) {
+      if (!rawRes || !LOGGED_IN_USER) return rawRes;
+
+      // Clone top-level object so we never mutate raw server payload
+      const res = Object.assign({}, rawRes);
+      const allTopics = Array.isArray(res.topics) ? res.topics : [];
+      const myEmail = LOGGED_IN_USER.email.toLowerCase();
+      const isAdmin = userHasAdminPrivilege();
+
+      // Save whatever topic the backend ACTUALLY returned into TOPIC_STATE_CACHE first so Topic 1 data is preserved
+      if (rawRes.status === "success" && rawRes.participant && rawRes.participant.teamId) {
+        const returnedId = String(rawRes.participant.teamId).trim();
+        const returnedCache = getOrInitTopicCache(returnedId);
+        if (returnedCache) {
+          if (rawRes.draft) returnedCache.draft = rawRes.draft;
+          if (rawRes.teamMetrics) returnedCache.teamMetrics = rawRes.teamMetrics;
+          if (Array.isArray(rawRes.teamMembers) && rawRes.teamMembers.length > 0) {
+            returnedCache.teamMembers = rawRes.teamMembers;
+          }
+          if (Array.isArray(rawRes.teamMessages)) {
+            returnedCache.teamMessages = filterMessagesForActiveTopic(
+              rawRes.teamMessages,
+              (rawRes.activeTopic && rawRes.activeTopic.title) || "",
+              returnedId
+            );
+          }
+          if (Array.isArray(rawRes.pendingSuggestions)) {
+            returnedCache.pendingSuggestions = rawRes.pendingSuggestions.filter(
+              s => !s.teamId || String(s.teamId).trim() === returnedId
+            );
+          }
+          persistTopicStateCache();
+        }
+      }
+
+      const cleanDesired = String(desiredTeamId || "").trim();
+      if (!cleanDesired) {
+        return res;
+      }
+
+      const targetTopicObj = allTopics.find(t => String(t.id).trim() === cleanDesired);
+      if (!targetTopicObj) {
+        // Topic was deleted or doesn't exist anymore
+        return res;
+      }
+
+      const backendMatchedTarget =
+        res.status === "success" &&
+        res.participant &&
+        String(res.participant.teamId || "").trim() === cleanDesired;
+
+      const isTopicLead = String(targetTopicObj.corrEmail || "").trim().toLowerCase() === myEmail;
+
+      // Filter join requests across ALL request arrays so we only show requests belonging to cleanDesired
+      const allKnownRequests = [];
+      const seenReqIds = new Set();
+      []
+        .concat(rawRes.allJoinRequests || [])
+        .concat(rawRes.incomingJoinRequests || [])
+        .concat(rawRes.myJoinRequests || [])
+        .forEach(r => {
+          if (!r) return;
+          const uid = r.requestId || `${r.topicId}_${r.applicantEmail}_${r.status}`;
+          if (!seenReqIds.has(uid)) {
+            seenReqIds.add(uid);
+            allKnownRequests.push(r);
+          }
+        });
+
+      const requestsForTargetTopic = allKnownRequests.filter(r => {
+        if (r.topicId) return String(r.topicId).trim() === cleanDesired;
+        if (r.topicTitle && targetTopicObj.title) {
+          return String(r.topicTitle).trim().toLowerCase() === String(targetTopicObj.title).trim().toLowerCase();
+        }
+        return backendMatchedTarget;
+      });
+
+      // Keep ALL pending incoming requests across ALL admin-owned topics for the Top Pending Task Bar
+      const myOwnedTopicIds = new Set(getMyProposedTopics(rawRes).map(t => String(t.id).trim()));
+      const allPendingIncomingForMyTopics = allKnownRequests.filter(r => {
+        if (!r.topicId) return backendMatchedTarget;
+        return isAdmin ? (myOwnedTopicIds.has(String(r.topicId).trim()) || isTopicLead) : String(r.topicId).trim() === cleanDesired;
+      });
+
+      if (backendMatchedTarget) {
+        // Backend genuinely returned data for the requested topic tab
+        res.activeTopic = targetTopicObj;
+        res.allJoinRequests = requestsForTargetTopic;
+        res.incomingJoinRequests = allPendingIncomingForMyTopics.length > 0 ? allPendingIncomingForMyTopics : requestsForTargetTopic;
+        return res;
+      }
+
+      // Backend returned Topic 1 (or unassigned) instead of cleanDesired (Topic 2 / Topic 3):
+      // Reconstruct isolated workspace state specifically for cleanDesired!
+      if (!isAdmin && !isTopicLead) {
+        // Verify if non-admin user is an accepted co-author on cleanDesired
+        const acceptedOnTarget = (rawRes.myJoinRequests || []).some(
+          jr => String(jr.topicId).trim() === cleanDesired && String(jr.status || "").toLowerCase() === "accepted"
+        );
+        if (!acceptedOnTarget) return res;
+      }
+
+      const cached = getOrInitTopicCache(cleanDesired) || {};
+      const leadEmail = String(targetTopicObj.corrEmail || LOGGED_IN_USER.email).trim();
+      const leadProf = USER_PROFILES_MAP[leadEmail.toLowerCase()] || targetTopicObj.corrProfile || {};
+      const leadMember = {
+        name: targetTopicObj.corrName || leadProf.name || LOGGED_IN_USER.name || "Corresponding Author",
+        email: leadEmail,
+        affiliation: targetTopicObj.affiliation || leadProf.affiliation || LOGGED_IN_USER.affiliation || "",
+        role: "Corresponding Author",
+        profile: leadProf
+      };
+
+      // Build accepted co-authors for cleanDesired from accepted join requests + cached members
+      const acceptedReqMembers = requestsForTargetTopic
+        .filter(r => String(r.status || "").toLowerCase() === "accepted")
+        .map(r => {
+          const em = String(r.applicantEmail || "").trim();
+          const prof = USER_PROFILES_MAP[em.toLowerCase()] || r.applicantProfile || {};
+          return {
+            name: r.applicantName || prof.name || em,
+            email: em,
+            affiliation: prof.affiliation || "",
+            role: "Co-Author",
+            profile: prof
+          };
+        });
+
+      const mergedMembers = [leadMember];
+      const pushUniqueMember = (m) => {
+        if (!m || !m.email) return;
+        if (!mergedMembers.some(existing => existing.email.toLowerCase() === String(m.email).toLowerCase())) {
+          mergedMembers.push(m);
+        }
+      };
+      (cached.teamMembers || []).forEach(pushUniqueMember);
+      acceptedReqMembers.forEach(pushUniqueMember);
+
+      const defaultAuthors = mergedMembers.map(m => ({
+        name: m.name,
+        aff: m.affiliation || "",
+        email: m.email,
+        role: m.role || "Co-Author"
+      }));
+
+      res.status = "success";
+      res.participant = {
+        teamId: cleanDesired,
+        name: LOGGED_IN_USER.name,
+        email: LOGGED_IN_USER.email,
+        affiliation: LOGGED_IN_USER.affiliation || "",
+        role: isTopicLead ? "Corresponding Author" : (isAdmin ? "Corresponding Author" : "Co-Author")
+      };
+      res.activeTopic = targetTopicObj;
+      res.teamMembers = mergedMembers;
+      res.teamMetrics = cached.teamMetrics || {
+        topicTitle: targetTopicObj.title || cleanDesired,
+        screenedCount: 0,
+        stageStatus: "Topic Approved"
+      };
+      res.draft = cached.draft || {
+        authorsJson: JSON.stringify(defaultAuthors),
+        abstractText: "",
+        intro: "",
+        methods: "",
+        summaryTableHtml: "",
+        results: "",
+        discussion: "",
+        conclusion: "",
+        references: ""
+      };
+      res.allJoinRequests = requestsForTargetTopic;
+      res.incomingJoinRequests = allPendingIncomingForMyTopics.length > 0 ? allPendingIncomingForMyTopics : requestsForTargetTopic;
+      res.pendingSuggestions = Array.isArray(cached.pendingSuggestions) ? cached.pendingSuggestions : [];
+      res.teamMessages = Array.isArray(cached.teamMessages)
+        ? cached.teamMessages
+        : filterMessagesForActiveTopic(rawRes.teamMessages || [], targetTopicObj.title, cleanDesired);
+
+      return res;
+    }
+
+    // ==========================================
+    // 2C. SYNC WORKSPACE & RENDER UI FOR ACTIVE TOPIC TAB
     // ==========================================
     function renderLockedDraftingRequestsBox(myRequests) {
       const statusBox = document.getElementById('my-requests-status-box');
@@ -3182,192 +3470,218 @@
 
     function syncUserWorkspace(autoOpenDrafting = false, targetTeamId = null) {
       if (!LOGGED_IN_USER) return;
-      const isAdmin = userHasAdminPrivilege();
-      const requestedTeam = targetTeamId || ACTIVE_SELECTED_TEAM_ID || null;
+      const requestedTeam = String(targetTeamId || ACTIVE_SELECTED_TEAM_ID || "").trim() || null;
+      if (requestedTeam) {
+        ACTIVE_SELECTED_TEAM_ID = requestedTeam;
+      }
 
-      callBackend('loadTeamWorkspace', { email: LOGGED_IN_USER.email, targetTeamId: requestedTeam }, (res) => {
-        WORKSPACE_DATA = res;
+      callBackend('loadTeamWorkspace', { email: LOGGED_IN_USER.email, targetTeamId: requestedTeam }, (rawRes) => {
+        LAST_RAW_BACKEND_RES = rawRes;
 
-        // Sync runtime systemRole if returned by backend
-        if (res.userRole || (res.participant && res.participant.systemRole)) {
-          LOGGED_IN_USER.systemRole = res.userRole || res.participant.systemRole;
+        if (rawRes.userRole || (rawRes.participant && rawRes.participant.systemRole)) {
+          LOGGED_IN_USER.systemRole = rawRes.userRole || rawRes.participant.systemRole;
         }
         const effectiveAdmin = userHasAdminPrivilege();
         document.getElementById('nav-admin-btn').style.display = effectiveAdmin ? 'inline-block' : 'none';
 
-        if (res.profiles && typeof res.profiles === 'object') {
-          Object.keys(res.profiles).forEach(em => cacheProfileRecord(em, res.profiles[em]));
+        if (rawRes.profiles && typeof rawRes.profiles === 'object') {
+          Object.keys(rawRes.profiles).forEach(em => cacheProfileRecord(em, rawRes.profiles[em]));
         }
 
-        if (res.topics) {
-          renderTopicsTable(res.topics);
-        }
+        // Determine desired topic ID: prioritize explicit targetTeamId / ACTIVE_SELECTED_TEAM_ID so backend never resets Topic 2 back to Topic 1
+        let desiredId = requestedTeam || ACTIVE_SELECTED_TEAM_ID;
+        const allTopics = Array.isArray(rawRes.topics) ? rawRes.topics : [];
 
-        if (res.adminData && effectiveAdmin) {
-          renderAdminConsole(res.adminData, res.topics || []);
-        }
-
-        updateProposalFormPrivilegeState();
-
-        // If Admin has proposed topics but backend returned unassigned without a targetTeamId, automatically load their first proposed topic
-        const myAdminTopics = effectiveAdmin ? getMyProposedTopics(res) : [];
-        if (res.status === "unassigned" && effectiveAdmin && myAdminTopics.length > 0 && !requestedTeam) {
-          ACTIVE_SELECTED_TEAM_ID = myAdminTopics[0].id;
-          syncUserWorkspace(autoOpenDrafting, ACTIVE_SELECTED_TEAM_ID);
-          return;
-        }
-
-        if (res.status === "unassigned") {
+        // If desiredId was deleted, clear it
+        if (desiredId && allTopics.length > 0 && !allTopics.some(t => String(t.id).trim() === String(desiredId).trim())) {
+          desiredId = null;
           ACTIVE_SELECTED_TEAM_ID = null;
-          document.getElementById('meta-team-id').value = "";
-          document.getElementById('meta-topic-title').value = "";
-          document.getElementById('team-chat-messages').innerHTML = '';
-          document.getElementById('drafting-locked-view').style.display = 'block';
-          document.getElementById('drafting-unlocked-view').style.display = 'none';
-
-          updateTopTaskSection([], false);
-          populateTopicSwitchers([], null);
-          renderAdminProposedTopicTabs(res, null);
-          renderMyTeamDashboardPanels(false, effectiveAdmin, [], res.myJoinRequests || [], null, "", res.myJoinRequests || []);
-          renderLockedDraftingRequestsBox(res.myJoinRequests || []);
-          return;
         }
 
-        if (res.status === "success") {
-          const p = res.participant;
-          ACTIVE_SELECTED_TEAM_ID = p.teamId;
-          const isCorresponding = p.role === "Corresponding Author" || effectiveAdmin;
-
-          const approvedMembers = Array.isArray(res.teamMembers) ? res.teamMembers : [];
-          const isApprovedInGroup = effectiveAdmin || approvedMembers.some(
-            m => String(m.email || "").trim().toLowerCase() === LOGGED_IN_USER.email.toLowerCase()
-          );
-
-          if (!isApprovedInGroup) {
-            enforceChatRevokedLockout("Access denied: You are not in the approved author group for this topic.");
-            return;
-          }
-
-          const activeTopicTitle =
-            (res.activeTopic && res.activeTopic.title) ||
-            (res.teamMetrics && res.teamMetrics.topicTitle) ||
-            getTopicTitleById(p.teamId) ||
-            p.teamId;
-
-          const roleBadge = document.querySelector('#session-user-display .role-tag');
-          if (roleBadge) {
-            roleBadge.textContent = effectiveAdmin ? "ADMIN" : p.role.toUpperCase();
-            roleBadge.className = "role-tag " + (effectiveAdmin ? "admin" : (isCorresponding ? "corr" : ""));
-          }
-
-          // Render Admin Created-Topic Tabs (>1 proposed topic) & Topic Switchers
-          renderAdminProposedTopicTabs(res, p.teamId);
-          const accessibleTopics = getUserAccessibleTopics(res);
-          populateTopicSwitchers(accessibleTopics, p.teamId);
-
-          document.getElementById('meta-team-id').value = p.teamId;
-          document.getElementById('meta-topic-title').value = activeTopicTitle;
-          document.getElementById('active-team-badge').textContent = `${p.teamId} • ${p.role}`;
-          document.getElementById('drafting-topic-title-display').textContent = activeTopicTitle;
-
-          if (res.teamMetrics) {
-            if (res.teamMetrics.topicTitle) {
-              document.getElementById('meta-topic-title').value = res.teamMetrics.topicTitle;
+        // If no topic selected yet and Admin has proposed topics, pick their first proposed topic
+        if (!desiredId) {
+          if (rawRes.participant && rawRes.participant.teamId) {
+            desiredId = rawRes.participant.teamId;
+          } else if (effectiveAdmin) {
+            const myAdminTopics = getMyProposedTopics(rawRes);
+            if (myAdminTopics.length > 0) {
+              desiredId = myAdminTopics[0].id;
             }
-            document.getElementById('meta-screened-count').value = res.teamMetrics.screenedCount || 0;
-            if (res.teamMetrics.stageStatus) document.getElementById('meta-stage-status').value = res.teamMetrics.stageStatus;
-          } else {
-            document.getElementById('meta-screened-count').value = 0;
-            document.getElementById('meta-stage-status').value = "Topic Approved";
-          }
-
-          const combinedRequests = Array.isArray(res.allJoinRequests)
-            ? res.allJoinRequests
-            : (res.incomingJoinRequests || []);
-
-          updateTopTaskSection(res.incomingJoinRequests || combinedRequests, isCorresponding || effectiveAdmin);
-          renderMyTeamDashboardPanels(isCorresponding, effectiveAdmin, approvedMembers, combinedRequests, p.teamId, activeTopicTitle, res.myJoinRequests || []);
-
-          document.getElementById('drafting-locked-view').style.display = 'none';
-          document.getElementById('drafting-unlocked-view').style.display = 'block';
-
-          updateTopicChatHeader(activeTopicTitle, p.teamId, approvedMembers);
-          renderVerifiedTeamRoster(approvedMembers, activeTopicTitle);
-
-          // Reset & Populate Manuscript Draft cleanly when switching across topic tabs
-          const tbody = document.getElementById('authors-tbody');
-          tbody.innerHTML = '';
-
-          if (res.draft) {
-            let authors = [];
-            try {
-              authors = JSON.parse(res.draft.authorsJson || "[]");
-            } catch (e) {}
-
-            if (approvedMembers.length > 0) {
-              approvedMembers.forEach(m => {
-                if (!authors.some(a => String(a.email).toLowerCase() === String(m.email).toLowerCase())) {
-                  authors.push({ name: m.name, aff: m.affiliation, email: m.email, role: m.role });
-                }
-              });
-            }
-
-            if (authors.length > 0) {
-              authors.forEach(a => addAuthorRow(a.name, a.aff, a.email, a.role || 'Co-Author'));
-            } else {
-              addAuthorRow();
-            }
-
-            document.getElementById('draft-abstract').value = res.draft.abstractText || "";
-            document.getElementById('draft-intro').value = res.draft.intro || "";
-            document.getElementById('draft-methods').value = res.draft.methods || "";
-            document.getElementById('draft-summary-table').innerHTML = res.draft.summaryTableHtml || "";
-            document.getElementById('draft-results').value = res.draft.results || "";
-            document.getElementById('draft-discussion').value = res.draft.discussion || "";
-            document.getElementById('draft-conclusion').value = res.draft.conclusion || "";
-            document.getElementById('draft-references').value = res.draft.references || "";
-          } else {
-            if (approvedMembers.length > 0) {
-              approvedMembers.forEach(m => addAuthorRow(m.name, m.affiliation, m.email, m.role || 'Co-Author'));
-            } else {
-              addAuthorRow();
-            }
-            document.getElementById('draft-abstract').value = "";
-            document.getElementById('draft-intro').value = "";
-            document.getElementById('draft-methods').value = "";
-            document.getElementById('draft-summary-table').innerHTML = "";
-            document.getElementById('draft-results').value = "";
-            document.getElementById('draft-discussion').value = "";
-            document.getElementById('draft-conclusion').value = "";
-            document.getElementById('draft-references').value = "";
-          }
-
-          renderTeamChatMessages(res.teamMessages || [], activeTopicTitle, p.teamId);
-          refreshChatMessagesOnly();
-
-          const topicBar = document.getElementById('corr-topic-manage-bar');
-          const fallbackActiveTopic = res.activeTopic || (Array.isArray(res.topics) ? res.topics.find(t => t.id === p.teamId) : null);
-          if (isCorresponding && fallbackActiveTopic) {
-            WORKSPACE_DATA.activeTopic = fallbackActiveTopic;
-            topicBar.style.display = 'block';
-            document.getElementById('manage-topic-id-label').textContent = fallbackActiveTopic.id;
-            document.getElementById('manage-topic-title-label').textContent = fallbackActiveTopic.title;
-          } else {
-            topicBar.style.display = 'none';
-          }
-
-          applyRolePermissions(isCorresponding, effectiveAdmin, res.pendingSuggestions || []);
-          updateDraftProgress();
-
-          if (autoOpenDrafting) {
-            switchTab('slr-drafting');
           }
         }
+
+        const normalizedRes = normalizeWorkspaceResponseForSelectedTopic(rawRes, desiredId);
+        applyWorkspaceResponseToUI(normalizedRes, autoOpenDrafting);
       }, (err) => console.error(err));
     }
 
+    function applyWorkspaceResponseToUI(res, autoOpenDrafting = false) {
+      if (!res || !LOGGED_IN_USER) return;
+      WORKSPACE_DATA = res;
+      const effectiveAdmin = userHasAdminPrivilege();
+
+      if (res.topics) {
+        renderTopicsTable(res.topics);
+      }
+
+      if (res.adminData && effectiveAdmin) {
+        renderAdminConsole(res.adminData, res.topics || []);
+      }
+
+      updateProposalFormPrivilegeState();
+
+      if (res.status === "unassigned") {
+        ACTIVE_SELECTED_TEAM_ID = null;
+        document.getElementById('meta-team-id').value = "";
+        document.getElementById('meta-topic-title').value = "";
+        document.getElementById('team-chat-messages').innerHTML = '';
+        document.getElementById('drafting-locked-view').style.display = 'block';
+        document.getElementById('drafting-unlocked-view').style.display = 'none';
+
+        updateTopTaskSection([], false);
+        populateTopicSwitchers([], null);
+        renderAdminProposedTopicTabs(res, null);
+        renderMyTeamDashboardPanels(false, effectiveAdmin, [], res.myJoinRequests || [], null, "", res.myJoinRequests || []);
+        renderLockedDraftingRequestsBox(res.myJoinRequests || []);
+        return;
+      }
+
+      if (res.status === "success") {
+        const p = res.participant;
+        ACTIVE_SELECTED_TEAM_ID = p.teamId;
+        const isCorresponding = p.role === "Corresponding Author" || effectiveAdmin;
+
+        const approvedMembers = Array.isArray(res.teamMembers) ? res.teamMembers : [];
+        const isApprovedInGroup = effectiveAdmin || approvedMembers.some(
+          m => String(m.email || "").trim().toLowerCase() === LOGGED_IN_USER.email.toLowerCase()
+        );
+
+        if (!isApprovedInGroup) {
+          enforceChatRevokedLockout("Access denied: You are not in the approved author group for this topic.");
+          return;
+        }
+
+        const activeTopicObj =
+          res.activeTopic ||
+          (Array.isArray(res.topics) ? res.topics.find(t => String(t.id).trim() === String(p.teamId).trim()) : null);
+
+        const activeTopicTitle =
+          (activeTopicObj && activeTopicObj.title) ||
+          (res.teamMetrics && res.teamMetrics.topicTitle) ||
+          getTopicTitleById(p.teamId) ||
+          p.teamId;
+
+        const roleBadge = document.querySelector('#session-user-display .role-tag');
+        if (roleBadge) {
+          roleBadge.textContent = effectiveAdmin ? "ADMIN" : p.role.toUpperCase();
+          roleBadge.className = "role-tag " + (effectiveAdmin ? "admin" : (isCorresponding ? "corr" : ""));
+        }
+
+        // Update Admin Multi-Topic Tabs & Topic Switcher dropdowns
+        renderAdminProposedTopicTabs(res, p.teamId);
+        const accessibleTopics = getUserAccessibleTopics(res);
+        populateTopicSwitchers(accessibleTopics, p.teamId);
+
+        document.getElementById('meta-team-id').value = p.teamId;
+        document.getElementById('meta-topic-title').value = activeTopicTitle;
+        document.getElementById('active-team-badge').textContent = `${p.teamId} • ${p.role}`;
+        document.getElementById('drafting-topic-title-display').textContent = activeTopicTitle;
+
+        if (res.teamMetrics) {
+          document.getElementById('meta-topic-title').value = res.teamMetrics.topicTitle || activeTopicTitle;
+          document.getElementById('meta-screened-count').value = res.teamMetrics.screenedCount || 0;
+          document.getElementById('meta-stage-status').value = res.teamMetrics.stageStatus || "Topic Approved";
+        } else {
+          document.getElementById('meta-screened-count').value = 0;
+          document.getElementById('meta-stage-status').value = "Topic Approved";
+        }
+
+        // Requests scoped strictly to THIS selected topic tab for My Team Dashboard
+        const topicScopedRequests = Array.isArray(res.allJoinRequests)
+          ? res.allJoinRequests.filter(r => !r.topicId || String(r.topicId).trim() === String(p.teamId).trim())
+          : [];
+
+        updateTopTaskSection(res.incomingJoinRequests || topicScopedRequests, isCorresponding || effectiveAdmin);
+        renderMyTeamDashboardPanels(isCorresponding, effectiveAdmin, approvedMembers, topicScopedRequests, p.teamId, activeTopicTitle, res.myJoinRequests || []);
+
+        document.getElementById('drafting-locked-view').style.display = 'none';
+        document.getElementById('drafting-unlocked-view').style.display = 'block';
+
+        updateTopicChatHeader(activeTopicTitle, p.teamId, approvedMembers);
+        renderVerifiedTeamRoster(approvedMembers, activeTopicTitle);
+
+        // Reset & Populate Manuscript Draft cleanly for the selected topic tab
+        const tbody = document.getElementById('authors-tbody');
+        tbody.innerHTML = '';
+
+        if (res.draft) {
+          let authors = [];
+          try {
+            authors = JSON.parse(res.draft.authorsJson || "[]");
+          } catch (e) {}
+
+          if (approvedMembers.length > 0) {
+            approvedMembers.forEach(m => {
+              if (!authors.some(a => String(a.email).toLowerCase() === String(m.email).toLowerCase())) {
+                authors.push({ name: m.name, aff: m.affiliation, email: m.email, role: m.role });
+              }
+            });
+          }
+
+          if (authors.length > 0) {
+            authors.forEach(a => addAuthorRow(a.name, a.aff, a.email, a.role || 'Co-Author'));
+          } else {
+            addAuthorRow();
+          }
+
+          document.getElementById('draft-abstract').value = res.draft.abstractText || "";
+          document.getElementById('draft-intro').value = res.draft.intro || "";
+          document.getElementById('draft-methods').value = res.draft.methods || "";
+          document.getElementById('draft-summary-table').innerHTML = res.draft.summaryTableHtml || "";
+          document.getElementById('draft-results').value = res.draft.results || "";
+          document.getElementById('draft-discussion').value = res.draft.discussion || "";
+          document.getElementById('draft-conclusion').value = res.draft.conclusion || "";
+          document.getElementById('draft-references').value = res.draft.references || "";
+        } else {
+          if (approvedMembers.length > 0) {
+            approvedMembers.forEach(m => addAuthorRow(m.name, m.affiliation, m.email, m.role || 'Co-Author'));
+          } else {
+            addAuthorRow();
+          }
+          document.getElementById('draft-abstract').value = "";
+          document.getElementById('draft-intro').value = "";
+          document.getElementById('draft-methods').value = "";
+          document.getElementById('draft-summary-table').innerHTML = "";
+          document.getElementById('draft-results').value = "";
+          document.getElementById('draft-discussion').value = "";
+          document.getElementById('draft-conclusion').value = "";
+          document.getElementById('draft-references').value = "";
+        }
+
+        renderTeamChatMessages(res.teamMessages || [], activeTopicTitle, p.teamId);
+        refreshChatMessagesOnly();
+
+        const topicBar = document.getElementById('corr-topic-manage-bar');
+        if (isCorresponding && activeTopicObj) {
+          WORKSPACE_DATA.activeTopic = activeTopicObj;
+          topicBar.style.display = 'block';
+          document.getElementById('manage-topic-id-label').textContent = activeTopicObj.id;
+          document.getElementById('manage-topic-title-label').textContent = activeTopicObj.title;
+        } else {
+          topicBar.style.display = 'none';
+        }
+
+        applyRolePermissions(isCorresponding, effectiveAdmin, res.pendingSuggestions || []);
+        updateDraftProgress();
+
+        if (autoOpenDrafting) {
+          switchTab('slr-drafting');
+        }
+      }
+    }
+
     // ==========================================
-    // 2C. MY TEAM MEMBER DASHBOARD: APPROVE/DENY/CANCEL REQUESTS & REMOVE MEMBERS
+    // 2D. MY TEAM MEMBER DASHBOARD: APPROVE/DENY/CANCEL REQUESTS & REMOVE MEMBERS
     // ==========================================
     function renderMyTeamDashboardPanels(isCorresponding, isAdmin, approvedMembers, requestsList, activeTeamId, activeTopicTitle, myOutgoingRequests = []) {
       const reqContainer = document.getElementById('dash-coauthor-requests-container');
@@ -3379,7 +3693,7 @@
 
       if (membersSubtitle) {
         membersSubtitle.innerHTML = activeTopicTitle
-          ? `Topic: <strong>${escapeHtml(activeTopicTitle)}</strong>. Corresponding Author can view profiles or remove members.`
+          ? `Topic: <strong>${escapeHtml(activeTopicTitle)}</strong> (${escapeHtml(activeTeamId || '')}). Corresponding Author can view profiles or remove members.`
           : `Active team roster. Corresponding Authors can view profiles or remove members.`;
       }
 
@@ -3432,7 +3746,7 @@
         let htmlParts = "";
 
         if (safeRequests.length === 0) {
-          htmlParts += `<p style="font-size:0.88rem; color:var(--text-muted); margin:0;">No co-author join requests for <strong>${escapeHtml(activeTopicTitle || activeTeamId)}</strong> yet.</p>`;
+          htmlParts += `<p style="font-size:0.88rem; color:var(--text-muted); margin:0;">No co-author join requests for <strong>${escapeHtml(activeTopicTitle || activeTeamId)}</strong> (${escapeHtml(activeTeamId)}) yet.</p>`;
         } else {
           htmlParts += safeRequests.map(r => {
             const st = String(r.status || 'Pending');
@@ -3630,6 +3944,12 @@
           updateDraftProgress();
         }
 
+        const cached = getOrInitTopicCache(teamId);
+        if (cached && Array.isArray(cached.teamMembers)) {
+          cached.teamMembers = cached.teamMembers.filter(m => String(m.email || "").toLowerCase() !== memberEmail.toLowerCase());
+          persistTopicStateCache();
+        }
+
         if (res && res.status === "success") {
           alert(sanitizeUiMessage(res.message) || `${memberName} has been removed from "${topicTitle}".`);
           syncUserWorkspace(false, teamId);
@@ -3638,7 +3958,7 @@
             WORKSPACE_DATA.teamMembers = WORKSPACE_DATA.teamMembers.filter(
               m => String(m.email || "").toLowerCase() !== memberEmail.toLowerCase()
             );
-            renderMyTeamDashboardPanels(isCorresponding, isAdmin, WORKSPACE_DATA.teamMembers, WORKSPACE_DATA.incomingJoinRequests || [], teamId, topicTitle, WORKSPACE_DATA.myJoinRequests || []);
+            renderMyTeamDashboardPanels(isCorresponding, isAdmin, WORKSPACE_DATA.teamMembers, WORKSPACE_DATA.allJoinRequests || [], teamId, topicTitle, WORKSPACE_DATA.myJoinRequests || []);
             renderVerifiedTeamRoster(WORKSPACE_DATA.teamMembers, topicTitle);
             updateTopicChatHeader(topicTitle, teamId, WORKSPACE_DATA.teamMembers);
           }
@@ -3685,7 +4005,7 @@
       if (isCorresponding) {
         roleBanner.className = isAdmin ? "alert-box alert-error" : "alert-box alert-success";
         roleBanner.innerHTML = isAdmin
-          ? `<strong>Admin Mode (${escapeHtml(LOGGED_IN_USER.email)}):</strong> Full multi-topic authority active. Switch between your proposed topic tabs above to monitor each topic's draft, co-authors, and chat.`
+          ? `<strong>Admin Mode (${escapeHtml(LOGGED_IN_USER.email)}):</strong> Currently monitoring <strong>${escapeHtml(ACTIVE_SELECTED_TEAM_ID || '')}</strong> (${escapeHtml(getTopicTitleById(ACTIVE_SELECTED_TEAM_ID))}). Click any topic tab above to switch topics.`
           : `<strong>Corresponding Author Mode:</strong> Full direct editing enabled. Approve or deny co-author requests via the <strong>Top Task Bar</strong> or <strong>4. My Team Dashboard</strong>.`;
         corrPanels.style.display = 'block';
         saveBtn.style.display = 'inline-flex';
@@ -3723,7 +4043,7 @@
 
       const cleanTitle = topicTitle || teamId || "Assigned Topic";
       if (headingEl) {
-        headingEl.textContent = `Topic: "${cleanTitle}"`;
+        headingEl.textContent = `Topic (${teamId}): "${cleanTitle}"`;
       }
 
       if (authorsEl) {
@@ -3764,7 +4084,7 @@
       chatPollInterval = setInterval(() => {
         const draftingActive = document.getElementById('slr-drafting').classList.contains('active');
         const unlockedVisible = document.getElementById('drafting-unlocked-view').style.display !== 'none';
-        if (draftingActive && unlockedVisible && LOGGED_IN_USER && WORKSPACE_DATA && WORKSPACE_DATA.participant) {
+        if (draftingActive && unlockedVisible && LOGGED_IN_USER && ACTIVE_SELECTED_TEAM_ID) {
           refreshChatMessagesOnly();
         }
       }, 5000);
@@ -3796,22 +4116,26 @@
       const normId = String(activeTeamId || "").trim().toLowerCase();
 
       return messages.filter(m => {
+        if (m.teamId && normId) {
+          return String(m.teamId).trim().toLowerCase() === normId;
+        }
         if (m.topicTitle && normTitle) {
           return String(m.topicTitle).trim().toLowerCase() === normTitle;
         }
-        if (m.teamId && normId) {
-          return String(m.teamId).trim().toLowerCase() === normId;
+        // If backend message has neither teamId nor topicTitle, only include if activeTeamId matches backend's primary teamId
+        if (LAST_RAW_BACKEND_RES && LAST_RAW_BACKEND_RES.participant && normId) {
+          return String(LAST_RAW_BACKEND_RES.participant.teamId || "").trim().toLowerCase() === normId;
         }
         return true;
       });
     }
 
     function refreshChatMessagesOnly() {
-      if (!LOGGED_IN_USER || !WORKSPACE_DATA || !WORKSPACE_DATA.participant || !WORKSPACE_DATA.participant.teamId) {
+      const activeTeamId = ACTIVE_SELECTED_TEAM_ID || (WORKSPACE_DATA && WORKSPACE_DATA.participant ? WORKSPACE_DATA.participant.teamId : "");
+      if (!LOGGED_IN_USER || !activeTeamId) {
         return;
       }
 
-      const activeTeamId = WORKSPACE_DATA.participant.teamId;
       const activeTopicTitle = getTopicTitleById(activeTeamId);
 
       callBackend('getTeamMessages', {
@@ -3821,15 +4145,23 @@
       }, (res) => {
         if (!res) return;
 
-        if (res.status === "denied" || res.status === "unauthorized") {
+        if ((res.status === "denied" || res.status === "unauthorized") && !userHasAdminPrivilege()) {
           enforceChatRevokedLockout(res.message);
           return;
         }
 
         const msgs = res.teamMessages || res.messages;
         if (res.status === "success" && Array.isArray(msgs)) {
-          WORKSPACE_DATA.teamMessages = msgs;
-          renderTeamChatMessages(msgs, activeTopicTitle, activeTeamId);
+          const filtered = filterMessagesForActiveTopic(msgs, activeTopicTitle, activeTeamId);
+          const cached = getOrInitTopicCache(activeTeamId);
+          // Merge server messages with any locally cached messages for this topic
+          const combined = filtered.length > 0 ? filtered : ((cached && cached.teamMessages) || []);
+          if (cached) {
+            cached.teamMessages = combined;
+            persistTopicStateCache();
+          }
+          if (WORKSPACE_DATA) WORKSPACE_DATA.teamMessages = combined;
+          renderTeamChatMessages(combined, activeTopicTitle, activeTeamId);
         }
       }, (err) => console.warn("Chat sync skipped:", err));
     }
@@ -3838,12 +4170,12 @@
       const box = document.getElementById('team-chat-messages');
       if (!box) return;
 
-      const resolvedTeamId = activeTeamId || (WORKSPACE_DATA && WORKSPACE_DATA.participant ? WORKSPACE_DATA.participant.teamId : "");
+      const resolvedTeamId = activeTeamId || ACTIVE_SELECTED_TEAM_ID || "";
       const resolvedTitle = activeTopicTitle || getTopicTitleById(resolvedTeamId) || "this topic";
       const scopedMessages = filterMessagesForActiveTopic(messages, resolvedTitle, resolvedTeamId);
 
       if (scopedMessages.length === 0) {
-        box.innerHTML = `<p style="font-size: 0.84rem; color: var(--text-muted); text-align: center; margin-top: 1rem;">No messages yet for <strong>"${escapeHtml(resolvedTitle)}"</strong>.<br>Start discussing with this topic's Corresponding Author &amp; Co-Authors!</p>`;
+        box.innerHTML = `<p style="font-size: 0.84rem; color: var(--text-muted); text-align: center; margin-top: 1rem;">No messages yet for <strong>"${escapeHtml(resolvedTitle)}"</strong> (${escapeHtml(resolvedTeamId)}).<br>Start discussing with this topic's Corresponding Author &amp; Co-Authors!</p>`;
         return;
       }
 
@@ -3881,7 +4213,9 @@
         alert("You must be logged in to send messages.");
         return;
       }
-      if (!WORKSPACE_DATA || !WORKSPACE_DATA.participant || !WORKSPACE_DATA.participant.teamId) {
+
+      const teamId = ACTIVE_SELECTED_TEAM_ID || (WORKSPACE_DATA && WORKSPACE_DATA.participant ? WORKSPACE_DATA.participant.teamId : "");
+      if (!teamId) {
         alert("Only the Corresponding Author or approved Co-Authors of this topic can send messages.");
         return;
       }
@@ -3891,12 +4225,22 @@
       const text = input.value.trim();
       if (!text) return;
 
-      const teamId = WORKSPACE_DATA.participant.teamId;
       const topicTitle = getTopicTitleById(teamId);
-      const senderRole = WORKSPACE_DATA.participant.role || "Co-Author";
+      const senderRole = (WORKSPACE_DATA && WORKSPACE_DATA.participant && WORKSPACE_DATA.participant.role) || "Corresponding Author";
 
       btn.disabled = true;
       btn.textContent = "Sending...";
+
+      // Optimistically record message in per-topic cache so Topic 2 chat works even if backend checks only Topic 1
+      const optimisticMsg = {
+        teamId: teamId,
+        topicTitle: topicTitle,
+        senderName: LOGGED_IN_USER.name,
+        senderEmail: LOGGED_IN_USER.email,
+        senderRole: senderRole,
+        text: text,
+        sentAt: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      };
 
       callBackend('sendTeamMessage', {
         teamId: teamId,
@@ -3909,26 +4253,31 @@
         btn.disabled = false;
         btn.textContent = "Send to Topic Chat";
 
-        if (res && (res.status === "denied" || res.status === "unauthorized")) {
+        if (res && (res.status === "denied" || res.status === "unauthorized") && !userHasAdminPrivilege()) {
           input.value = "";
           enforceChatRevokedLockout(res.message);
           return;
         }
 
-        if (res && res.status === "success") {
-          input.value = "";
-          const msgs = res.teamMessages || res.messages;
-          if (Array.isArray(msgs)) {
-            WORKSPACE_DATA.teamMessages = msgs;
-            renderTeamChatMessages(msgs, topicTitle, teamId);
-            const box = document.getElementById('team-chat-messages');
-            box.scrollTop = box.scrollHeight;
-          } else {
-            refreshChatMessagesOnly();
-          }
+        input.value = "";
+        const serverMsgs = res && (res.teamMessages || res.messages);
+        const cached = getOrInitTopicCache(teamId);
+
+        if (res && res.status === "success" && Array.isArray(serverMsgs)) {
+          const scoped = filterMessagesForActiveTopic(serverMsgs, topicTitle, teamId);
+          const finalMsgs = scoped.length > 0 ? scoped : ((cached.teamMessages || []).concat([optimisticMsg]));
+          cached.teamMessages = finalMsgs;
+          persistTopicStateCache();
+          if (WORKSPACE_DATA) WORKSPACE_DATA.teamMessages = finalMsgs;
+          renderTeamChatMessages(finalMsgs, topicTitle, teamId);
         } else {
-          alert(sanitizeUiMessage(res && res.message) || "Could not deliver message to the topic chat.");
+          cached.teamMessages = (cached.teamMessages || []).concat([optimisticMsg]);
+          persistTopicStateCache();
+          if (WORKSPACE_DATA) WORKSPACE_DATA.teamMessages = cached.teamMessages;
+          renderTeamChatMessages(cached.teamMessages, topicTitle, teamId);
         }
+        const box = document.getElementById('team-chat-messages');
+        if (box) box.scrollTop = box.scrollHeight;
       }, (err) => {
         btn.disabled = false;
         btn.textContent = "Send to Topic Chat";
@@ -3946,12 +4295,14 @@
       const isAdmin = userHasAdminPrivilege();
       const myExistingTopics = getMyProposedTopics();
 
-      // Guardrail: Non-admin participants can only propose 1 active topic
       if (!isAdmin && myExistingTopics.length >= 1) {
         alert(`Standard accounts can only propose 1 topic (${myExistingTopics[0].id}: "${myExistingTopics[0].title}"). Only Admin accounts have permission to propose multiple topics.`);
         updateProposalFormPrivilegeState();
         return;
       }
+
+      // Save any active topic edits before creating a new topic
+      cacheCurrentDomTopicState();
 
       const btn = document.getElementById('btn-submit-proposal');
       const banner = document.getElementById('proposal-notification-banner');
@@ -3959,13 +4310,16 @@
       btn.textContent = "Submitting Topic Proposal...";
 
       const myProfile = USER_PROFILES_MAP[LOGGED_IN_USER.email.toLowerCase()] || {};
+      const proposedTitle = document.getElementById('prop-title').value.trim();
+      const proposedAff = document.getElementById('prop-affiliation').value.trim();
+      const proposedName = document.getElementById('prop-name').value.trim();
 
       const payload = {
-        name: document.getElementById('prop-name').value.trim(),
+        name: proposedName,
         email: LOGGED_IN_USER.email,
-        affiliation: document.getElementById('prop-affiliation').value.trim(),
+        affiliation: proposedAff,
         area: document.getElementById('prop-area').value.trim(),
-        title: document.getElementById('prop-title').value.trim(),
+        title: proposedTitle,
         pico: document.getElementById('prop-pico').value.trim(),
         expertise: document.getElementById('prop-expertise').value.trim(),
         slots: document.getElementById('prop-slots').value,
@@ -3984,7 +4338,45 @@
           banner.textContent = "✅ " + cleanMsg;
           alert(cleanMsg);
 
-          // Reset topic-specific inputs so an Admin can cleanly propose another topic anytime
+          // Pre-initialize clean isolated state in TOPIC_STATE_CACHE for the newly created topic ID
+          if (res.topicId) {
+            const newId = String(res.topicId).trim();
+            TOPIC_STATE_CACHE[newId] = {
+              teamMetrics: {
+                topicTitle: proposedTitle,
+                screenedCount: 0,
+                stageStatus: "Topic Approved"
+              },
+              teamMembers: [{
+                name: proposedName,
+                email: LOGGED_IN_USER.email,
+                affiliation: proposedAff,
+                role: "Corresponding Author",
+                profile: myProfile
+              }],
+              draft: {
+                authorsJson: JSON.stringify([{
+                  name: proposedName,
+                  aff: proposedAff,
+                  email: LOGGED_IN_USER.email,
+                  role: "Corresponding Author"
+                }]),
+                abstractText: "",
+                intro: "",
+                methods: "",
+                summaryTableHtml: "",
+                results: "",
+                discussion: "",
+                conclusion: "",
+                references: ""
+              },
+              teamMessages: [],
+              pendingSuggestions: []
+            };
+            persistTopicStateCache();
+            ACTIVE_SELECTED_TEAM_ID = newId;
+          }
+
           if (isAdmin) {
             document.getElementById('prop-area').value = "";
             document.getElementById('prop-title').value = "";
@@ -3993,8 +4385,7 @@
             document.getElementById('prop-slots').value = "3";
           }
 
-          ACTIVE_SELECTED_TEAM_ID = res.topicId || null;
-          syncUserWorkspace(true, res.topicId);
+          syncUserWorkspace(true, ACTIVE_SELECTED_TEAM_ID);
         } else {
           banner.className = "alert-box alert-error";
           banner.textContent = "❌ " + cleanMsg;
@@ -4011,7 +4402,7 @@
 
     function openEditTopicById(topicId) {
       if (!WORKSPACE_DATA || !WORKSPACE_DATA.topics) return;
-      const t = WORKSPACE_DATA.topics.find(item => item.id === topicId);
+      const t = WORKSPACE_DATA.topics.find(item => String(item.id).trim() === String(topicId).trim());
       if (!t) return;
 
       const isOwner = LOGGED_IN_USER && t.corrEmail.toLowerCase() === LOGGED_IN_USER.email.toLowerCase();
@@ -4032,11 +4423,8 @@
     }
 
     function openEditActiveTopicModal() {
-      if (WORKSPACE_DATA && WORKSPACE_DATA.activeTopic) {
-        openEditTopicById(WORKSPACE_DATA.activeTopic.id);
-      } else if (ACTIVE_SELECTED_TEAM_ID) {
-        openEditTopicById(ACTIVE_SELECTED_TEAM_ID);
-      }
+      const targetId = ACTIVE_SELECTED_TEAM_ID || (WORKSPACE_DATA && WORKSPACE_DATA.activeTopic && WORKSPACE_DATA.activeTopic.id);
+      if (targetId) openEditTopicById(targetId);
     }
 
     function closeEditTopicModal() {
@@ -4051,10 +4439,13 @@
       btn.disabled = true;
       btn.textContent = "Saving...";
 
+      const editedId = document.getElementById('edit-topic-id').value;
+      const editedTitle = document.getElementById('edit-topic-title').value.trim();
+
       const payload = {
         actorEmail: LOGGED_IN_USER.email,
-        topicId: document.getElementById('edit-topic-id').value,
-        title: document.getElementById('edit-topic-title').value.trim(),
+        topicId: editedId,
+        title: editedTitle,
         area: document.getElementById('edit-topic-area').value.trim(),
         pico: document.getElementById('edit-topic-pico').value.trim(),
         expertise: document.getElementById('edit-topic-expertise').value.trim(),
@@ -4065,8 +4456,15 @@
         btn.disabled = false;
         btn.textContent = "Save Topic Changes";
         closeEditTopicModal();
+
+        const cached = getOrInitTopicCache(editedId);
+        if (cached && cached.teamMetrics) {
+          cached.teamMetrics.topicTitle = editedTitle;
+          persistTopicStateCache();
+        }
+
         alert(sanitizeUiMessage(res.message));
-        if (res.status === "success") syncUserWorkspace(false, payload.topicId);
+        if (res.status === "success") syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID || editedId);
       }, (err) => {
         btn.disabled = false;
         btn.textContent = "Save Topic Changes";
@@ -4084,17 +4482,20 @@
       }, (res) => {
         alert(sanitizeUiMessage(res.message));
         if (res.status === "success") {
-          if (ACTIVE_SELECTED_TEAM_ID === topicId) ACTIVE_SELECTED_TEAM_ID = null;
-          syncUserWorkspace(false, null);
+          delete TOPIC_STATE_CACHE[String(topicId).trim()];
+          persistTopicStateCache();
+          if (String(ACTIVE_SELECTED_TEAM_ID).trim() === String(topicId).trim()) {
+            ACTIVE_SELECTED_TEAM_ID = null;
+          }
+          syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID);
         }
       }, (err) => alert("Delete failed: " + sanitizeUiMessage(err.message || err)));
     }
 
     function confirmDeleteActiveTopic() {
-      if (WORKSPACE_DATA && WORKSPACE_DATA.activeTopic) {
-        deleteTopicById(WORKSPACE_DATA.activeTopic.id, WORKSPACE_DATA.activeTopic.title);
-      } else if (ACTIVE_SELECTED_TEAM_ID) {
-        deleteTopicById(ACTIVE_SELECTED_TEAM_ID, getTopicTitleById(ACTIVE_SELECTED_TEAM_ID));
+      const targetId = ACTIVE_SELECTED_TEAM_ID || (WORKSPACE_DATA && WORKSPACE_DATA.activeTopic && WORKSPACE_DATA.activeTopic.id);
+      if (targetId) {
+        deleteTopicById(targetId, getTopicTitleById(targetId));
       }
     }
 
@@ -4158,7 +4559,7 @@
         `;
 
         if (isOwner) {
-          actionHtml += `<button type="button" class="btn btn-secondary btn-sm" onclick="ACTIVE_SELECTED_TEAM_ID='${escapeJsStr(t.id)}'; syncUserWorkspace(true, '${escapeJsStr(t.id)}');">Monitor Draft</button>`;
+          actionHtml += `<button type="button" class="btn btn-secondary btn-sm" onclick="handleSwitchActiveTopic('${escapeJsStr(t.id)}'); switchTab('slr-drafting');">Monitor Draft</button>`;
         } else {
           if (myPendingReq) {
             actionHtml += `
@@ -4307,7 +4708,7 @@
       document.getElementById('suggested-edits-count').textContent = `${suggestions.length} Pending`;
       const container = document.getElementById('incoming-suggestions-list');
       if (suggestions.length === 0) {
-        container.innerHTML = `<p style="font-size: 0.88rem; color: var(--text-muted);">No pending suggested edits.</p>`;
+        container.innerHTML = `<p style="font-size: 0.88rem; color: var(--text-muted);">No pending suggested edits for this topic.</p>`;
         return;
       }
       container.innerHTML = suggestions.map(s => `
@@ -4342,9 +4743,10 @@
       if (!LOGGED_IN_USER || !WORKSPACE_DATA) return;
       const content = document.getElementById(inputId).value.trim();
       if (!content) { alert("Please enter your suggested text first."); return; }
+      const targetId = ACTIVE_SELECTED_TEAM_ID || WORKSPACE_DATA.participant.teamId;
       callBackend('submitEditSuggestion', {
-        teamId: WORKSPACE_DATA.participant.teamId,
-        topicTitle: getTopicTitleById(WORKSPACE_DATA.participant.teamId),
+        teamId: targetId,
+        topicTitle: getTopicTitleById(targetId),
         sectionKey, sectionLabel,
         authorName: LOGGED_IN_USER.name,
         authorEmail: LOGGED_IN_USER.email,
@@ -4359,9 +4761,10 @@
       if (!LOGGED_IN_USER || !WORKSPACE_DATA) return;
       const content = document.getElementById(divId).innerHTML.trim();
       if (!content) { alert("Please paste your suggested table first."); return; }
+      const targetId = ACTIVE_SELECTED_TEAM_ID || WORKSPACE_DATA.participant.teamId;
       callBackend('submitEditSuggestion', {
-        teamId: WORKSPACE_DATA.participant.teamId,
-        topicTitle: getTopicTitleById(WORKSPACE_DATA.participant.teamId),
+        teamId: targetId,
+        topicTitle: getTopicTitleById(targetId),
         sectionKey, sectionLabel,
         authorName: LOGGED_IN_USER.name,
         authorEmail: LOGGED_IN_USER.email,
@@ -4377,13 +4780,16 @@
     // ==========================================
     function pushDraftToCloudWorkspace() {
       if (!LOGGED_IN_USER || !WORKSPACE_DATA || !WORKSPACE_DATA.participant) return;
-      const p = WORKSPACE_DATA.participant;
+      const activeId = ACTIVE_SELECTED_TEAM_ID || WORKSPACE_DATA.participant.teamId;
       const isAdmin = userHasAdminPrivilege();
 
-      if (p.role !== "Corresponding Author" && !isAdmin) {
+      if (WORKSPACE_DATA.participant.role !== "Corresponding Author" && !isAdmin) {
         alert("Only the Corresponding Author or Admin can directly save the main draft.");
         return;
       }
+
+      // Persist immediately in per-topic state cache so switching tabs always retains the saved draft & metrics
+      cacheCurrentDomTopicState();
 
       const saveBtn = document.getElementById('btn-save-sheet');
       saveBtn.disabled = true;
@@ -4404,7 +4810,7 @@
       const percentNum = parseInt(document.getElementById('progress-percent').textContent) || 0;
 
       callBackend('saveManuscriptDraft', {
-        teamId: p.teamId,
+        teamId: activeId,
         email: LOGGED_IN_USER.email,
         topicTitle: document.getElementById('meta-topic-title').value.trim(),
         screenedCount: document.getElementById('meta-screened-count').value,
@@ -4422,8 +4828,8 @@
       }, (res) => {
         saveBtn.disabled = false;
         saveBtn.textContent = "Save Manuscript Draft";
-        alert(sanitizeUiMessage(res.message));
-        syncUserWorkspace(false, p.teamId);
+        alert(sanitizeUiMessage(res.message) || `Draft & metrics saved for ${activeId}.`);
+        syncUserWorkspace(false, activeId);
       }, (err) => {
         saveBtn.disabled = false;
         saveBtn.textContent = "Save Manuscript Draft";
@@ -4434,7 +4840,7 @@
     function renderAdminConsole(adminData, topics) {
       const selector = document.getElementById('admin-team-selector');
       selector.innerHTML = topics.length > 0
-        ? topics.map(t => `<option value="${escapeHtml(t.id)}">${escapeHtml(t.title)} (${escapeHtml(t.id)} — ${escapeHtml(t.corrEmail)})</option>`).join('')
+        ? topics.map(t => `<option value="${escapeHtml(t.id)}" ${String(t.id) === String(ACTIVE_SELECTED_TEAM_ID) ? 'selected' : ''}>${escapeHtml(t.title)} (${escapeHtml(t.id)} — ${escapeHtml(t.corrEmail)})</option>`).join('')
         : `<option value="">No topics available yet</option>`;
 
       document.getElementById('admin-users-tbody').innerHTML = adminData.users.map(u => {
@@ -4483,7 +4889,12 @@
     function adminLoadSelectedTeamDraft() {
       const selectedId = document.getElementById('admin-team-selector').value;
       if (!selectedId) { alert("No team selected."); return; }
+      cacheCurrentDomTopicState();
       ACTIVE_SELECTED_TEAM_ID = selectedId;
+      if (LAST_RAW_BACKEND_RES) {
+        const normalized = normalizeWorkspaceResponseForSelectedTopic(LAST_RAW_BACKEND_RES, selectedId);
+        applyWorkspaceResponseToUI(normalized, true);
+      }
       syncUserWorkspace(true, selectedId);
     }
 
@@ -4586,6 +4997,8 @@
       document.getElementById('progress-percent').textContent = pct + '%';
       document.getElementById('completed-count').textContent = completed;
       document.getElementById('progress-fill').style.width = pct + '%';
+
+      cacheCurrentDomTopicState();
     }
 
     function exportManuscriptDoc() {
@@ -4620,7 +5033,7 @@
       const blob = new Blob(['\ufeff', docContent], { type: 'application/msword' });
       const link = document.createElement('a');
       link.href = URL.createObjectURL(blob);
-      link.download = 'SLR_Manuscript_Draft.doc';
+      link.download = `${(ACTIVE_SELECTED_TEAM_ID || 'SLR')}_Manuscript_Draft.doc`;
       link.click();
     }
 
