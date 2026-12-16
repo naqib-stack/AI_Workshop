@@ -4639,31 +4639,3 @@
   </script>
 </body>
 </html>
-
-```
-
----
-
-### Backend Check (`Code.gs`)
-
-If your Apps Script backend (`submitTopicProposal` / `proposeTopic`) currently blocks a user who already owns a topic row, update that single check in `Code.gs` so users with Admin privilege bypass the duplicate-owner restriction and append a new team/topic row instead of overwriting their first row:
-
-```javascript
-// Inside submitTopicProposal(data) in Code.gs:
-const email = String(data.email || '').trim().toLowerCase();
-const isAdmin = email === 'codemastermadani@gmail.com' ||
-                data.isAdmin === true ||
-                getUserSystemRole(email) === 'Super Admin'; // helper or USERS sheet lookup
-
-// Only block duplicate topic proposals for non-admin participants:
-if (!isAdmin && userAlreadyHasProposedTopic(email)) {
-  return {
-    status: 'error',
-    message: 'Standard accounts can only propose one active topic. Contact an Admin for multi-topic privileges.'
-  };
-}
-
-// When recording the participant assignment in PARTICIPANTS / TEAM_MEMBERS:
-// Append a new row for (topicId, email, 'Corresponding Author') for Admins instead of overwriting their previous topicId row.
-
-```
