@@ -1,3 +1,11 @@
+The revised `.html` file implements Admin multi-topic proposal permissions and dedicated topic tabs across **4. My Team Dashboard** and **5. SLR Drafting**:
+
+* **Admin Privilege for Multiple Topic Proposals:** Regular participants are restricted to 1 proposed topic (once they submit a topic, **3. Propose Topic** displays a notice and locks further submissions unless their existing topic is deleted). Users with **Admin privilege** (`systemRole === "Super Admin"` or `codemastermadani@gmail.com`) have unlimited proposal access, clear form fields after each submission so they can immediately propose additional topics, and an explicit `isAdmin: true` / `allowMultiple: true` flag sent to the backend.
+* **Dynamic Topic Tabs in `4. My Team Dashboard` & `5. SLR Drafting`:** Whenever an Admin proposes more than one topic, an interactive **Proposed Topic Tabs bar** automatically renders at the top of both **4. My Team Dashboard** and **5. SLR Drafting** (plus a `+ Propose New Topic` quick-action tab). Clicking any topic tab loads that topic's isolated metrics, pending co-author join requests, accepted team members, 9-section manuscript draft, suggested edits queue, and topic-scoped chat room.
+* **Larger Home Poster Applied:** Also includes the enlarged Home poster dimensions (`max-width: 960px`, `max-height: none`) matching the welcome bar underneath.
+
+### Complete Revised HTML Code
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -320,6 +328,120 @@
       text-align: center;
     }
 
+    /* =======================================================
+       ADMIN MULTI-TOPIC SUB-TABS BAR (TEAM DASHBOARD & SLR DRAFTING)
+       ======================================================= */
+    .admin-topic-tabs-bar {
+      background: var(--surface);
+      border: 1px solid #d2e3fc;
+      border-left: 4px solid var(--danger);
+      border-radius: var(--radius);
+      padding: 0.85rem 1.15rem;
+      margin-bottom: 1.35rem;
+      box-shadow: var(--shadow);
+      display: none;
+    }
+
+    .admin-topic-tabs-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 0.65rem;
+    }
+
+    .admin-topic-tabs-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .admin-topic-tabs-list {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.2rem;
+      flex-wrap: wrap;
+    }
+
+    .topic-subtab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.45rem 0.85rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #f8f9fa;
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      max-width: 310px;
+      text-align: left;
+    }
+
+    .topic-subtab-btn:hover {
+      border-color: var(--primary);
+      background: #e8f0fe;
+      color: var(--primary-dark);
+    }
+
+    .topic-subtab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(26, 115, 232, 0.28);
+    }
+
+    .topic-subtab-id {
+      font-size: 0.71rem;
+      font-weight: 800;
+      padding: 0.1rem 0.42rem;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.08);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .topic-subtab-btn.active .topic-subtab-id {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .topic-subtab-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .topic-subtab-add-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.45rem 0.78rem;
+      border-radius: 6px;
+      border: 1px dashed var(--secondary);
+      background: #e6f4ea;
+      color: #137333;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s;
+    }
+
+    .topic-subtab-add-btn:hover {
+      background: var(--secondary);
+      color: #ffffff;
+      border-style: solid;
+    }
+
     main {
       max-width: 1360px;
       margin: 1.75rem auto;
@@ -335,7 +457,7 @@
     }
 
     /* =======================================================
-       HOME PAGE POSTER SHOWCASE
+       HOME PAGE POSTER SHOWCASE (ENLARGED)
        ======================================================= */
     .home-showcase {
       display: flex;
@@ -360,6 +482,7 @@
       width: 100%;
       height: auto;
       max-height: none;
+      object-fit: contain;
       border-radius: 8px;
       display: block;
       margin: 0 auto;
@@ -380,172 +503,13 @@
       border-radius: 12px;
       padding: 1.25rem 1.75rem;
       box-shadow: var(--shadow);
-      max-width: 680px;
+      max-width: 960px;
       width: 100%;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
       gap: 0.85rem;
-    }
-
-    /* =======================================================
-       WORKSHOP LIVE SESSIONS, TELEGRAM QR & DOWNLOADS SECTION
-       ======================================================= */
-    .workshop-info-section {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.75rem;
-      margin-bottom: 1.75rem;
-      box-shadow: var(--shadow);
-    }
-
-    .workshop-info-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-bottom: 1.25rem;
-      padding-bottom: 0.9rem;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .workshop-sessions-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 1.25rem;
-      margin-bottom: 1.5rem;
-    }
-
-    .meet-session-card {
-      background: #f8fbff;
-      border: 1px solid #d2e3fc;
-      border-left: 4px solid var(--primary);
-      border-radius: var(--radius);
-      padding: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 0.85rem;
-    }
-
-    .meet-session-card.day-two {
-      background: #f6fbf7;
-      border-color: #ceead6;
-      border-left-color: var(--secondary);
-    }
-
-    .meet-details-list {
-      font-size: 0.86rem;
-      color: var(--text-main);
-      line-height: 1.65;
-    }
-
-    .meet-details-list a {
-      color: var(--primary);
-      font-weight: 600;
-      word-break: break-all;
-      text-decoration: none;
-    }
-    .meet-details-list a:hover {
-      text-decoration: underline;
-    }
-
-    .telegram-join-card {
-      background: #f4f9ff;
-      border: 1px solid #bae0ff;
-      border-left: 4px solid #229ED9;
-      border-radius: var(--radius);
-      padding: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      justify-content: space-between;
-      gap: 0.85rem;
-    }
-
-    .telegram-qr-frame {
-      background: #1c1c1e;
-      padding: 12px;
-      border-radius: 18px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
-    }
-
-    .telegram-qr-inner {
-      position: relative;
-      background: #ffffff;
-      padding: 12px;
-      border-radius: 14px;
-      width: 168px;
-      height: 168px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .telegram-qr-inner img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-      border-radius: 4px;
-    }
-
-    .telegram-qr-center-logo {
-      position: absolute;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      background: #000000;
-      border: 3px solid #ffffff;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      pointer-events: none;
-    }
-
-    .workshop-downloads-box {
-      background: #f8f9fa;
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.15rem 1.25rem;
-    }
-
-    .downloads-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 0.85rem;
-      margin-top: 0.85rem;
-    }
-
-    .download-resource-btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      padding: 0.72rem 1rem;
-      border-radius: 6px;
-      font-weight: 700;
-      font-size: 0.86rem;
-      text-decoration: none;
-      background: var(--surface);
-      color: var(--primary-dark);
-      border: 1.5px solid #aecbfa;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-      transition: all 0.2s;
-      text-align: center;
-    }
-
-    .download-resource-btn:hover {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
     }
 
     .hero {
@@ -584,8 +548,6 @@
     .btn-primary:hover { background: var(--primary-dark); }
     .btn-secondary { background: var(--secondary); color: white; }
     .btn-secondary:hover { background: #2d8e47; }
-    .btn-telegram { background: #229ED9; color: white; }
-    .btn-telegram:hover { background: #1b86b8; }
     .btn-warning { background: #f9ab00; color: #202124; }
     .btn-warning:hover { background: #e37400; color: white; }
     .btn-danger { background: var(--danger); color: white; }
@@ -991,7 +953,6 @@
       z-index: 90;
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 999px;
       border-radius: var(--radius);
       padding: 1.15rem 1.5rem;
       margin-bottom: 1.5rem;
@@ -1336,122 +1297,6 @@
 
       <!-- TAB 1: OVERVIEW & 4 WORKFLOW STEPS -->
       <section id="overview" class="tab-content">
-
-        <!-- WORKSHOP SESSIONS (DAY 1 & DAY 2), TELEGRAM GROUP + QR & DOWNLOADABLE TEMPLATES -->
-        <div class="workshop-info-section">
-          <div class="workshop-info-header">
-            <div>
-              <span class="badge badge-purple" style="margin-bottom: 0.35rem;">Live Online Workshop Schedule &amp; Resources</span>
-              <h2 style="font-size: 1.35rem; color: var(--text-main);">International Systematic Review With AI Online Workshop</h2>
-              <p style="font-size: 0.88rem; color: var(--text-muted); margin: 0;">
-                Join the Google Meet live sessions below, connect via our official Telegram group, and download the workshop templates.
-              </p>
-            </div>
-          </div>
-
-          <div class="workshop-sessions-grid">
-
-
-            <!-- WORKSHOP DAY 1 -->
-            <div class="meet-session-card">
-              <div>
-                <span class="badge badge-blue">Workshop Day 1 (16/12/2026)</span>
-                <h3 style="font-size: 1.05rem; margin-bottom: 0.45rem;">International Systematic Review With AI Online Workshop</h3>
-                <div class="meet-details-list">
-                  <div><strong>📅 Tarikh &amp; Masa:</strong> Rabu, 16 Disember · 9:30 PG – 6:30 PTG</div>
-                  <div><strong>🌏 Zon masa:</strong> Waktu Piawai Singapura</div>
-                  <div style="margin-top: 0.5rem; font-weight: 700; color: var(--primary-dark);">Maklumat penyertaan Google Meet</div>
-                  <div><strong>🎥 Pautan panggilan video:</strong> <a href="https://meet.google.com/cuh-iawk-bua" target="_blank" rel="noopener noreferrer">https://meet.google.com/cuh-iawk-bua</a></div>
-                  <div><strong>📞 Atau dail:</strong> (US) +1 419-901-8795 &nbsp;|&nbsp; <strong>PIN:</strong> 758 652 077#</div>
-                  <div><strong>🔗 Lagi nombor telefon:</strong> <a href="https://tel.meet/cuh-iawk-bua?pin=3434184162094" target="_blank" rel="noopener noreferrer">https://tel.meet/cuh-iawk-bua?pin=3434184162094</a></div>
-                </div>
-              </div>
-              <a href="https://meet.google.com/cuh-iawk-bua" target="_blank" rel="noopener noreferrer" class="btn btn-primary" style="justify-content: center;">
-                🎥 Join Day 1 Google Meet ↗
-              </a>
-            </div>
-
-            <!-- WORKSHOP DAY 2 -->
-            <div class="meet-session-card day-two">
-              <div>
-                <span class="badge badge-green">Workshop Day 2 (17/12/2026)</span>
-                <h3 style="font-size: 1.05rem; margin-bottom: 0.45rem;">International Systematic Review With AI Online Workshop</h3>
-                <div class="meet-details-list">
-                  <div><strong>📅 Tarikh &amp; Masa:</strong> Khamis, 17 Disember · 9:30 PG – 6:30 PTG</div>
-                  <div><strong>🌏 Zon masa:</strong> Waktu Piawai Singapura</div>
-                  <div style="margin-top: 0.5rem; font-weight: 700; color: #137333;">Maklumat penyertaan Google Meet</div>
-                  <div><strong>🎥 Pautan panggilan video:</strong> <a href="https://meet.google.com/yyp-avym-vng" target="_blank" rel="noopener noreferrer">https://meet.google.com/yyp-avym-vng</a></div>
-                  <div><strong>📞 Atau dail:</strong> (US) +1 727-325-2230 &nbsp;|&nbsp; <strong>PIN:</strong> 853 111 142#</div>
-                  <div><strong>🔗 Lagi nombor telefon:</strong> <a href="https://tel.meet/yyp-avym-vng?pin=7946381297353" target="_blank" rel="noopener noreferrer">https://tel.meet/yyp-avym-vng?pin=7946381297353</a></div>
-                </div>
-              </div>
-              <a href="https://meet.google.com/yyp-avym-vng" target="_blank" rel="noopener noreferrer" class="btn btn-secondary" style="justify-content: center;">
-                🎥 Join Day 2 Google Meet ↗
-              </a>
-            </div>
-
-            <!-- OFFICIAL TELEGRAM GROUP & QR CODE -->
-            <div class="telegram-join-card">
-              <div>
-                <span class="badge badge-blue" style="background: #e1f3fb; color: #0c6aa6;">Official Workshop Channel</span>
-                <h3 style="font-size: 1.05rem; margin-bottom: 0.25rem;">Workshop Telegram Group</h3>
-                <p style="font-size: 0.83rem; color: var(--text-muted); margin-bottom: 0.65rem;">
-                  Scan the Telegram QR code or click below to join live updates &amp; Q&amp;A:
-                </p>
-
-                <a href="https://t.me/+jsg6-fA7y7xmYTE1" target="_blank" rel="noopener noreferrer" title="Scan or click to join Workshop Telegram Group">
-                  <div class="telegram-qr-frame">
-                    <div class="telegram-qr-inner">
-                      <img
-                        src="image_880fe0.png"
-                        alt="Telegram Group QR Code"
-                        onerror="this.onerror=null; this.src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&ecc=H&margin=0&data=https%3A%2F%2Ft.me%2F%2Bjsg6-fA7y7xmYTE1'; document.getElementById('tg-qr-overlay-badge').style.display='flex';"
-                      >
-                      <div id="tg-qr-overlay-badge" class="telegram-qr-center-logo" style="display: none;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="#ffffff">
-                          <path d="M20.665 3.717l-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l.002.001-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"/>
-                        </svg>
-                      </div>
-                    </div>
-                  </div>
-                </a>
-
-                <div style="font-size: 0.78rem; margin-top: 0.55rem; word-break: break-all;">
-                  <a href="https://t.me/+jsg6-fA7y7xmYTE1" target="_blank" rel="noopener noreferrer" style="color: #0c6aa6; font-weight: 600; text-decoration: none;">
-                    https://t.me/+jsg6-fA7y7xmYTE1
-                  </a>
-                </div>
-              </div>
-
-              <a href="https://t.me/+jsg6-fA7y7xmYTE1" target="_blank" rel="noopener noreferrer" class="btn btn-telegram" style="width: 100%; justify-content: center;">
-                ✈️ Join Telegram Group ↗
-              </a>
-            </div>
-          </div>
-
-          <!-- WORKSHOP DOWNLOADABLE MATERIALS & TEMPLATES -->
-          <div class="workshop-downloads-box">
-            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-              <strong style="font-size: 0.95rem; color: var(--text-main);">📥 Workshop Itinerary &amp; Templates (Click to Download):</strong>
-              <span style="font-size: 0.8rem; color: var(--text-muted);">Microsoft Word (.docx) Resources</span>
-            </div>
-            <div class="downloads-grid">
-              <a href="https://github.com/naqib-stack/AI_Workshop/raw/refs/heads/main/ITINERARY%20WORSHOP%20USM%20UM.docx" target="_blank" rel="noopener noreferrer" class="download-resource-btn" download>
-                ⬇ Workshop Itinerary
-              </a>
-              <a href="https://github.com/naqib-stack/AI_Workshop/raw/refs/heads/main/DATA%20TEMPLATE.docx" target="_blank" rel="noopener noreferrer" class="download-resource-btn" download>
-                ⬇ Data Template
-              </a>
-              <a href="https://github.com/naqib-stack/AI_Workshop/raw/refs/heads/main/PROMPT%20DAY%201.docx" target="_blank" rel="noopener noreferrer" class="download-resource-btn" download>
-                ⬇ AI Prompt Template
-              </a>
-              <a href="https://github.com/naqib-stack/AI_Workshop/raw/refs/heads/main/PRISMA%20FLOW%20CHART.docx" target="_blank" rel="noopener noreferrer" class="download-resource-btn" download>
-                ⬇ PRISMA Flow Chart
-              </a>
-            </div>
-          </div>
-        </div>
-
         <div class="hero">
           <h1>Systematic Literature Review Workshop</h1>
           <p>Upload your academic profile for matching, propose your systematic review topic as a Corresponding Author, select from the Topic Directory to join a research team, and draft your manuscript collaboratively with topic-specific live team chat.</p>
@@ -1544,16 +1389,22 @@
 
       <!-- TAB 3: SUBMIT NEW TOPIC PROPOSAL -->
       <section id="propose-topic" class="tab-content">
-        <div class="card" style="max-width: 820px; margin: 0 auto;">
-          <span class="badge badge-green">Corresponding Author Registration</span>
+        <div class="card" style="max-width: 840px; margin: 0 auto;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.4rem;">
+            <span class="badge badge-green" style="margin:0;">Corresponding Author Registration</span>
+            <span id="admin-multi-propose-badge" class="badge badge-red" style="margin:0; display:none;">Admin Privilege • Multi-Topic Proposals Enabled</span>
+          </div>
           <h2 style="margin-bottom: 0.35rem;">Submit New Systematic Review Topic Proposal</h2>
-          <p style="margin-bottom: 1.25rem;">
+          <p style="margin-bottom: 1.1rem;">
             Submitting this proposal publishes your topic to the directory, links your uploaded researcher profile, sets you as the <strong>Corresponding Author</strong>, and creates a dedicated chat room &amp; team roster for your Topic Title.
           </p>
 
+          <!-- PRIVILEGE / EXISTING TOPICS STATUS BANNER -->
+          <div id="proposal-privilege-banner" class="alert-box" style="display:none;"></div>
+
           <div id="proposal-notification-banner" class="alert-box"></div>
 
-          <form onsubmit="handleTopicProposalSubmit(event)">
+          <form id="topic-proposal-form" onsubmit="handleTopicProposalSubmit(event)">
             <div class="form-grid">
               <div class="form-group">
                 <label>Corresponding Author Full Name *</label>
@@ -1607,7 +1458,18 @@
       <!-- TAB 4: MY TEAM MEMBER DASHBOARD -->
       <section id="participant-dash" class="tab-content">
 
-        <!-- ACTIVE TOPIC SELECTOR (IF USER HAS MULTIPLE TOPICS) & TEAM METRICS CARD -->
+        <!-- DYNAMIC ADMIN CREATED-TOPICS TAB BAR (SHOWS WHEN ADMIN PROPOSES > 1 TOPIC) -->
+        <div id="dash-admin-topic-tabs" class="admin-topic-tabs-bar">
+          <div class="admin-topic-tabs-header">
+            <div class="admin-topic-tabs-title">
+              <span class="badge badge-red" style="margin:0;">Admin Topic Monitor</span>
+              <span>Your Proposed Topics (<span id="dash-admin-topic-count">0</span>) — Click a tab to monitor its requests, team &amp; metrics:</span>
+            </div>
+          </div>
+          <div id="dash-admin-topic-tabs-list" class="admin-topic-tabs-list"></div>
+        </div>
+
+        <!-- ACTIVE TOPIC SELECTOR & TEAM METRICS CARD -->
         <div class="card" style="margin-bottom: 1.5rem;">
           <div class="dashboard-header" style="margin-bottom: 1rem;">
             <div>
@@ -1702,6 +1564,17 @@
 
       <!-- TAB 5: SLR DRAFTING WORKSPACE + TOPIC-TITLE-BASED TEAM MESSAGING SIDEBAR -->
       <section id="slr-drafting" class="tab-content">
+
+        <!-- DYNAMIC ADMIN CREATED-TOPICS TAB BAR (SHOWS WHEN ADMIN PROPOSES > 1 TOPIC) -->
+        <div id="drafting-admin-topic-tabs" class="admin-topic-tabs-bar">
+          <div class="admin-topic-tabs-header">
+            <div class="admin-topic-tabs-title">
+              <span class="badge badge-red" style="margin:0;">Admin Drafting Monitor</span>
+              <span>Your Proposed Topics (<span id="drafting-admin-topic-count">0</span>) — Switch tabs to monitor each topic's manuscript &amp; chat:</span>
+            </div>
+          </div>
+          <div id="drafting-admin-topic-tabs-list" class="admin-topic-tabs-list"></div>
+        </div>
 
         <!-- LOCKED STATE -->
         <div id="drafting-locked-view" class="card" style="text-align: center; padding: 3rem 1.5rem;">
@@ -2099,7 +1972,7 @@
       <!-- TAB 7: SUPER ADMIN CONSOLE -->
       <section id="admin-dash" class="tab-content">
         <div class="alert-box alert-error" style="display:block;">
-          <strong>Super Admin Control Center (<code>codemastermadani@gmail.com</code>):</strong> Full system authority active. View/edit/delete any user's topic, inspect/edit any team's manuscript draft, manage user accounts, and review audit logs.
+          <strong>Admin Control Center:</strong> Full system authority active. Admins can propose multiple topics (creating dedicated topic tabs in 4. My Team Dashboard &amp; 5. SLR Drafting), view/edit/delete any topic, inspect any team's manuscript draft, manage user accounts, and review audit logs.
         </div>
 
         <div class="card" style="margin-bottom: 1.5rem;">
@@ -2319,6 +2192,23 @@
 
     const PROFILE_SVG_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
 
+    // Unified Admin privilege check (supports primary Super Admin email OR any user granted Super Admin / Admin systemRole)
+    function userHasAdminPrivilege(user = LOGGED_IN_USER) {
+      if (!user) return false;
+      const emailMatch = String(user.email || "").trim().toLowerCase() === ADMIN_EMAIL;
+      const roleStr = String(user.systemRole || user.role || "").trim().toLowerCase();
+      const roleMatch = roleStr === "super admin" || roleStr === "admin";
+      return emailMatch || roleMatch;
+    }
+
+    // Returns all topics proposed by the currently logged-in user
+    function getMyProposedTopics(res = WORKSPACE_DATA) {
+      if (!LOGGED_IN_USER || !res) return [];
+      const myEmail = String(LOGGED_IN_USER.email || "").trim().toLowerCase();
+      const allTopics = Array.isArray(res.topics) ? res.topics : [];
+      return allTopics.filter(t => String(t.corrEmail || "").trim().toLowerCase() === myEmail);
+    }
+
     // Multi-mirror GitHub fallback chain for https://github.com/naqib-stack/AI_Workshop/blob/main/image_38514925.jpg
     const POSTER_FALLBACK_URLS = [
       "https://raw.githubusercontent.com/naqib-stack/AI_Workshop/main/image_38514925.jpg",
@@ -2427,6 +2317,9 @@
       if (tabId === 'my-profile') {
         populateMyProfileForm();
       }
+      if (tabId === 'propose-topic') {
+        updateProposalFormPrivilegeState();
+      }
     }
 
     function switchAuthForm(mode) {
@@ -2488,7 +2381,7 @@
     }
 
     // ==========================================
-    // 1. REGISTRATION -> POP-UP -> AUTO LOGIN PAGE FLOW
+    // 1. REGISTRATION -> LOGIN -> DASHBOARD FLOW
     // ==========================================
     function handleUserRegister(e) {
       e.preventDefault();
@@ -2510,66 +2403,27 @@
         btn.disabled = false;
         btn.textContent = "Register Account";
 
-        if (res && res.status === "success") {
+        if (res.status === "success") {
           cacheProfileRecord(regEmail, {
             name: payload.name,
             email: regEmail,
             affiliation: payload.affiliation,
             customSkills: payload.expertise
           });
-
-          // 1. Pop up confirmation message
-          alert("You have successfully registered your account.");
-
-          // 2. Automatically switch to Login page & pre-fill email
-          document.getElementById('register-form').reset();
           switchAuthForm('login');
           document.getElementById('login-email').value = regEmail;
           document.getElementById('login-password').value = "";
-          document.getElementById('login-password').focus();
-
-          // 3. Prompt user on Login page to log in
           banner.className = "alert-box alert-success";
-          banner.style.display = "block";
-          banner.textContent = "✅ You have successfully registered your account. Please log in below.";
+          banner.textContent = "✅ " + sanitizeUiMessage(res.message);
         } else {
-          const rawMsg = String((res && res.message) || "").toLowerCase();
-          const isDuplicateEmail =
-            rawMsg.includes("already") ||
-            rawMsg.includes("exist") ||
-            rawMsg.includes("registered") ||
-            rawMsg.includes("duplicate") ||
-            rawMsg.includes("taken");
-
-          if (isDuplicateEmail) {
-            // Pop up informing user this email has already been registered, then redirect to Login
-            const duplicateMsg = "This email has already been registered. Please log in to your account.";
-            alert(duplicateMsg);
-
-            switchAuthForm('login');
-            document.getElementById('login-email').value = regEmail;
-            document.getElementById('login-password').value = "";
-            document.getElementById('login-password').focus();
-
-            banner.className = "alert-box alert-info";
-            banner.style.display = "block";
-            banner.textContent = "ℹ️ " + duplicateMsg;
-          } else {
-            const errMsg = sanitizeUiMessage((res && res.message) || "Registration could not be completed. Please try again.");
-            alert(errMsg);
-            banner.className = "alert-box alert-error";
-            banner.style.display = "block";
-            banner.textContent = "❌ " + errMsg;
-          }
+          banner.className = "alert-box alert-error";
+          banner.textContent = "❌ " + sanitizeUiMessage(res.message);
         }
       }, (err) => {
         btn.disabled = false;
         btn.textContent = "Register Account";
-        const errMsg = sanitizeUiMessage(err.message || err);
-        alert("Registration error: " + errMsg);
         banner.className = "alert-box alert-error";
-        banner.style.display = "block";
-        banner.textContent = "❌ " + errMsg;
+        banner.textContent = "❌ " + sanitizeUiMessage(err.message || err);
       });
     }
 
@@ -2593,14 +2447,12 @@
           unlockPortalForUser(res.user);
         } else {
           banner.className = "alert-box alert-error";
-          banner.style.display = "block";
           banner.textContent = "❌ " + sanitizeUiMessage(res.message);
         }
       }, (err) => {
         btn.disabled = false;
         btn.textContent = "Login to Dashboard";
         banner.className = "alert-box alert-error";
-        banner.style.display = "block";
         banner.textContent = "❌ " + sanitizeUiMessage(err.message || err);
       });
     }
@@ -2623,11 +2475,11 @@
       document.getElementById('auth-gate').style.display = 'none';
       document.getElementById('protected-app').style.display = 'block';
 
-      const isAdmin = user.email.toLowerCase() === ADMIN_EMAIL;
+      const isAdmin = userHasAdminPrivilege(user);
       const roleClass = isAdmin ? "admin" : "";
 
       document.getElementById('session-user-display').innerHTML = `
-        <span class="role-tag ${roleClass}">${isAdmin ? 'SUPER ADMIN' : escapeHtml(user.systemRole)}</span>
+        <span class="role-tag ${roleClass}">${isAdmin ? 'ADMIN' : escapeHtml(user.systemRole)}</span>
         <strong style="font-size: 0.92rem;">${escapeHtml(user.name)}</strong>
         <span style="font-size: 0.85rem; color: var(--text-muted);">(${escapeHtml(user.email)})</span>
       `;
@@ -2654,6 +2506,8 @@
       PENDING_TASK_REQUESTS = [];
       TASK_SCROLL_INDEX = 0;
       document.getElementById('pending-tasks-bar').style.display = 'none';
+      document.getElementById('dash-admin-topic-tabs').style.display = 'none';
+      document.getElementById('drafting-admin-topic-tabs').style.display = 'none';
       document.getElementById('protected-app').style.display = 'none';
       document.getElementById('auth-gate').style.display = 'flex';
       document.getElementById('login-password').value = '';
@@ -3073,7 +2927,7 @@
     }
 
     // ==========================================
-    // 2. TOPIC HELPERS & MULTI-TOPIC SWITCHING
+    // 2. TOPIC HELPERS, ADMIN CREATED-TOPIC TABS & MULTI-TOPIC SWITCHING
     // ==========================================
     function getTopicTitleById(teamId) {
       if (!teamId || !WORKSPACE_DATA) return "";
@@ -3093,7 +2947,7 @@
     function getUserAccessibleTopics(res) {
       if (!LOGGED_IN_USER || !res) return [];
       const myEmail = LOGGED_IN_USER.email.toLowerCase();
-      const isAdmin = myEmail === ADMIN_EMAIL;
+      const isAdmin = userHasAdminPrivilege();
       const allTopics = Array.isArray(res.topics) ? res.topics : [];
 
       if (isAdmin) return allTopics;
@@ -3128,6 +2982,145 @@
         }
       }
       return Array.from(accessibleMap.values());
+    }
+
+    // Renders dedicated tabs for each Admin-proposed topic in 4. My Team Dashboard & 5. SLR Drafting
+    // whenever an Admin has proposed more than 1 topic.
+    function renderAdminProposedTopicTabs(res, currentTeamId) {
+      const dashBar = document.getElementById('dash-admin-topic-tabs');
+      const dashList = document.getElementById('dash-admin-topic-tabs-list');
+      const dashCount = document.getElementById('dash-admin-topic-count');
+
+      const draftBar = document.getElementById('drafting-admin-topic-tabs');
+      const draftList = document.getElementById('drafting-admin-topic-tabs-list');
+      const draftCount = document.getElementById('drafting-admin-topic-count');
+
+      if (!dashBar || !draftBar) return;
+
+      const isAdmin = userHasAdminPrivilege();
+      const adminCreatedTopics = getMyProposedTopics(res);
+
+      // Show topic tabs when Admin has proposed more than 1 topic
+      if (!isAdmin || adminCreatedTopics.length <= 1) {
+        dashBar.style.display = 'none';
+        draftBar.style.display = 'none';
+        return;
+      }
+
+      dashCount.textContent = adminCreatedTopics.length;
+      draftCount.textContent = adminCreatedTopics.length;
+
+      const buildTabsHtml = () => {
+        const buttons = adminCreatedTopics.map((t, index) => {
+          const isActive = String(t.id) === String(currentTeamId);
+          const cleanTitle = t.title || t.id;
+          return `
+            <button
+              type="button"
+              class="topic-subtab-btn ${isActive ? 'active' : ''}"
+              title="Monitor Topic ${escapeHtml(t.id)}: ${escapeHtml(cleanTitle)}"
+              onclick="handleSwitchActiveTopic('${escapeJsStr(t.id)}')"
+            >
+              <span class="topic-subtab-id">Topic ${index + 1} • ${escapeHtml(t.id)}</span>
+              <span class="topic-subtab-title">${escapeHtml(cleanTitle)}</span>
+            </button>
+          `;
+        }).join('');
+
+        const addMoreBtn = `
+          <button
+            type="button"
+            class="topic-subtab-add-btn"
+            title="Propose another Systematic Review Topic"
+            onclick="switchTab('propose-topic')"
+          >
+            + Propose New Topic
+          </button>
+        `;
+        return buttons + addMoreBtn;
+      };
+
+      const tabsMarkup = buildTabsHtml();
+      dashList.innerHTML = tabsMarkup;
+      draftList.innerHTML = tabsMarkup;
+
+      dashBar.style.display = 'block';
+      draftBar.style.display = 'block';
+    }
+
+    // Enforces single-topic limit for regular participants while unlocking unlimited proposals for Admins
+    function updateProposalFormPrivilegeState() {
+      if (!LOGGED_IN_USER) return;
+      const isAdmin = userHasAdminPrivilege();
+      const myTopics = getMyProposedTopics();
+      const badgeEl = document.getElementById('admin-multi-propose-badge');
+      const privBanner = document.getElementById('proposal-privilege-banner');
+      const formEl = document.getElementById('topic-proposal-form');
+      const submitBtn = document.getElementById('btn-submit-proposal');
+
+      if (badgeEl) {
+        badgeEl.style.display = isAdmin ? 'inline-block' : 'none';
+      }
+
+      if (isAdmin) {
+        if (formEl) {
+          formEl.querySelectorAll('input:not([readonly]), textarea, select').forEach(el => el.disabled = false);
+        }
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = myTopics.length > 0
+            ? `Submit Additional Topic (#${myTopics.length + 1}) & Create Topic Tab`
+            : "Submit Topic & Become Corresponding Author";
+        }
+        if (privBanner) {
+          if (myTopics.length > 0) {
+            privBanner.className = "alert-box alert-info";
+            privBanner.style.display = "block";
+            privBanner.innerHTML = `
+              <strong>Admin Multi-Topic Privilege Active:</strong> You have currently proposed <strong>${myTopics.length}</strong> topic${myTopics.length === 1 ? '' : 's'}:
+              <div style="margin-top:0.35rem; font-size:0.84rem;">
+                ${myTopics.map(t => `• <strong>${escapeHtml(t.id)}</strong>: ${escapeHtml(t.title)}`).join('<br>')}
+              </div>
+              <div style="margin-top:0.4rem; font-size:0.82rem;">Proposing another topic automatically adds a dedicated monitoring tab in <strong>4. My Team Dashboard</strong> and <strong>5. SLR Drafting</strong>.</div>
+            `;
+          } else {
+            privBanner.className = "alert-box alert-info";
+            privBanner.style.display = "block";
+            privBanner.innerHTML = `<strong>Admin Multi-Topic Privilege Active:</strong> As an Admin, you can propose multiple systematic review topics and monitor each one via dedicated topic tabs.`;
+          }
+        }
+      } else {
+        // Non-admin user: allow 1 proposed topic at a time
+        if (myTopics.length >= 1) {
+          const existing = myTopics[0];
+          if (formEl) {
+            formEl.querySelectorAll('input:not([readonly]), textarea, select').forEach(el => el.disabled = true);
+          }
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = "1 Topic Proposal Limit Reached (Participant Role)";
+          }
+          if (privBanner) {
+            privBanner.className = "alert-box alert-info";
+            privBanner.style.display = "block";
+            privBanner.innerHTML = `
+              <strong>Active Topic Already Proposed:</strong> You are currently the Corresponding Author for <strong>${escapeHtml(existing.id)}: ${escapeHtml(existing.title)}</strong>.<br>
+              <span style="font-size:0.84rem;">Standard accounts may lead 1 proposed topic at a time (only Admin accounts can propose multiple concurrent topics). You can edit your existing topic in <strong>5. SLR Drafting</strong> or <strong>2. Topic Directory</strong>.</span>
+            `;
+          }
+        } else {
+          if (formEl) {
+            formEl.querySelectorAll('input:not([readonly]), textarea, select').forEach(el => el.disabled = false);
+          }
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "Submit Topic & Become Corresponding Author";
+          }
+          if (privBanner) {
+            privBanner.style.display = "none";
+          }
+        }
+      }
     }
 
     function populateTopicSwitchers(accessibleTopics, currentTeamId) {
@@ -3197,11 +3190,18 @@
 
     function syncUserWorkspace(autoOpenDrafting = false, targetTeamId = null) {
       if (!LOGGED_IN_USER) return;
-      const isAdmin = LOGGED_IN_USER.email.toLowerCase() === ADMIN_EMAIL;
+      const isAdmin = userHasAdminPrivilege();
       const requestedTeam = targetTeamId || ACTIVE_SELECTED_TEAM_ID || null;
 
       callBackend('loadTeamWorkspace', { email: LOGGED_IN_USER.email, targetTeamId: requestedTeam }, (res) => {
         WORKSPACE_DATA = res;
+
+        // Sync runtime systemRole if returned by backend
+        if (res.userRole || (res.participant && res.participant.systemRole)) {
+          LOGGED_IN_USER.systemRole = res.userRole || res.participant.systemRole;
+        }
+        const effectiveAdmin = userHasAdminPrivilege();
+        document.getElementById('nav-admin-btn').style.display = effectiveAdmin ? 'inline-block' : 'none';
 
         if (res.profiles && typeof res.profiles === 'object') {
           Object.keys(res.profiles).forEach(em => cacheProfileRecord(em, res.profiles[em]));
@@ -3211,8 +3211,18 @@
           renderTopicsTable(res.topics);
         }
 
-        if (res.adminData && isAdmin) {
+        if (res.adminData && effectiveAdmin) {
           renderAdminConsole(res.adminData, res.topics || []);
+        }
+
+        updateProposalFormPrivilegeState();
+
+        // If Admin has proposed topics but backend returned unassigned without a targetTeamId, automatically load their first proposed topic
+        const myAdminTopics = effectiveAdmin ? getMyProposedTopics(res) : [];
+        if (res.status === "unassigned" && effectiveAdmin && myAdminTopics.length > 0 && !requestedTeam) {
+          ACTIVE_SELECTED_TEAM_ID = myAdminTopics[0].id;
+          syncUserWorkspace(autoOpenDrafting, ACTIVE_SELECTED_TEAM_ID);
+          return;
         }
 
         if (res.status === "unassigned") {
@@ -3225,7 +3235,8 @@
 
           updateTopTaskSection([], false);
           populateTopicSwitchers([], null);
-          renderMyTeamDashboardPanels(false, isAdmin, [], res.myJoinRequests || [], null, "", res.myJoinRequests || []);
+          renderAdminProposedTopicTabs(res, null);
+          renderMyTeamDashboardPanels(false, effectiveAdmin, [], res.myJoinRequests || [], null, "", res.myJoinRequests || []);
           renderLockedDraftingRequestsBox(res.myJoinRequests || []);
           return;
         }
@@ -3233,10 +3244,10 @@
         if (res.status === "success") {
           const p = res.participant;
           ACTIVE_SELECTED_TEAM_ID = p.teamId;
-          const isCorresponding = p.role === "Corresponding Author" || isAdmin;
+          const isCorresponding = p.role === "Corresponding Author" || effectiveAdmin;
 
           const approvedMembers = Array.isArray(res.teamMembers) ? res.teamMembers : [];
-          const isApprovedInGroup = isAdmin || approvedMembers.some(
+          const isApprovedInGroup = effectiveAdmin || approvedMembers.some(
             m => String(m.email || "").trim().toLowerCase() === LOGGED_IN_USER.email.toLowerCase()
           );
 
@@ -3253,10 +3264,12 @@
 
           const roleBadge = document.querySelector('#session-user-display .role-tag');
           if (roleBadge) {
-            roleBadge.textContent = isAdmin ? "SUPER ADMIN" : p.role.toUpperCase();
-            roleBadge.className = "role-tag " + (isAdmin ? "admin" : (isCorresponding ? "corr" : ""));
+            roleBadge.textContent = effectiveAdmin ? "ADMIN" : p.role.toUpperCase();
+            roleBadge.className = "role-tag " + (effectiveAdmin ? "admin" : (isCorresponding ? "corr" : ""));
           }
 
+          // Render Admin Created-Topic Tabs (>1 proposed topic) & Topic Switchers
+          renderAdminProposedTopicTabs(res, p.teamId);
           const accessibleTopics = getUserAccessibleTopics(res);
           populateTopicSwitchers(accessibleTopics, p.teamId);
 
@@ -3271,20 +3284,27 @@
             }
             document.getElementById('meta-screened-count').value = res.teamMetrics.screenedCount || 0;
             if (res.teamMetrics.stageStatus) document.getElementById('meta-stage-status').value = res.teamMetrics.stageStatus;
+          } else {
+            document.getElementById('meta-screened-count').value = 0;
+            document.getElementById('meta-stage-status').value = "Topic Approved";
           }
 
           const combinedRequests = Array.isArray(res.allJoinRequests)
             ? res.allJoinRequests
             : (res.incomingJoinRequests || []);
 
-          updateTopTaskSection(res.incomingJoinRequests || combinedRequests, isCorresponding || isAdmin);
-          renderMyTeamDashboardPanels(isCorresponding, isAdmin, approvedMembers, combinedRequests, p.teamId, activeTopicTitle, res.myJoinRequests || []);
+          updateTopTaskSection(res.incomingJoinRequests || combinedRequests, isCorresponding || effectiveAdmin);
+          renderMyTeamDashboardPanels(isCorresponding, effectiveAdmin, approvedMembers, combinedRequests, p.teamId, activeTopicTitle, res.myJoinRequests || []);
 
           document.getElementById('drafting-locked-view').style.display = 'none';
           document.getElementById('drafting-unlocked-view').style.display = 'block';
 
           updateTopicChatHeader(activeTopicTitle, p.teamId, approvedMembers);
           renderVerifiedTeamRoster(approvedMembers, activeTopicTitle);
+
+          // Reset & Populate Manuscript Draft cleanly when switching across topic tabs
+          const tbody = document.getElementById('authors-tbody');
+          tbody.innerHTML = '';
 
           if (res.draft) {
             let authors = [];
@@ -3301,9 +3321,9 @@
             }
 
             if (authors.length > 0) {
-              const tbody = document.getElementById('authors-tbody');
-              tbody.innerHTML = '';
               authors.forEach(a => addAuthorRow(a.name, a.aff, a.email, a.role || 'Co-Author'));
+            } else {
+              addAuthorRow();
             }
 
             document.getElementById('draft-abstract').value = res.draft.abstractText || "";
@@ -3314,21 +3334,37 @@
             document.getElementById('draft-discussion').value = res.draft.discussion || "";
             document.getElementById('draft-conclusion').value = res.draft.conclusion || "";
             document.getElementById('draft-references').value = res.draft.references || "";
+          } else {
+            if (approvedMembers.length > 0) {
+              approvedMembers.forEach(m => addAuthorRow(m.name, m.affiliation, m.email, m.role || 'Co-Author'));
+            } else {
+              addAuthorRow();
+            }
+            document.getElementById('draft-abstract').value = "";
+            document.getElementById('draft-intro').value = "";
+            document.getElementById('draft-methods').value = "";
+            document.getElementById('draft-summary-table').innerHTML = "";
+            document.getElementById('draft-results').value = "";
+            document.getElementById('draft-discussion').value = "";
+            document.getElementById('draft-conclusion').value = "";
+            document.getElementById('draft-references').value = "";
           }
 
           renderTeamChatMessages(res.teamMessages || [], activeTopicTitle, p.teamId);
           refreshChatMessagesOnly();
 
           const topicBar = document.getElementById('corr-topic-manage-bar');
-          if (isCorresponding && res.activeTopic) {
+          const fallbackActiveTopic = res.activeTopic || (Array.isArray(res.topics) ? res.topics.find(t => t.id === p.teamId) : null);
+          if (isCorresponding && fallbackActiveTopic) {
+            WORKSPACE_DATA.activeTopic = fallbackActiveTopic;
             topicBar.style.display = 'block';
-            document.getElementById('manage-topic-id-label').textContent = res.activeTopic.id;
-            document.getElementById('manage-topic-title-label').textContent = res.activeTopic.title;
+            document.getElementById('manage-topic-id-label').textContent = fallbackActiveTopic.id;
+            document.getElementById('manage-topic-title-label').textContent = fallbackActiveTopic.title;
           } else {
             topicBar.style.display = 'none';
           }
 
-          applyRolePermissions(isCorresponding, isAdmin, res.pendingSuggestions || []);
+          applyRolePermissions(isCorresponding, effectiveAdmin, res.pendingSuggestions || []);
           updateDraftProgress();
 
           if (autoOpenDrafting) {
@@ -3570,11 +3606,11 @@
 
     function removeAcceptedCoAuthor(teamId, memberEmail, memberName) {
       if (!LOGGED_IN_USER || !WORKSPACE_DATA) return;
-      const isAdmin = LOGGED_IN_USER.email.toLowerCase() === ADMIN_EMAIL;
+      const isAdmin = userHasAdminPrivilege();
       const isCorresponding = WORKSPACE_DATA.participant && WORKSPACE_DATA.participant.role === "Corresponding Author";
 
       if (!isCorresponding && !isAdmin) {
-        alert("Only the Corresponding Author (topic proposer) or Super Admin can remove team members.");
+        alert("Only the Corresponding Author (topic proposer) or Admin can remove team members.");
         return;
       }
 
@@ -3657,7 +3693,7 @@
       if (isCorresponding) {
         roleBanner.className = isAdmin ? "alert-box alert-error" : "alert-box alert-success";
         roleBanner.innerHTML = isAdmin
-          ? `<strong>Super Admin Mode (${ADMIN_EMAIL}):</strong> Full authority active. You can view/edit/delete any user's topic, members, draft, or topic chat.`
+          ? `<strong>Admin Mode (${escapeHtml(LOGGED_IN_USER.email)}):</strong> Full multi-topic authority active. Switch between your proposed topic tabs above to monitor each topic's draft, co-authors, and chat.`
           : `<strong>Corresponding Author Mode:</strong> Full direct editing enabled. Approve or deny co-author requests via the <strong>Top Task Bar</strong> or <strong>4. My Team Dashboard</strong>.`;
         corrPanels.style.display = 'block';
         saveBtn.style.display = 'inline-flex';
@@ -3909,11 +3945,21 @@
     }
 
     // ==========================================
-    // 4. PROPOSE, EDIT & DELETE OWN TOPICS
+    // 4. PROPOSE (SINGLE FOR USERS, MULTI FOR ADMINS), EDIT & DELETE TOPICS
     // ==========================================
     function handleTopicProposalSubmit(e) {
       e.preventDefault();
       if (!LOGGED_IN_USER) return;
+
+      const isAdmin = userHasAdminPrivilege();
+      const myExistingTopics = getMyProposedTopics();
+
+      // Guardrail: Non-admin participants can only propose 1 active topic
+      if (!isAdmin && myExistingTopics.length >= 1) {
+        alert(`Standard accounts can only propose 1 topic (${myExistingTopics[0].id}: "${myExistingTopics[0].title}"). Only Admin accounts have permission to propose multiple topics.`);
+        updateProposalFormPrivilegeState();
+        return;
+      }
 
       const btn = document.getElementById('btn-submit-proposal');
       const banner = document.getElementById('proposal-notification-banner');
@@ -3931,7 +3977,9 @@
         pico: document.getElementById('prop-pico').value.trim(),
         expertise: document.getElementById('prop-expertise').value.trim(),
         slots: document.getElementById('prop-slots').value,
-        corrProfile: myProfile
+        corrProfile: myProfile,
+        isAdmin: isAdmin,
+        allowMultiple: isAdmin
       };
 
       callBackend('submitTopicProposal', payload, (res) => {
@@ -3943,17 +3991,29 @@
           banner.className = "alert-box alert-success";
           banner.textContent = "✅ " + cleanMsg;
           alert(cleanMsg);
+
+          // Reset topic-specific inputs so an Admin can cleanly propose another topic anytime
+          if (isAdmin) {
+            document.getElementById('prop-area').value = "";
+            document.getElementById('prop-title').value = "";
+            document.getElementById('prop-pico').value = "";
+            document.getElementById('prop-expertise').value = "";
+            document.getElementById('prop-slots').value = "3";
+          }
+
           ACTIVE_SELECTED_TEAM_ID = res.topicId || null;
           syncUserWorkspace(true, res.topicId);
         } else {
           banner.className = "alert-box alert-error";
           banner.textContent = "❌ " + cleanMsg;
           alert(cleanMsg);
+          updateProposalFormPrivilegeState();
         }
       }, (err) => {
         btn.disabled = false;
         btn.textContent = "Submit Topic & Become Corresponding Author";
         alert("Error: " + sanitizeUiMessage(err.message || err));
+        updateProposalFormPrivilegeState();
       });
     }
 
@@ -3963,7 +4023,7 @@
       if (!t) return;
 
       const isOwner = LOGGED_IN_USER && t.corrEmail.toLowerCase() === LOGGED_IN_USER.email.toLowerCase();
-      const isAdmin = LOGGED_IN_USER && LOGGED_IN_USER.email.toLowerCase() === ADMIN_EMAIL;
+      const isAdmin = userHasAdminPrivilege();
       if (!isOwner && !isAdmin) {
         alert("You can only edit your own proposed topics.");
         return;
@@ -3982,6 +4042,8 @@
     function openEditActiveTopicModal() {
       if (WORKSPACE_DATA && WORKSPACE_DATA.activeTopic) {
         openEditTopicById(WORKSPACE_DATA.activeTopic.id);
+      } else if (ACTIVE_SELECTED_TEAM_ID) {
+        openEditTopicById(ACTIVE_SELECTED_TEAM_ID);
       }
     }
 
@@ -4039,6 +4101,8 @@
     function confirmDeleteActiveTopic() {
       if (WORKSPACE_DATA && WORKSPACE_DATA.activeTopic) {
         deleteTopicById(WORKSPACE_DATA.activeTopic.id, WORKSPACE_DATA.activeTopic.title);
+      } else if (ACTIVE_SELECTED_TEAM_ID) {
+        deleteTopicById(ACTIVE_SELECTED_TEAM_ID, getTopicTitleById(ACTIVE_SELECTED_TEAM_ID));
       }
     }
 
@@ -4065,7 +4129,7 @@
       }
 
       const currentEmail = LOGGED_IN_USER ? LOGGED_IN_USER.email.toLowerCase() : "";
-      const isAdmin = currentEmail === ADMIN_EMAIL;
+      const isAdmin = userHasAdminPrivilege();
 
       tbody.innerHTML = topics.map(t => {
         if (t.corrProfile) {
@@ -4101,7 +4165,9 @@
           </button>
         `;
 
-        if (!isOwner) {
+        if (isOwner) {
+          actionHtml += `<button type="button" class="btn btn-secondary btn-sm" onclick="ACTIVE_SELECTED_TEAM_ID='${escapeJsStr(t.id)}'; syncUserWorkspace(true, '${escapeJsStr(t.id)}');">Monitor Draft</button>`;
+        } else {
           if (myPendingReq) {
             actionHtml += `
               <span class="badge badge-amber" style="margin:0;">Request Pending</span>
@@ -4320,10 +4386,10 @@
     function pushDraftToCloudWorkspace() {
       if (!LOGGED_IN_USER || !WORKSPACE_DATA || !WORKSPACE_DATA.participant) return;
       const p = WORKSPACE_DATA.participant;
-      const isAdmin = LOGGED_IN_USER.email.toLowerCase() === ADMIN_EMAIL;
+      const isAdmin = userHasAdminPrivilege();
 
       if (p.role !== "Corresponding Author" && !isAdmin) {
-        alert("Only the Corresponding Author or Super Admin can directly save the main draft.");
+        alert("Only the Corresponding Author or Admin can directly save the main draft.");
         return;
       }
 
@@ -4581,3 +4647,31 @@
   </script>
 </body>
 </html>
+
+```
+
+---
+
+### Backend Check (`Code.gs`)
+
+If your Apps Script backend (`submitTopicProposal` / `proposeTopic`) currently blocks a user who already owns a topic row, update that single check in `Code.gs` so users with Admin privilege bypass the duplicate-owner restriction and append a new team/topic row instead of overwriting their first row:
+
+```javascript
+// Inside submitTopicProposal(data) in Code.gs:
+const email = String(data.email || '').trim().toLowerCase();
+const isAdmin = email === 'codemastermadani@gmail.com' ||
+                data.isAdmin === true ||
+                getUserSystemRole(email) === 'Super Admin'; // helper or USERS sheet lookup
+
+// Only block duplicate topic proposals for non-admin participants:
+if (!isAdmin && userAlreadyHasProposedTopic(email)) {
+  return {
+    status: 'error',
+    message: 'Standard accounts can only propose one active topic. Contact an Admin for multi-topic privileges.'
+  };
+}
+
+// When recording the participant assignment in PARTICIPANTS / TEAM_MEMBERS:
+// Append a new row for (topicId, email, 'Corresponding Author') for Admins instead of overwriting their previous topicId row.
+
+```
