@@ -137,12 +137,12 @@
       font-size: 0.85rem;
     }
 
-    nav { display: flex; gap: 1.05rem; flex-wrap: wrap; }
+    nav { display: flex; gap: 0.95rem; flex-wrap: wrap; }
 
     .nav-btn {
       background: none;
       border: none;
-      font-size: 0.89rem;
+      font-size: 0.88rem;
       font-weight: 500;
       color: var(--text-muted);
       cursor: pointer;
@@ -588,6 +588,93 @@
     .badge-amber { background: #fef7e0; color: #b06000; }
     .badge-purple { background: #f3e8fd; color: #7627bb; }
     .badge-red { background: #fce8e6; color: var(--danger); }
+
+    /* =======================================================
+       DOWNLOADS & LIVE / RECORDINGS SECTIONS
+       ======================================================= */
+    .day-section-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 1.5rem;
+    }
+
+    .day-section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      padding-bottom: 0.85rem;
+      margin-bottom: 1.15rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .resource-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1rem;
+    }
+
+    .resource-item {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.15rem;
+      background: #fcfdfd;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .resource-item-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      word-break: break-word;
+    }
+
+    .resource-item-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    .live-detail-box {
+      background: #f8fbff;
+      border: 1px solid #d2e3fc;
+      border-radius: var(--radius);
+      padding: 1.1rem 1.25rem;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .live-detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      padding: 0.55rem 0;
+      border-bottom: 1px solid #e1ecfe;
+    }
+
+    .live-detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .live-code-pill {
+      display: inline-block;
+      background: #e8f0fe;
+      color: var(--primary-dark);
+      font-weight: 700;
+      padding: 0.15rem 0.55rem;
+      border-radius: 5px;
+      font-size: 0.85rem;
+      word-break: break-all;
+    }
 
     .alert-box {
       padding: 0.9rem 1.2rem;
@@ -1204,6 +1291,8 @@
           <button class="nav-btn" data-tab="participant-dash" onclick="switchTab('participant-dash', this)">4. My Team Dashboard</button>
           <button class="nav-btn" data-tab="slr-drafting" onclick="switchTab('slr-drafting', this)">5. SLR Drafting</button>
           <button class="nav-btn" data-tab="my-profile" onclick="switchTab('my-profile', this)">6. My Profile</button>
+          <button class="nav-btn" data-tab="downloads" onclick="switchTab('downloads', this)">7. Downloads</button>
+          <button class="nav-btn" data-tab="live-recordings" onclick="switchTab('live-recordings', this)">8. Live &amp; Recordings</button>
           <button class="nav-btn admin-tab" data-tab="admin-dash" onclick="switchTab('admin-dash', this)" id="nav-admin-btn" style="display:none;">Admin Console</button>
         </nav>
       </div>
@@ -1282,6 +1371,8 @@
               <button type="button" class="btn btn-secondary" onclick="switchTab('topics')">Browse Topic Directory</button>
               <button type="button" class="btn btn-white" style="border: 1px solid var(--border);" onclick="switchTab('propose-topic')">Propose a Topic</button>
               <button type="button" class="btn btn-white" style="border: 1px solid var(--border);" onclick="switchTab('my-profile')">My Researcher Profile</button>
+              <button type="button" class="btn btn-white" style="border: 1px solid var(--border);" onclick="switchTab('downloads')">⬇ Downloads</button>
+              <button type="button" class="btn btn-white" style="border: 1px solid var(--border);" onclick="switchTab('live-recordings')">🎥 Live &amp; Recordings</button>
             </div>
           </div>
         </div>
@@ -1961,7 +2052,254 @@
         </div>
       </section>
 
-      <!-- TAB 7: SUPER ADMIN CONSOLE -->
+      <!-- TAB 7: DOWNLOADS (DAY 1 & DAY 2) -->
+      <section id="downloads" class="tab-content">
+        <div class="dashboard-header">
+          <div>
+            <h2>Workshop Downloadables</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">
+              Access and download workshop templates, prompts, itinerary, and PRISMA resources organized by <strong>Day 1</strong> and <strong>Day 2</strong>.
+            </p>
+          </div>
+          <button type="button" class="btn btn-white btn-sm" style="border: 1px solid var(--border);" onclick="switchTab('live-recordings')">
+            🎥 Go to Live &amp; Recordings →
+          </button>
+        </div>
+
+        <div id="resource-feedback-banner" class="alert-box"></div>
+
+        <!-- SECTION 1: DAY 1 DOWNLOADABLES -->
+        <div class="day-section-card">
+          <div class="day-section-header">
+            <div>
+              <span class="badge badge-blue" style="margin-bottom: 0.35rem;">Section 1 • Day 1 Materials</span>
+              <h3 style="margin: 0;">Day 1 Downloadables</h3>
+            </div>
+            <span class="badge badge-green" style="margin: 0;">4 Files</span>
+          </div>
+
+          <div class="resource-list">
+            <div class="resource-item">
+              <div>
+                <div class="resource-item-title">PRISMA FLOW CHART.docx</div>
+                <div class="resource-item-meta">Day 1 • Word Document Template (.docx)</div>
+              </div>
+              <div class="btn-group">
+                <a href="https://github.com/naqib-stack/AI_Workshop/blob/main/PRISMA%20FLOW%20CHART.docx" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                  ⬇ Download / Open
+                </a>
+                <button type="button" class="btn btn-white btn-sm" style="border: 1px solid var(--border);" onclick="copyLinkWithFeedback('https://github.com/naqib-stack/AI_Workshop/blob/main/PRISMA%20FLOW%20CHART.docx', 'PRISMA FLOW CHART.docx link')">
+                  Copy Link
+                </button>
+              </div>
+            </div>
+
+            <div class="resource-item">
+              <div>
+                <div class="resource-item-title">PROMPT DAY 1.docx</div>
+                <div class="resource-item-meta">Day 1 • Word Document (.docx)</div>
+              </div>
+              <div class="btn-group">
+                <a href="https://github.com/naqib-stack/AI_Workshop/blob/main/PROMPT%20DAY%201.docx" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                  ⬇ Download / Open
+                </a>
+                <button type="button" class="btn btn-white btn-sm" style="border: 1px solid var(--border);" onclick="copyLinkWithFeedback('https://github.com/naqib-stack/AI_Workshop/blob/main/PROMPT%20DAY%201.docx', 'PROMPT DAY 1.docx link')">
+                  Copy Link
+                </button>
+              </div>
+            </div>
+
+            <div class="resource-item">
+              <div>
+                <div class="resource-item-title">ITINERARY WORSHOP USM UM.docx</div>
+                <div class="resource-item-meta">Day 1 • Word Document (.docx)</div>
+              </div>
+              <div class="btn-group">
+                <a href="https://github.com/naqib-stack/AI_Workshop/blob/main/ITINERARY%20WORSHOP%20USM%20UM.docx" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                  ⬇ Download / Open
+                </a>
+                <button type="button" class="btn btn-white btn-sm" style="border: 1px solid var(--border);" onclick="copyLinkWithFeedback('https://github.com/naqib-stack/AI_Workshop/blob/main/ITINERARY%20WORSHOP%20USM%20UM.docx', 'ITINERARY WORSHOP USM UM.docx link')">
+                  Copy Link
+                </button>
+              </div>
+            </div>
+
+            <div class="resource-item">
+              <div>
+                <div class="resource-item-title">DATA TEMPLATE.docx</div>
+                <div class="resource-item-meta">Day 1 • Word Document Template (.docx)</div>
+              </div>
+              <div class="btn-group">
+                <a href="https://github.com/naqib-stack/AI_Workshop/blob/main/DATA%20TEMPLATE.docx" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                  ⬇ Download / Open
+                </a>
+                <button type="button" class="btn btn-white btn-sm" style="border: 1px solid var(--border);" onclick="copyLinkWithFeedback('https://github.com/naqib-stack/AI_Workshop/blob/main/DATA%20TEMPLATE.docx', 'DATA TEMPLATE.docx link')">
+                  Copy Link
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: DAY 2 DOWNLOADABLES -->
+        <div class="day-section-card">
+          <div class="day-section-header">
+            <div>
+              <span class="badge badge-purple" style="margin-bottom: 0.35rem;">Section 2 • Day 2 Materials</span>
+              <h3 style="margin: 0;">Day 2 Downloadables</h3>
+            </div>
+            <span class="badge badge-blue" style="margin: 0;">2 Files</span>
+          </div>
+
+          <div class="resource-list">
+            <div class="resource-item">
+              <div>
+                <div class="resource-item-title">PROMPT DAY 2.docx</div>
+                <div class="resource-item-meta">Day 2 • Word Document (.docx)</div>
+              </div>
+              <div class="btn-group">
+                <a href="https://github.com/naqib-stack/AI_Workshop/blob/main/PROMPT%20DAY%202.docx" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                  ⬇ Download / Open
+                </a>
+                <button type="button" class="btn btn-white btn-sm" style="border: 1px solid var(--border);" onclick="copyLinkWithFeedback('https://github.com/naqib-stack/AI_Workshop/blob/main/PROMPT%20DAY%202.docx', 'PROMPT DAY 2.docx link')">
+                  Copy Link
+                </button>
+              </div>
+            </div>
+
+            <div class="resource-item">
+              <div>
+                <div class="resource-item-title">systematic review template.docx</div>
+                <div class="resource-item-meta">Day 2 • Word Document Template (.docx)</div>
+              </div>
+              <div class="btn-group">
+                <a href="https://github.com/naqib-stack/AI_Workshop/blob/main/systematic%20review%20template.docx" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                  ⬇ Download / Open
+                </a>
+                <button type="button" class="btn btn-white btn-sm" style="border: 1px solid var(--border);" onclick="copyLinkWithFeedback('https://github.com/naqib-stack/AI_Workshop/blob/main/systematic%20review%20template.docx', 'systematic review template.docx link')">
+                  Copy Link
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 8: LIVE & RECORDINGS (DAY 1 & DAY 2) -->
+      <section id="live-recordings" class="tab-content">
+        <div class="dashboard-header">
+          <div>
+            <h2>Workshop Live Session &amp; Recordings</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">
+              Watch the <strong>Day 1</strong> session recording or join the <strong>Day 2</strong> online workshop session via video link or phone dial-in.
+            </p>
+          </div>
+          <button type="button" class="btn btn-white btn-sm" style="border: 1px solid var(--border);" onclick="switchTab('downloads')">
+            ⬇ Go to Downloads →
+          </button>
+        </div>
+
+        <div id="live-feedback-banner" class="alert-box"></div>
+
+        <!-- SECTION 1: DAY 1 RECORDING -->
+        <div class="day-section-card">
+          <div class="day-section-header">
+            <div>
+              <span class="badge badge-blue" style="margin-bottom: 0.35rem;">Section 1 • Day 1 Session</span>
+              <h3 style="margin: 0;">Day 1 — Recording</h3>
+            </div>
+            <span class="badge badge-green" style="margin: 0;">Recording Available</span>
+          </div>
+
+          <div class="live-detail-box">
+            <div class="live-detail-row">
+              <div>
+                <strong>Day 1 Workshop Recording</strong>
+                <div style="margin-top: 0.25rem;">
+                  <span class="live-code-pill">https://drive.google.com/file/d/1F-sWc9Aj86q4_gAFuKnm5GSW5AYgsrlw/view</span>
+                </div>
+              </div>
+              <div class="btn-group">
+                <a href="https://drive.google.com/file/d/1F-sWc9Aj86q4_gAFuKnm5GSW5AYgsrlw/view" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">
+                  ▶ Open Recording ↗
+                </a>
+                <button type="button" class="btn btn-white btn-sm" style="border: 1px solid var(--border);" onclick="copyLinkWithFeedback('https://drive.google.com/file/d/1F-sWc9Aj86q4_gAFuKnm5GSW5AYgsrlw/view', 'Day 1 recording link', 'live-feedback-banner')">
+                  Copy Link
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: DAY 2 ONLINE SESSION WORKSHOP -->
+        <div class="day-section-card">
+          <div class="day-section-header">
+            <div>
+              <span class="badge badge-amber" style="margin-bottom: 0.35rem;">Section 2 • Day 2 Live Session</span>
+              <h3 style="margin: 0;">Day 2 — Online Session Workshop</h3>
+            </div>
+            <span class="badge badge-red" style="margin: 0;">Live Meet Details</span>
+          </div>
+
+          <div class="live-detail-box">
+            <div class="live-detail-row">
+              <div>
+                <strong>Untuk menyertai mesyuarat video, klik pautan ini:</strong>
+                <div style="margin-top: 0.25rem;">
+                  <span class="live-code-pill">https://meet.google.com/yyp-avym-vng</span>
+                </div>
+              </div>
+              <div class="btn-group">
+                <a href="https://meet.google.com/yyp-avym-vng" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">
+                  🎥 Join Video Meeting ↗
+                </a>
+                <button type="button" class="btn btn-white btn-sm" style="border: 1px solid var(--border);" onclick="copyLinkWithFeedback('https://meet.google.com/yyp-avym-vng', 'Google Meet link', 'live-feedback-banner')">
+                  Copy Link
+                </button>
+              </div>
+            </div>
+
+            <div class="live-detail-row">
+              <div>
+                <strong>Sebaliknya, untuk menyertai melalui telefon, dail <span class="live-code-pill">+1 727-325-2230</span> dan masukkan PIN ini: <span class="live-code-pill">853 111 142#</span></strong>
+              </div>
+              <div class="btn-group">
+                <a href="tel:+17273252230" class="btn btn-primary btn-sm">
+                  📞 Dial +1 727-325-2230
+                </a>
+                <button type="button" class="btn btn-white btn-sm" style="border: 1px solid var(--border);" onclick="copyLinkWithFeedback('Dial +1 727-325-2230 and enter PIN: 853 111 142#', 'Phone dial-in and PIN', 'live-feedback-banner')">
+                  Copy Dial &amp; PIN
+                </button>
+              </div>
+            </div>
+
+            <div class="live-detail-row">
+              <div>
+                <strong>Untuk melihat lebih banyak nombor telefon, klik pautan ini:</strong>
+                <div style="margin-top: 0.25rem;">
+                  <span class="live-code-pill">https://tel.meet/yyp-avym-vng?hs=5</span>
+                </div>
+              </div>
+              <div class="btn-group">
+                <a href="https://tel.meet/yyp-avym-vng?hs=5" target="_blank" rel="noopener noreferrer" class="btn btn-white btn-sm" style="border: 1px solid var(--primary);">
+                  🌐 View More Phone Numbers ↗
+                </a>
+                <button type="button" class="btn btn-white btn-sm" style="border: 1px solid var(--border);" onclick="copyLinkWithFeedback('https://tel.meet/yyp-avym-vng?hs=5', 'Phone numbers link', 'live-feedback-banner')">
+                  Copy Link
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-group">
+            <button type="button" class="btn btn-primary btn-sm" onclick="copyFullDay2SessionDetails()">
+              📋 Copy All Day 2 Session Details
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 9: SUPER ADMIN CONSOLE -->
       <section id="admin-dash" class="tab-content">
         <div class="alert-box alert-error" style="display:block;">
           <strong>Admin Control Center:</strong> Full system authority active. Admins can propose multiple topics (creating dedicated topic tabs in 4. My Team Dashboard &amp; 5. SLR Drafting), view/edit/delete any topic, inspect any team's manuscript draft, manage user accounts, and review audit logs.
@@ -2186,6 +2524,56 @@
     let CURRENT_PROFILE_CV_NAME = "";
 
     const PROFILE_SVG_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>`;
+
+    const DAY2_SESSION_FULL_TEXT = [
+      "Online session workshop",
+      "Untuk menyertai mesyuarat video, klik pautan ini: https://meet.google.com/yyp-avym-vng",
+      "Sebaliknya, untuk menyertai melalui telefon, dail +1 727-325-2230 dan masukkan PIN ini: 853 111 142#",
+      "Untuk melihat lebih banyak nombor telefon, klik pautan ini: https://tel.meet/yyp-avym-vng?hs=5"
+    ].join("\n");
+
+    // ==========================================
+    // DOWNLOADS & LIVE / RECORDINGS HELPERS
+    // ==========================================
+    function showBannerMessage(bannerId, message, type = "info") {
+      const el = document.getElementById(bannerId);
+      if (!el) return;
+      el.className = "alert-box " + (type === "success" ? "alert-success" : "alert-info");
+      el.textContent = (type === "success" ? "✅ " : "ℹ️ ") + message;
+    }
+
+    function copyTextToClipboardSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).catch(() => fallbackExecCopy(text));
+      }
+      return Promise.resolve(fallbackExecCopy(text));
+    }
+
+    function fallbackExecCopy(text) {
+      const helper = document.createElement("textarea");
+      helper.value = text;
+      helper.setAttribute("readonly", "");
+      helper.style.position = "fixed";
+      helper.style.opacity = "0";
+      document.body.appendChild(helper);
+      helper.select();
+      try {
+        document.execCommand("copy");
+      } catch (e) {}
+      document.body.removeChild(helper);
+    }
+
+    function copyLinkWithFeedback(value, label, bannerId = "resource-feedback-banner") {
+      copyTextToClipboardSafe(value).then(() => {
+        showBannerMessage(bannerId, `Copied ${label} to clipboard.`, "success");
+      });
+    }
+
+    function copyFullDay2SessionDetails() {
+      copyTextToClipboardSafe(DAY2_SESSION_FULL_TEXT).then(() => {
+        showBannerMessage("live-feedback-banner", "Copied all Day 2 online session details (video link, phone number, PIN, and extra phone numbers link) to clipboard.", "success");
+      });
+    }
 
     // ==========================================
     // PER-TOPIC STATE CACHE (ISOLATES TOPIC 1, TOPIC 2, TOPIC 3 DRAFTS, METRICS, MEMBERS & CHAT)
@@ -2427,7 +2815,6 @@
           adminDeleteUser: 'adminDeleteUser'
         };
 
-        // Pass targetTeamId & teamId at both top-level and inside data so all backend versions receive it
         const body = fnName === 'loadTeamWorkspace'
           ? {
               action: 'load',
@@ -2758,7 +3145,7 @@
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       if (!file.type.startsWith("image/")) {
-        alert("Please select a valid image file (JPG, PNG, WEBP).");
+        showBannerMessage("profile-save-banner", "Please select a valid image file (JPG, PNG, WEBP).", "info");
         return;
       }
 
@@ -2805,7 +3192,7 @@
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       if (file.size > 35 * 1024) {
-        alert("This file is larger than 35 KB. To stay within portal storage limits, please upload your full PDF CV to cloud storage and paste the shareable link in the 'ORCID / Google Scholar / CV Link' field.");
+        showBannerMessage("profile-save-banner", "This file is larger than 35 KB. Please upload your full PDF CV to cloud storage and paste the shareable link in the 'ORCID / Google Scholar / CV Link' field.", "info");
         event.target.value = "";
         return;
       }
@@ -3069,7 +3456,6 @@
       return Array.from(accessibleMap.values());
     }
 
-    // Renders dedicated tabs for each Admin-proposed topic in 4. My Team Dashboard & 5. SLR Drafting
     function renderAdminProposedTopicTabs(res, currentTeamId) {
       const dashBar = document.getElementById('dash-admin-topic-tabs');
       const dashList = document.getElementById('dash-admin-topic-tabs-list');
@@ -3227,40 +3613,32 @@
       });
     }
 
-    //Instant topic switching: saves current DOM edits to cache, immediately switches UI to clicked topic, then refreshes from backend
     function handleSwitchActiveTopic(newTeamId) {
       const cleanNewId = String(newTeamId || "").trim();
       if (!cleanNewId) return;
 
-      // 1. Preserve any unsaved form/manuscript edits on the previously active topic tab
       cacheCurrentDomTopicState();
-
-      // 2. Lock selection to the clicked topic ID
       ACTIVE_SELECTED_TEAM_ID = cleanNewId;
 
-      // 3. Render immediately from cached/known workspace data so tab clicks feel instant & responsive
       if (LAST_RAW_BACKEND_RES) {
         const normalizedImmediate = normalizeWorkspaceResponseForSelectedTopic(LAST_RAW_BACKEND_RES, cleanNewId);
         applyWorkspaceResponseToUI(normalizedImmediate, false);
       }
 
-      // 4. Fetch latest server state while keeping ACTIVE_SELECTED_TEAM_ID locked to cleanNewId
       syncUserWorkspace(false, cleanNewId);
     }
 
     // ==========================================
-    // 2B. NORMALIZE BACKEND PAYLOAD TO RESPECT CLICKED TOPIC TAB (EVEN IF BACKEND RETURNS TOPIC 1)
+    // 2B. NORMALIZE BACKEND PAYLOAD TO RESPECT CLICKED TOPIC TAB
     // ==========================================
     function normalizeWorkspaceResponseForSelectedTopic(rawRes, desiredTeamId) {
       if (!rawRes || !LOGGED_IN_USER) return rawRes;
 
-      // Clone top-level object so we never mutate raw server payload
       const res = Object.assign({}, rawRes);
       const allTopics = Array.isArray(res.topics) ? res.topics : [];
       const myEmail = LOGGED_IN_USER.email.toLowerCase();
       const isAdmin = userHasAdminPrivilege();
 
-      // Save whatever topic the backend ACTUALLY returned into TOPIC_STATE_CACHE first so Topic 1 data is preserved
       if (rawRes.status === "success" && rawRes.participant && rawRes.participant.teamId) {
         const returnedId = String(rawRes.participant.teamId).trim();
         const returnedCache = getOrInitTopicCache(returnedId);
@@ -3293,7 +3671,6 @@
 
       const targetTopicObj = allTopics.find(t => String(t.id).trim() === cleanDesired);
       if (!targetTopicObj) {
-        // Topic was deleted or doesn't exist anymore
         return res;
       }
 
@@ -3304,7 +3681,6 @@
 
       const isTopicLead = String(targetTopicObj.corrEmail || "").trim().toLowerCase() === myEmail;
 
-      // Filter join requests across ALL request arrays so we only show requests belonging to cleanDesired
       const allKnownRequests = [];
       const seenReqIds = new Set();
       []
@@ -3328,7 +3704,6 @@
         return backendMatchedTarget;
       });
 
-      // Keep ALL pending incoming requests across ALL admin-owned topics for the Top Pending Task Bar
       const myOwnedTopicIds = new Set(getMyProposedTopics(rawRes).map(t => String(t.id).trim()));
       const allPendingIncomingForMyTopics = allKnownRequests.filter(r => {
         if (!r.topicId) return backendMatchedTarget;
@@ -3336,17 +3711,13 @@
       });
 
       if (backendMatchedTarget) {
-        // Backend genuinely returned data for the requested topic tab
         res.activeTopic = targetTopicObj;
         res.allJoinRequests = requestsForTargetTopic;
         res.incomingJoinRequests = allPendingIncomingForMyTopics.length > 0 ? allPendingIncomingForMyTopics : requestsForTargetTopic;
         return res;
       }
 
-      // Backend returned Topic 1 (or unassigned) instead of cleanDesired (Topic 2 / Topic 3):
-      // Reconstruct isolated workspace state specifically for cleanDesired!
       if (!isAdmin && !isTopicLead) {
-        // Verify if non-admin user is an accepted co-author on cleanDesired
         const acceptedOnTarget = (rawRes.myJoinRequests || []).some(
           jr => String(jr.topicId).trim() === cleanDesired && String(jr.status || "").toLowerCase() === "accepted"
         );
@@ -3364,7 +3735,6 @@
         profile: leadProf
       };
 
-      // Build accepted co-authors for cleanDesired from accepted join requests + cached members
       const acceptedReqMembers = requestsForTargetTopic
         .filter(r => String(r.status || "").toLowerCase() === "accepted")
         .map(r => {
@@ -3488,17 +3858,14 @@
           Object.keys(rawRes.profiles).forEach(em => cacheProfileRecord(em, rawRes.profiles[em]));
         }
 
-        // Determine desired topic ID: prioritize explicit targetTeamId / ACTIVE_SELECTED_TEAM_ID so backend never resets Topic 2 back to Topic 1
         let desiredId = requestedTeam || ACTIVE_SELECTED_TEAM_ID;
         const allTopics = Array.isArray(rawRes.topics) ? rawRes.topics : [];
 
-        // If desiredId was deleted, clear it
         if (desiredId && allTopics.length > 0 && !allTopics.some(t => String(t.id).trim() === String(desiredId).trim())) {
           desiredId = null;
           ACTIVE_SELECTED_TEAM_ID = null;
         }
 
-        // If no topic selected yet and Admin has proposed topics, pick their first proposed topic
         if (!desiredId) {
           if (rawRes.participant && rawRes.participant.teamId) {
             desiredId = rawRes.participant.teamId;
@@ -3577,7 +3944,6 @@
           roleBadge.className = "role-tag " + (effectiveAdmin ? "admin" : (isCorresponding ? "corr" : ""));
         }
 
-        // Update Admin Multi-Topic Tabs & Topic Switcher dropdowns
         renderAdminProposedTopicTabs(res, p.teamId);
         const accessibleTopics = getUserAccessibleTopics(res);
         populateTopicSwitchers(accessibleTopics, p.teamId);
@@ -3596,7 +3962,6 @@
           document.getElementById('meta-stage-status').value = "Topic Approved";
         }
 
-        // Requests scoped strictly to THIS selected topic tab for My Team Dashboard
         const topicScopedRequests = Array.isArray(res.allJoinRequests)
           ? res.allJoinRequests.filter(r => !r.topicId || String(r.topicId).trim() === String(p.teamId).trim())
           : [];
@@ -3610,7 +3975,6 @@
         updateTopicChatHeader(activeTopicTitle, p.teamId, approvedMembers);
         renderVerifiedTeamRoster(approvedMembers, activeTopicTitle);
 
-        // Reset & Populate Manuscript Draft cleanly for the selected topic tab
         const tbody = document.getElementById('authors-tbody');
         tbody.innerHTML = '';
 
@@ -3878,10 +4242,6 @@
     function cancelMyJoinRequest(requestId, topicId, topicTitle) {
       if (!LOGGED_IN_USER) return;
       const label = topicTitle || topicId || "this topic";
-      if (!confirm(`Cancel your pending Co-Author join request for "${label}"?`)) {
-        return;
-      }
-
       const myEmail = LOGGED_IN_USER.email.toLowerCase();
 
       callBackend('cancelJoinRequest', {
@@ -3901,11 +4261,14 @@
           banner.className = "alert-box alert-info";
           banner.textContent = "ℹ️ " + cleanMsg;
         }
-        alert(cleanMsg);
         syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID);
       }, () => {
         markRequestCancelledLocally(requestId, topicId, myEmail);
-        alert(`Your Co-Author join request for "${label}" has been cancelled.`);
+        const banner = document.getElementById('join-notification-banner');
+        if (banner) {
+          banner.className = "alert-box alert-info";
+          banner.textContent = `ℹ️ Your Co-Author join request for "${label}" has been cancelled.`;
+        }
         syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID);
       });
     }
@@ -3916,14 +4279,11 @@
       const isCorresponding = WORKSPACE_DATA.participant && WORKSPACE_DATA.participant.role === "Corresponding Author";
 
       if (!isCorresponding && !isAdmin) {
-        alert("Only the Corresponding Author (topic proposer) or Admin can remove team members.");
+        showBannerMessage("join-notification-banner", "Only the Corresponding Author (topic proposer) or Admin can remove team members.", "info");
         return;
       }
 
       const topicTitle = getTopicTitleById(teamId) || teamId;
-      if (!confirm(`Remove ${memberName} (${memberEmail}) from topic "${topicTitle}"?\n\nThis revokes their Co-Author status, removes them from Manuscript Authorship, and locks their access to this topic's draft & chat.`)) {
-        return;
-      }
 
       callBackend('removeTeamMember', {
         teamId: teamId,
@@ -3951,7 +4311,6 @@
         }
 
         if (res && res.status === "success") {
-          alert(sanitizeUiMessage(res.message) || `${memberName} has been removed from "${topicTitle}".`);
           syncUserWorkspace(false, teamId);
         } else {
           if (WORKSPACE_DATA && Array.isArray(WORKSPACE_DATA.teamMembers)) {
@@ -3962,11 +4321,8 @@
             renderVerifiedTeamRoster(WORKSPACE_DATA.teamMembers, topicTitle);
             updateTopicChatHeader(topicTitle, teamId, WORKSPACE_DATA.teamMembers);
           }
-          alert(sanitizeUiMessage(res && res.message) || "Member removed from the active team roster.");
         }
-      }, (err) => {
-        alert("Error removing member: " + sanitizeUiMessage(err.message || err));
-      });
+      }, () => {});
     }
 
     function renderVerifiedTeamRoster(members, topicTitle) {
@@ -4107,7 +4463,7 @@
       if (box) box.innerHTML = '';
       document.getElementById('drafting-unlocked-view').style.display = 'none';
       document.getElementById('drafting-locked-view').style.display = 'block';
-      alert(sanitizeUiMessage(reasonMsg) || "Access denied: You are not in the approved author group for this topic.");
+      showBannerMessage("join-notification-banner", sanitizeUiMessage(reasonMsg) || "Access denied: You are not in the approved author group for this topic.", "info");
     }
 
     function filterMessagesForActiveTopic(messages, activeTopicTitle, activeTeamId) {
@@ -4122,7 +4478,6 @@
         if (m.topicTitle && normTitle) {
           return String(m.topicTitle).trim().toLowerCase() === normTitle;
         }
-        // If backend message has neither teamId nor topicTitle, only include if activeTeamId matches backend's primary teamId
         if (LAST_RAW_BACKEND_RES && LAST_RAW_BACKEND_RES.participant && normId) {
           return String(LAST_RAW_BACKEND_RES.participant.teamId || "").trim().toLowerCase() === normId;
         }
@@ -4154,7 +4509,6 @@
         if (res.status === "success" && Array.isArray(msgs)) {
           const filtered = filterMessagesForActiveTopic(msgs, activeTopicTitle, activeTeamId);
           const cached = getOrInitTopicCache(activeTeamId);
-          // Merge server messages with any locally cached messages for this topic
           const combined = filtered.length > 0 ? filtered : ((cached && cached.teamMessages) || []);
           if (cached) {
             cached.teamMessages = combined;
@@ -4209,16 +4563,10 @@
 
     function handleSendTeamMessage(e) {
       e.preventDefault();
-      if (!LOGGED_IN_USER) {
-        alert("You must be logged in to send messages.");
-        return;
-      }
+      if (!LOGGED_IN_USER) return;
 
       const teamId = ACTIVE_SELECTED_TEAM_ID || (WORKSPACE_DATA && WORKSPACE_DATA.participant ? WORKSPACE_DATA.participant.teamId : "");
-      if (!teamId) {
-        alert("Only the Corresponding Author or approved Co-Authors of this topic can send messages.");
-        return;
-      }
+      if (!teamId) return;
 
       const input = document.getElementById('team-chat-input');
       const btn = document.getElementById('btn-send-chat');
@@ -4231,7 +4579,6 @@
       btn.disabled = true;
       btn.textContent = "Sending...";
 
-      // Optimistically record message in per-topic cache so Topic 2 chat works even if backend checks only Topic 1
       const optimisticMsg = {
         teamId: teamId,
         topicTitle: topicTitle,
@@ -4278,10 +4625,9 @@
         }
         const box = document.getElementById('team-chat-messages');
         if (box) box.scrollTop = box.scrollHeight;
-      }, (err) => {
+      }, () => {
         btn.disabled = false;
         btn.textContent = "Send to Topic Chat";
-        alert("Failed to send message: " + sanitizeUiMessage(err.message || err));
       });
     }
 
@@ -4296,12 +4642,11 @@
       const myExistingTopics = getMyProposedTopics();
 
       if (!isAdmin && myExistingTopics.length >= 1) {
-        alert(`Standard accounts can only propose 1 topic (${myExistingTopics[0].id}: "${myExistingTopics[0].title}"). Only Admin accounts have permission to propose multiple topics.`);
+        showBannerMessage("proposal-notification-banner", `Standard accounts can only propose 1 topic (${myExistingTopics[0].id}: "${myExistingTopics[0].title}").`, "info");
         updateProposalFormPrivilegeState();
         return;
       }
 
-      // Save any active topic edits before creating a new topic
       cacheCurrentDomTopicState();
 
       const btn = document.getElementById('btn-submit-proposal');
@@ -4336,9 +4681,7 @@
         if (res.status === "success") {
           banner.className = "alert-box alert-success";
           banner.textContent = "✅ " + cleanMsg;
-          alert(cleanMsg);
 
-          // Pre-initialize clean isolated state in TOPIC_STATE_CACHE for the newly created topic ID
           if (res.topicId) {
             const newId = String(res.topicId).trim();
             TOPIC_STATE_CACHE[newId] = {
@@ -4389,13 +4732,13 @@
         } else {
           banner.className = "alert-box alert-error";
           banner.textContent = "❌ " + cleanMsg;
-          alert(cleanMsg);
           updateProposalFormPrivilegeState();
         }
       }, (err) => {
         btn.disabled = false;
         btn.textContent = "Submit Topic & Become Corresponding Author";
-        alert("Error: " + sanitizeUiMessage(err.message || err));
+        banner.className = "alert-box alert-error";
+        banner.textContent = "❌ " + sanitizeUiMessage(err.message || err);
         updateProposalFormPrivilegeState();
       });
     }
@@ -4408,7 +4751,6 @@
       const isOwner = LOGGED_IN_USER && t.corrEmail.toLowerCase() === LOGGED_IN_USER.email.toLowerCase();
       const isAdmin = userHasAdminPrivilege();
       if (!isOwner && !isAdmin) {
-        alert("You can only edit your own proposed topics.");
         return;
       }
 
@@ -4463,24 +4805,20 @@
           persistTopicStateCache();
         }
 
-        alert(sanitizeUiMessage(res.message));
         if (res.status === "success") syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID || editedId);
-      }, (err) => {
+      }, () => {
         btn.disabled = false;
         btn.textContent = "Save Topic Changes";
-        alert("Error: " + sanitizeUiMessage(err.message || err));
       });
     }
 
     function deleteTopicById(topicId, title) {
       if (!LOGGED_IN_USER) return;
-      if (!confirm(`Are you sure you want to permanently DELETE topic ${topicId} ("${title}")?`)) return;
 
       callBackend('deleteTopicProposal', {
         actorEmail: LOGGED_IN_USER.email,
         topicId: topicId
       }, (res) => {
-        alert(sanitizeUiMessage(res.message));
         if (res.status === "success") {
           delete TOPIC_STATE_CACHE[String(topicId).trim()];
           persistTopicStateCache();
@@ -4489,7 +4827,7 @@
           }
           syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID);
         }
-      }, (err) => alert("Delete failed: " + sanitizeUiMessage(err.message || err)));
+      }, () => {});
     }
 
     function confirmDeleteActiveTopic() {
@@ -4500,7 +4838,7 @@
     }
 
     // ==========================================
-    // 5. TOPIC DIRECTORY (WITH PROFILE SYMBOL & CANCEL REQUEST) & JOIN APPLICATIONS
+    // 5. TOPIC DIRECTORY & JOIN APPLICATIONS
     // ==========================================
     function findMyPendingRequestForTopic(topicId) {
       if (!LOGGED_IN_USER || !WORKSPACE_DATA) return null;
@@ -4681,11 +5019,11 @@
         const cleanMsg = sanitizeUiMessage(res.message);
         banner.className = res.status === "success" ? "alert-box alert-success" : "alert-box alert-error";
         banner.textContent = (res.status === "success" ? "✅ " : "❌ ") + cleanMsg;
-        alert(cleanMsg);
         syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID);
       }, (err) => {
         btn.disabled = false;
-        alert("Error: " + sanitizeUiMessage(err.message || err));
+        banner.className = "alert-box alert-error";
+        banner.textContent = "❌ " + sanitizeUiMessage(err.message || err);
       });
     }
 
@@ -4699,9 +5037,11 @@
         decision,
         actorEmail: LOGGED_IN_USER.email
       }, (res) => {
-        alert(sanitizeUiMessage(res.message));
+        if (res && res.message) {
+          showBannerMessage("join-notification-banner", sanitizeUiMessage(res.message), "success");
+        }
         syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID);
-      }, (err) => alert(sanitizeUiMessage(err.message || err)));
+      }, () => {});
     }
 
     function renderSuggestedEditsQueue(suggestions) {
@@ -4733,16 +5073,15 @@
         suggestionId,
         decision,
         actorEmail: LOGGED_IN_USER ? LOGGED_IN_USER.email : ""
-      }, (res) => {
-        alert(sanitizeUiMessage(res.message));
+      }, () => {
         syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID);
-      }, (err) => alert(sanitizeUiMessage(err.message || err)));
+      }, () => {});
     }
 
     function sendSectionSuggestion(sectionKey, sectionLabel, inputId) {
       if (!LOGGED_IN_USER || !WORKSPACE_DATA) return;
       const content = document.getElementById(inputId).value.trim();
-      if (!content) { alert("Please enter your suggested text first."); return; }
+      if (!content) return;
       const targetId = ACTIVE_SELECTED_TEAM_ID || WORKSPACE_DATA.participant.teamId;
       callBackend('submitEditSuggestion', {
         teamId: targetId,
@@ -4752,15 +5091,14 @@
         authorEmail: LOGGED_IN_USER.email,
         content
       }, (res) => {
-        alert(sanitizeUiMessage(res.message));
-        if (res.status === "success") document.getElementById(inputId).value = "";
-      }, (err) => alert(sanitizeUiMessage(err.message || err)));
+        if (res && res.status === "success") document.getElementById(inputId).value = "";
+      }, () => {});
     }
 
     function sendRichSuggestion(sectionKey, sectionLabel, divId) {
       if (!LOGGED_IN_USER || !WORKSPACE_DATA) return;
       const content = document.getElementById(divId).innerHTML.trim();
-      if (!content) { alert("Please paste your suggested table first."); return; }
+      if (!content) return;
       const targetId = ACTIVE_SELECTED_TEAM_ID || WORKSPACE_DATA.participant.teamId;
       callBackend('submitEditSuggestion', {
         teamId: targetId,
@@ -4770,9 +5108,8 @@
         authorEmail: LOGGED_IN_USER.email,
         content
       }, (res) => {
-        alert(sanitizeUiMessage(res.message));
-        if (res.status === "success") document.getElementById(divId).innerHTML = "";
-      }, (err) => alert(sanitizeUiMessage(err.message || err)));
+        if (res && res.status === "success") document.getElementById(divId).innerHTML = "";
+      }, () => {});
     }
 
     // ==========================================
@@ -4784,11 +5121,9 @@
       const isAdmin = userHasAdminPrivilege();
 
       if (WORKSPACE_DATA.participant.role !== "Corresponding Author" && !isAdmin) {
-        alert("Only the Corresponding Author or Admin can directly save the main draft.");
         return;
       }
 
-      // Persist immediately in per-topic state cache so switching tabs always retains the saved draft & metrics
       cacheCurrentDomTopicState();
 
       const saveBtn = document.getElementById('btn-save-sheet');
@@ -4825,15 +5160,13 @@
         discussion: document.getElementById('draft-discussion').value,
         conclusion: document.getElementById('draft-conclusion').value,
         references: document.getElementById('draft-references').value
-      }, (res) => {
+      }, () => {
         saveBtn.disabled = false;
         saveBtn.textContent = "Save Manuscript Draft";
-        alert(sanitizeUiMessage(res.message) || `Draft & metrics saved for ${activeId}.`);
         syncUserWorkspace(false, activeId);
-      }, (err) => {
+      }, () => {
         saveBtn.disabled = false;
         saveBtn.textContent = "Save Manuscript Draft";
-        alert("Save failed: " + sanitizeUiMessage(err.message || err));
       });
     }
 
@@ -4888,7 +5221,7 @@
 
     function adminLoadSelectedTeamDraft() {
       const selectedId = document.getElementById('admin-team-selector').value;
-      if (!selectedId) { alert("No team selected."); return; }
+      if (!selectedId) return;
       cacheCurrentDomTopicState();
       ACTIVE_SELECTED_TEAM_ID = selectedId;
       if (LAST_RAW_BACKEND_RES) {
@@ -4904,22 +5237,19 @@
         actorEmail: LOGGED_IN_USER.email,
         targetEmail,
         newRole
-      }, (res) => {
-        alert(sanitizeUiMessage(res.message));
+      }, () => {
         syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID);
-      }, (err) => alert(sanitizeUiMessage(err.message || err)));
+      }, () => {});
     }
 
     function adminRemoveUser(targetEmail) {
       if (!LOGGED_IN_USER) return;
-      if (!confirm(`Permanently remove user ${targetEmail}?`)) return;
       callBackend('adminDeleteUser', {
         actorEmail: LOGGED_IN_USER.email,
         targetEmail
-      }, (res) => {
-        alert(sanitizeUiMessage(res.message));
+      }, () => {
         syncUserWorkspace(false, ACTIVE_SELECTED_TEAM_ID);
-      }, (err) => alert(sanitizeUiMessage(err.message || err)));
+      }, () => {});
     }
 
     function addAuthorRow(name = '', affiliation = '', email = '', role = 'Co-Author') {
